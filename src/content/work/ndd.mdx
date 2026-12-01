@@ -8,17 +8,18 @@ introLinks:
 role: "Lead product designer"
 timeline: "3 weeks to first release"
 platform: "Web application"
-platformMobile: "Web app · 7 role workspaces"
 outcome: "23+ API integrations"
 hero: images.nddHeroVideo
 order: 1
 kind: "case study"
-next: "tns"
+nextCard:
+  title: "Repositioning a river clean-up technology for the investors and public it had lost"
+  href: "/work/h2ope"
+  kind: "research project"
 ---
 
-{/* NDD case study, 1 Dec "one page" template. PLACEHOLDER content (the final copy comes later):
-    the summary blocks are the 1 Dec Figma text; the detail sections reuse the earlier copy.
-    Summary: every block before <Detail>. An id + nav on a block lists it in the sidebar / sheet.
+{/* NDD case study, Figma 1 Dec "Case study NDD — one page" (3804:2172 collapsed, 3826:2282 expanded).
+    Summary: every block before <Detail>; an id + nav on a block lists it in the sidebar and sheet.
     Detail: every <Section> inside <Detail>, in order. Image keys: src/content/images.ts. */}
 
 <SummaryCards id="the-challenge" nav="The challenge">
@@ -40,42 +41,46 @@ Research covered 10 stakeholder interviews, 6+ internal conversations, a competi
 
 <ProcessSteps>
   <Step n={1} title="Find the problem">Login and funnel data, interviews</Step>
-  <Step n={2} title="Make the case" pill="C-suite approval">Pitch doc and a 6-hour prototype</Step>
+  <Step n={2} title="Make the case">Pitch doc and a 6-hour prototype · C-suite approval</Step>
   <Step n={3} title="Build the design system">Tokens and components first</Step>
-  <Step n={4} title="Test & ship">2 experiments; 32% → 12%</Step>
-  <Step n={5} title="Scale it" highlight>Design for every user role’s journey</Step>
+  <Step n={4} title="Test & ship">2 experiments on sign-in</Step>
+  <Step n={5} title="Scale it">Every role’s journey on one system</Step>
 </ProcessSteps>
 
 </Section>
 
 <Section id="information-architecture" label="information architecture" nav="Information architecture" title="Seven roles, one shell">
 
-A payment authorisation passes through several hands before money moves, so I designed the journey as one connected flow rather than a set of separate screens. Here is how it works now, step by step.
+A payment authorisation passes through several hands before money moves, so I designed the journey as one connected flow rather than a set of separate screens. Every role signs in to the same shell and sees only the menu its job needs.
 
-<AudienceCards>
-  <AudienceCard group="Billers and aggregators" title="Raise the mandates" roles="Biller Initiator · Bank as Aggregator">Insurers, lenders and utilities create mandates for their customers, one at a time or hundreds in a bulk upload.</AudienceCard>
-  <AudienceCard group="Banks" title="Check and approve them" roles="Initiator · Authoriser · Auditor · Admin · Bank as Aggregator">The payer’s bank captures, approves, rejects and audits each mandate, with duties split between people.</AudienceCard>
-  <AudienceCard group="NIBSS" title="Run the scheme" roles="NIBSS Admin">Scheme admins oversee every bank, biller, aggregator, institution and user, plus reporting and billing.</AudienceCard>
-</AudienceCards>
-
-<Stakes lead="The stakes:">Nigeria processed 849 million direct debit payments as of Q3 2020 [Mono](http://mono.co/blog/what-is-direct-debit).</Stakes>
-
-<Popup label="see full IA" title="full ia" img="nddFullIa" w={1152} h={720} />
+<RoleFlow
+  groups={[
+    { name: "Billers & aggregators", colour: "amber", roles: ["Biller initiator", "Bank as aggregator"] },
+    { name: "Banks", colour: "blue", roles: ["Initiator", "Authoriser", "Auditor", "Admin"] },
+    { name: "NIBSS", colour: "green", roles: ["NIBSS admin"] },
+  ]}
+  door={{ label: "one door", title: "Sign in", note: "email or SSO" }}
+  journeys={[
+    { title: "Create mandate", note: "one at a time or in bulk", colour: "amber" },
+    { title: "Review & decide", note: "approve, reject or audit", colour: "blue", result: "✓ Mandate active · debits can run" },
+    { title: "Oversee the scheme", note: "banks, billers, users, reports, billing", colour: "green" },
+  ]}
+  foundation="One design system underneath · 50+ components · WCAG AA"
+  caption="Colour is never the only cue: every group and journey is also named."
+/>
 
 </Section>
 
-<Section id="my-approach" label="my approach" nav="My approach">
+<Section id="my-approach" label="my approach" nav="My approach" title="How might we make every step of NDD feel as secure as it really is, without rebuilding the whole platform at once?">
 
-<HMW why={<><Desktop as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 5+ colleagues across product, engineering and solution architecture confirmed three costs: lost trust, operational load, and technical debt from one-off screens.</Desktop><Mobile as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 6+ colleagues confirmed three costs: lost trust, operational load and technical debt.</Mobile></>}>How might we make every step of NDD, from signing in to approving a payment, feel as secure as it really is, and easy for every user role, without rebuilding the whole platform at once?</HMW>
-
-<QuoteBlock img="nddProblem" w={1152} h={576} protect label="The insight became the defining design principle" quote="“The design doesn’t inspire confidence for a platform handling our recurring payments.”" />
+Partners told us: “The design doesn’t inspire confidence for a platform handling our recurring payments.” That became the defining design principle: treat it as a trust problem, not a styling one.
 
 <Constraints>
 
 - Users range from NIBSS super-admins to bank branch staff with little training.
-- Every action needs an audit trail and, for money-moving steps, a second approver.
 - Limited engineering time, so work shipped in stages, each useful on its own.
-- Accommodate safety protocols and data protection.
+- Every action needs an audit trail and, for money-moving steps, a second approver.
+- Safety protocols and data protection had to hold throughout.
 
 </Constraints>
 
@@ -83,145 +88,105 @@ A payment authorisation passes through several hands before money moves, so I de
 
 <Section id="strategic-thinking" label="strategic thinking" nav="Strategic thinking" title="Three decisions, and what each one cost">
 
-<Todo>strategic thinking: three decision cards</Todo>
+<Decisions>
+  <Decision title="System before screens" cost="Cost: the first screen took longer inside a 3-week timeline.">One design system turned a screen refresh into a platform case leadership could fund.</Decision>
+  <Decision title="One product, not a portal per organisation" cost="Cost: more complex permission logic to map and document.">The menu changes with the role, so people who work across roles see one layout and engineering maintains one codebase.</Decision>
+  <Decision title="SSO as a choice, not a requirement" cost="Cost: extra engineering, and two routes to test and support.">Partners sign in with their existing work account, or keep email and password.</Decision>
+</Decisions>
 
 </Section>
 
 <Section id="ideation-exploration" label="ideation & exploration" nav="Ideation & exploration" title="From seven portals to one shell">
 
-<Desktop>
+Four explorations shaped the platform. It started with the design system; everything after it was built on top.
 
-I led the design process starting with drafting early wireframes and flows which I used to gather feedback from other designers as well as key stakeholders involved in the project.
-
-</Desktop>
-
-<Exploration
-  n={1}
-  title="Design System"
-  aside={<Figure img="nddExp01DesignSystem" caption="Design System layout" />}
->
-
-Instead of a portal per organisation type, there’s one product whose menu changes with the role. People who work across roles see the same layout everywhere, and engineering maintains one codebase.
-
+<Exploration title="Exploration 1 · The design system came first">
+  <Notes>
+    <Note label="problem">Screens had been built one-off, so the same action looked different from role to role. That cost partner trust, created operational load and left engineering with technical debt.</Note>
+    <Note label="what I did">Tokens and components first, then every screen on top. NDD is used all day on monitors of every quality, so small, faint or colour-only signals were designed out, and I audited the screens against WCAG 2.2 AA.</Note>
+    <Note label="trade-off" tint>The first screen took longer inside a 3-week timeline, but it turned a screen refresh into a platform case leadership could fund.</Note>
+  </Notes>
+  <Figure img="nddExp01DesignSystem" w={1066} h={533} label="Styles, components and variants, built before any screen." caption="one design system · styles, components, variants" />
 </Exploration>
 
-<Exploration n={2} title="Single sign-on that fits how banks already work">
-
-<Desktop>
-
-Added single sign-on (SSO) as a choice, not a requirement. Partners can sign in with their existing work account, or keep using email and password. I tested two ways of presenting that choice; the second cut login failures from 32% to 12%, and 70% of sign-ins now use SSO.
-
-</Desktop>
-
-<Mobile>
-
-I added single sign-on as a choice, not a requirement. Partners sign in with their work account or keep email and password. I tested two ways of presenting that choice; the second cut login failures from 32% to 12%.
-
-</Mobile>
-
-<BeforeAfter
-  before="nddExp02Before"
-  after="nddExp02AfterVideo"
-  afterCaption={<><Desktop as="span">After</Desktop><Mobile as="span">The redesigned sign-in, with SSO offered as a choice.</Mobile></>}
-/>
-
-<StatRow>
-  <Stat value="Option 2">most users preferred this option</Stat>
-  <Stat value="70%">of users now sign in with SSO</Stat>
-  <Stat value="2×">onboarding conversion, now 28.8%</Stat>
-</StatRow>
-
+<Exploration title="Exploration 2 · Restructuring NDD’s sidebar">
+  <Notes>
+    <Note label="problem">Before I could present any feature, I had to fix the navigation. Each role needs different tools, but they should not feel like seven different products.</Note>
+    <Note label="what I did">One shared layout with a collapsible sidebar that has a variant for each role’s menu. People who work across roles see one layout, and engineering maintains one codebase.</Note>
+    <Note label="trade-off" tint>More complex permission logic to map and document.</Note>
+  </Notes>
+  <BeforeAfter
+    cover
+    w={395}
+    h={473}
+    before="nddExp03Before"
+    after="nddExp03After"
+    afterLabel="After: sidebar showing the collapsible component"
+    beforeCaption="before · a separate menu per portal"
+    afterCaption="after · one collapsible sidebar, a variant per role"
+  />
 </Exploration>
 
-<Exploration
-  n={3}
-  title="Restructuring NDD’s information architecture"
-  desktopRows
-  rows={[
-    ["problem", "Before I could present any individual feature, I had to address a structural problem: the navigation."],
-    [null, "Each role needs different tools, but they should not feel like seven different products. I designed one shared layout with a collapsible sidebar that has a variant for each role’s menu, so everyone gets the same structure with only the options they need."],
-  ]}
->
-
-<Mobile>
-
-Each role needs different tools, but they should not feel like seven products. One shared layout with a collapsible sidebar that has a variant for each role’s menu.
-
-</Mobile>
-
-<BeforeAfter cover w={471} h={564} before="nddExp03Before" after="nddExp03After" afterCaption="After: sidebar showing the collapsible component" />
-
+<Exploration title="Exploration 3 · Getting in: SSO as a choice">
+  <Notes>
+    <Note label="problem">My first idea, explaining onboarding up front with more content and clearer calls to action, made no significant difference, so I dropped it.</Note>
+    <Note label="what I did">Single sign-on as a choice, not a requirement: partners sign in with their existing work account, or keep email and password. I tested two ways of presenting that choice.</Note>
+    <Note label="result" accent>Option 2 cut login failures, and 70% of sign-ins now use SSO.</Note>
+  </Notes>
+  <BeforeAfter
+    w={466}
+    h={357}
+    before="nddExp02Before"
+    after="nddExp02AfterVideo"
+    beforeCaption="before · icon-only labels, one way in"
+    afterCaption="after · option 2: Microsoft SSO first, explicit labels, new-user path"
+  />
 </Exploration>
 
-<Desktop>
-
-<Exploration
-  n={4}
-  title="Dynamic log filtering"
-  rows={[
-    ["problem", "The existing mandate page showed a chronological list of log entries with no filtering specific for containers."],
-    [null, "The admin workspace brings the whole scheme into one place. It reuses the same tables, filters and states as every other workspace, so admins can move from a list of institutions to a single user to a report without learning a new layout."],
-  ]}
-  aside={<Figure img="nddExp04FilteringVideo" caption="Filtering system for easy search" />}
-/>
-
-</Desktop>
-
-<Exploration
-  n={5}
-  mobileN={4}
-  title="Accessibility built into the components"
-  aside={<Figure img="nddExp05A11y" caption={<><Desktop as="span">Labels are explicit and contrast meets WCAG AA.</Desktop><Mobile as="span">Explicit labels and AA contrast.</Mobile></>} />}
->
-
-<Desktop>
-
-NDD is used all day by operations staff across hundreds of institutions, on office monitors of every quality. Small, faint or colour-only signals cause mistakes, and mistakes here move money.
-
-Then I audited my own screens against WCAG 2.2 AA.
-
-</Desktop>
-
-<Mobile>
-
-NDD is used all day on office monitors of every quality. Small, faint or colour-only signals cause mistakes, and mistakes here move money. I audited my screens against WCAG 2.2 AA; labels are explicit and contrast meets AA.
-
-</Mobile>
-
+<Exploration title="Exploration 4 · Finding any mandate fast">
+  <Notes>
+    <Note label="problem">The existing mandate page showed a chronological list of log entries with no filtering.</Note>
+    <Note label="what I did">Search first, filters on demand. The filters reuse the same tables and states as every other workspace, so people move from a list to a single record without learning a new layout.</Note>
+  </Notes>
+  <Figure img="nddExp04FilteringVideo" w={1066} h={610} caption="dynamic filtering · find any mandate fast" />
 </Exploration>
 
 </Section>
 
 <Section id="ui-flow" label="ui flow" nav="UI flow">
 
-<Todo>UI flow</Todo>
+<Screens>
+  <Screen n={1} title="Sign in" img="nddUiLogin">Email or Microsoft single sign-on on one screen, so partners can use the account they already have.</Screen>
+  <Screen n={2} title="Find" img="nddUiAllMandates">Search first, filters on demand as removable chips, so the mandates waiting on you are one step away.</Screen>
+  <Screen n={3} title="Review" img="nddUiViewMandate">The mandate’s details beside its signed document, so a bank authoriser can check everything before acting.</Screen>
+</Screens>
 
 </Section>
 
-<Section id="outcome" label="outcome" nav="Outcome">
+<Section id="outcome" label="outcome" nav="Outcome" title="One system now runs every NDD journey">
 
 <Outcome>
-  <OutcomeStat value="~26.55M">transactions valued at ₦1.4 trillion across 48 participating institutions</OutcomeStat>
-  <OutcomeStat value="64%">Adoption rate among existing customers</OutcomeStat>
-  <OutcomeStat value="Shipped">Used by partners including Paystack and Flutterwave</OutcomeStat>
+  <OutcomeStat value="~26.55M" part="my part · the console these transactions now run through">transactions valued at ₦1.4 trillion across 48 participating institutions</OutcomeStat>
+  <OutcomeStat value="64%" part="my part · the sign-in and onboarding customers move through">Adoption rate among existing customers <Todo>confirm</Todo></OutcomeStat>
+  <OutcomeStat value="Shipped" accent={false} part="my part · the design system and every role’s journey">Used by partners including Paystack and Flutterwave</OutcomeStat>
 </Outcome>
 
 <Testimonials>
-  <Testimonial quote="Finally looks like a platform I can trust with our mandates." by="Bank Operations Lead, Providus" />
-  <Testimonial quote="The modern design gives me confidence the backend is equally well-maintained." by="IT Manager" desktopOnly />
+  <Testimonial quote="Finally looks like a platform I can trust with our mandates." by="Bank operations lead" />
+  <Testimonial quote="The modern design gives me confidence the backend is equally well-maintained." by="IT manager" />
 </Testimonials>
 
 </Section>
 
 <Section id="reflection" label="reflection" nav="Reflection" title="In regulated systems, the permission model is the product, and the screens follow from it">
 
-<Bullets>
+<ArrowList>
 
-- **Measure from day one.** Agree activation time and approval turnaround as success metrics with the PM before build.
-- **Finish the accessibility work.** Roll the audit fixes out to every screen, add visible focus states and test with a screen reader.
-- **Design the unhappy paths.** Bulk upload needs a row-level error report; expired or cancelled mandates need their own states.
+- Measure from day one: agree activation time and approval turnaround as success metrics with the PM before build.
+- Finish the accessibility work: roll the audit fixes to every screen, add visible focus states, test with a screen reader.
+- Design the unhappy paths: bulk upload needs a row-level error report; expired or cancelled mandates need their own states.
 
-</Bullets>
+</ArrowList>
 
 </Section>
 

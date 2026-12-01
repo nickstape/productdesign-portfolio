@@ -32,15 +32,20 @@ export type CaseFrontmatter = {
   order: number;
   /** What this project is, for the "next · …" nav card label, e.g. "research project". Default "case study". */
   kind?: string;
-  /** Slug of the next case study. */
-  next: string;
+  /** Slug of the next case study: its card is built from that case study's frontmatter. */
+  next?: string;
+  /**
+   * The "next" nav card written out, for a project without an MDX file here yet (e.g. H2OPE).
+   * Overrides `next`. One of the two is required.
+   */
+  nextCard?: { title: string; href: string; kind: string };
 };
 
 export { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 import { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 
 const REQUIRED: (keyof CaseFrontmatter)[] = [
-  "title", "slug", "kicker", "intro", "role", "platform", "outcome", "hero", "order", "next",
+  "title", "slug", "kicker", "intro", "role", "platform", "outcome", "hero", "order",
 ];
 
 export function listSlugs(): string[] {
@@ -62,14 +67,12 @@ function checkFrontmatter(slug: string, fm: Record<string, unknown> | undefined)
   if (missing.length) {
     throw new Error(`src/content/work/${slug}.mdx: frontmatter is missing ${missing.join(", ")}`);
   }
+  if (!fm!.next && !fm!.nextCard) {
+    throw new Error(`src/content/work/${slug}.mdx: frontmatter needs \`next\` or \`nextCard\``);
+  }
   // Frontmatter values may be written as `images.nddHeroVideo`; the manifest key is the last part.
   const hero = String(fm!.hero).replace(/^images\./, "");
   return { ...(fm as CaseFrontmatter), hero, slug };
-}
-
-/** "exploration 01" anchors: <Exploration n={1}> → id "exploration-01". */
-export function explorationId(n: number) {
-  return `exploration-${String(n).padStart(2, "0")}`;
 }
 
 type JsxNode = {

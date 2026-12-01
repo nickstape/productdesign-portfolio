@@ -2,21 +2,31 @@ import type { ReactNode } from "react";
 import { Media, SIZES_FULL, type MediaProps } from "./Media";
 
 type Props = MediaProps & {
+  /** Small label inside the panel, under the media (Instrument Sans 13 #A0A09C). */
+  label?: ReactNode;
+  /** Caption under the panel (JetBrains Mono 12 #A0A09C). */
   caption?: ReactNode;
-  /** Cap the display width (px) for tall images, e.g. 471 for the IA sidebar. */
+  /** Cap the media's display width (px), centred in the panel. */
   maxWidth?: number;
+  /** EXCEPTION: fixed w × h frame, image cover-filled (the IA before/after). */
+  cover?: boolean;
+  sizes?: string;
 };
 
-/** Image or video + caption under it. */
-export function Figure({ img, w, h, caption, maxWidth }: Props) {
+/**
+ * Figma 1 Dec "Figure": the media inset 16px in a #141414 panel (16px corners), an optional small
+ * label inside the panel, then an optional mono caption under it. Image or video (<Media>).
+ */
+export function Figure({ img, w, h, label, caption, maxWidth, cover, sizes }: Props) {
   return (
-    <Media
-      img={img}
-      w={w}
-      h={h}
-      caption={caption}
-      maxWidth={maxWidth}
-      sizes={maxWidth ? `${maxWidth}px` : SIZES_FULL}
-    />
+    <figure className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex flex-col items-center gap-1.5 rounded-card bg-surface p-2">
+        <div className="w-full" style={maxWidth ? { maxWidth } : undefined}>
+          <Media img={img} w={w} h={h} cover={cover} sizes={sizes ?? (maxWidth ? `${maxWidth}px` : SIZES_FULL)} />
+        </div>
+        {label && <p className="self-start font-sans text-note text-muted">{label}</p>}
+      </div>
+      {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
+    </figure>
   );
 }

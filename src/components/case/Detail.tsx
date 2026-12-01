@@ -149,7 +149,7 @@ export function Detail({ nav, inside, children }: Props) {
         >
           Read the full case study<span aria-hidden="true">&nbsp;↓</span>
         </button>
-        {inside && <p className="max-w-[340px] text-center font-sans text-[13px] leading-[1.25] text-copy">{inside}</p>}
+        {inside && <p className="max-w-[340px] text-center font-sans text-note text-copy">{inside}</p>}
       </div>
 
       {/* End controls: only while open. */}

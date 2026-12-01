@@ -1,30 +1,26 @@
 import type { ReactNode } from "react";
 
-/** 1–2 <Testimonial>s: side by side in equal columns ≥ 834 (one fills the row), stacked below. */
+/** 1–2 <Testimonial> cards: side by side in equal columns from 834 (16px apart), stacked below. */
 export function Testimonials({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-4 grid grid-cols-1 gap-4 tablet:mt-6 tablet:auto-cols-fr tablet:grid-flow-col tablet:gap-5">{children}</div>
-  );
+  return <div className="mt-2 grid grid-cols-1 gap-2 tablet:auto-cols-fr tablet:grid-flow-col">{children}</div>;
 }
 
 type Props = {
   /** The quote, without quote marks: curly quotes are added (straight or curly ones at the ends are dropped). */
   quote: string;
-  /** Attribution, e.g. "Operations lead, partner bank". */
+  /** Attribution, e.g. "Bank operations lead". */
   by: ReactNode;
-  /** Hide this one below 834. */
-  desktopOnly?: boolean;
 };
 
-/** Space Grotesk 31 / 20 quote in the text colour, mono 13 accent attribution. */
-export function Testimonial({ quote, by, desktopOnly = false }: Props) {
+/** Figma 1 Dec: a #141414 card, Space Grotesk 22 quote in the text colour, mono 12 attribution (#A0A09C). */
+export function Testimonial({ quote, by }: Props) {
   const text = quote.trim().replace(/^["“”]+|["“”]+$/g, "");
   return (
-    <figure className={`${desktopOnly ? "hidden tablet:flex" : "flex"} flex-col gap-2`}>
+    <figure className="flex flex-col gap-1.5 rounded-card bg-surface p-[20px]">
       <blockquote className="font-display text-testimonial text-text">
         <p>“{text}”</p>
       </blockquote>
-      <figcaption className="font-mono text-label text-accent">{by}</figcaption>
+      <figcaption className="font-mono text-meta text-muted">{by}</figcaption>
     </figure>
   );
 }

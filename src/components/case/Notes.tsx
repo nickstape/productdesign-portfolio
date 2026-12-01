@@ -1,0 +1,31 @@
+import type { ReactNode } from "react";
+import { SectionLabel } from "../SectionLabel";
+
+/** A row of note cards (Figma 1 Dec explorations): 2 or 3 equal columns from 834, stacked below. */
+export function Notes({ children }: { children: ReactNode }) {
+  return <dl className="grid gap-2 tablet:auto-cols-fr tablet:grid-flow-col">{children}</dl>;
+}
+
+type NoteProps = {
+  /** Lowercase, no dot: "what I did" renders ".what I did". */
+  label: string;
+  /** Green label (".result", ".trade-off"). */
+  accent?: boolean;
+  /** Green-tinted card as well (".trade-off"). */
+  tint?: boolean;
+  children: ReactNode;
+};
+
+/** One note: mono label, then the text (Instrument Sans 16 #E8E8E5). */
+export function Note({ label, accent = false, tint = false, children }: NoteProps) {
+  return (
+    <div className={`flex flex-col gap-1 rounded-card p-[22px] ${tint ? "bg-surface-green" : "bg-surface"}`}>
+      <dt>
+        <SectionLabel as="span" className={`text-meta! ${accent || tint ? "text-accent!" : ""}`}>
+          {label}
+        </SectionLabel>
+      </dt>
+      <dd className="font-sans text-ui text-text">{children}</dd>
+    </div>
+  );
+}

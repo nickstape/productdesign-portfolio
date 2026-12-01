@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
+  ArrowList,
   BeforeAfter,
   Constraints,
+  Decision,
+  Decisions,
   Desktop,
   Exploration,
   Figure,
@@ -11,7 +14,16 @@ import {
   MetaRow,
   Metric,
   Mobile,
+  Note,
+  Notes,
+  Outcome,
+  OutcomeStat,
+  ProcessSteps,
   ResultCard,
+  RoleFlow,
+  Screen,
+  Screens,
+  Step,
   SummaryCard,
   SummaryCards,
   Testimonial,
@@ -29,12 +41,17 @@ export const metadata: Metadata = {
 /** Test page for the reusable case study components. Check it at 1440 and 390. */
 const demos = [
   { id: "meta-row", label: "MetaRow" },
-  { id: "media", label: "Media" },
-  { id: "constraints", label: "Constraints" },
-  { id: "testimonials", label: "Testimonials" },
-  { id: "breakpoints", label: "Desktop / Mobile" },
-  { id: "exploration", label: "Exploration" },
   { id: "summary", label: "Summary blocks" },
+  { id: "steps", label: "ProcessSteps" },
+  { id: "role-flow", label: "RoleFlow" },
+  { id: "constraints", label: "Constraints" },
+  { id: "decisions", label: "Decisions" },
+  { id: "exploration", label: "Exploration" },
+  { id: "media", label: "Media / Figure" },
+  { id: "screens", label: "Screens" },
+  { id: "outcome", label: "Outcome / Testimonials" },
+  { id: "arrows", label: "ArrowList" },
+  { id: "breakpoints", label: "Desktop / Mobile" },
   { id: "pager", label: "CasePager" },
 ];
 
@@ -60,68 +77,7 @@ export default function CaseStudyComponentsPage() {
       </nav>
 
       <Demo id="meta-row" name="<MetaRow>" note="≥ 834: 4 equal cells. Below: stacked, 96px label column.">
-        <MetaRow role="[Lead product designer]" timeline="[2023 – 2024]" platform="Desktop web" outcome="[23+ integrations]" />
-      </Demo>
-
-      <Demo id="media" name="<Media>" note="Image (nddProblem) with caption, then video (nddHeroVideo: autoplays, pauses off screen).">
-        <Media img="nddProblem" w={1152} h={576} sizes={SIZES_FULL} caption="Image: next/image in the frame" />
-        <Media img="nddHeroVideo" w={1152} h={576} sizes={SIZES_FULL} caption="Video: autoplay, muted, loop, poster under reduced motion" />
-        <Figure img="nddExp03After" w={471} h={564} maxWidth={471} caption="<Figure>: Media with a max width" />
-      </Demo>
-
-      <Demo id="constraints" name="<Constraints>" note="2 columns ≥ 834, 1 below.">
-        <Constraints>
-          <ul>
-            <li>Every action needs an audit trail and, for money-moving steps, a second approver.</li>
-            <li>Users range from NIBSS super-admins to bank branch staff with little training.</li>
-            <li>
-              <strong>Limited engineering time</strong>, so work had to be released in stages, each one useful on its own.
-            </li>
-            <li>[A fourth constraint, to show the grid filling two rows.]</li>
-          </ul>
-        </Constraints>
-      </Demo>
-
-      <Demo id="testimonials" name="<Testimonials>" note="Side by side ≥ 834, stacked below. The second is desktopOnly, so it’s hidden below 834.">
-        <Testimonials>
-          <Testimonial
-            quote="Every time I see this login screen, I wonder if we should be using something else."
-            by="[Attribution]"
-          />
-          <Testimonial quote="[A second quote, shown at 834 and up only.]" by="[Attribution]" desktopOnly />
-        </Testimonials>
-        <Testimonials>
-          <Testimonial quote="[A single quote fills the row.]" by="[Attribution]" />
-        </Testimonials>
-      </Demo>
-
-      <Demo id="breakpoints" name="<Desktop> / <Mobile>" note="CSS only. Only one of the two paragraphs below shows.">
-        <Desktop>
-          <p className="font-sans text-case-body text-copy">[Desktop copy: shown at 834px and up.]</p>
-        </Desktop>
-        <Mobile>
-          <p className="font-sans text-case-body text-copy">[Mobile copy: shown below 834px.]</p>
-        </Mobile>
-      </Demo>
-
-      <Demo id="exploration" name="<Exploration>" note="Text left + media right (aside), then full-width <BeforeAfter> (stacked below 834).">
-        <Exploration
-          n={3}
-          title="Dynamic log filtering"
-          rows={[
-            ["problem", "The existing mandate page showed a chronological list of log entries with no filtering specific for containers."],
-            [null, "The admin workspace brings the whole scheme into one place."],
-          ]}
-          aside={<Figure img="nddExp04FilteringVideo" w={556} h={318} caption="Filtering system for easy search" />}
-        />
-        <Exploration n={1} title="Single sign-on that fits how banks already work">
-          <p className="font-sans text-case-body text-copy">[Body copy above the comparison.]</p>
-          <BeforeAfter
-            before="nddExp02Before"
-            after="nddExp02AfterVideo"
-            annotations={[{ x: 6, y: 10, text: "No visual hierarchy" }]}
-          />
-        </Exploration>
+        <MetaRow role="[Lead product designer]" timeline="[3 weeks]" platform="Web application" outcome="[23+ integrations]" />
       </Demo>
 
       <Demo id="summary" name="<SummaryCards> / <ResultCard> / <KeyDecision>" note="Summary blocks above <Detail>. An id + nav on one lists it in the case study nav.">
@@ -134,6 +90,109 @@ export default function CaseStudyComponentsPage() {
           </ResultCard>
         </SummaryCards>
         <KeyDecision>[The one decision that shaped the project.]</KeyDecision>
+      </Demo>
+
+      <Demo id="steps" name="<ProcessSteps>" note="5 across ≥ 1194, 3 across 834–1193, stacked below.">
+        <ProcessSteps>
+          <Step n={1} title="[Step]">[What happened]</Step>
+          <Step n={2} title="[Step]">[What happened]</Step>
+          <Step n={3} title="[Step]">[What happened]</Step>
+          <Step n={4} title="[Step]">[What happened]</Step>
+          <Step n={5} title="[Step]">[What happened]</Step>
+        </ProcessSteps>
+      </Demo>
+
+      <Demo id="role-flow" name="<RoleFlow>" note="HTML diagram: three columns ≥ 834, stacked with ↓ arrows below. Colour AND name on every group.">
+        <RoleFlow
+          groups={[
+            { name: "[Group A]", colour: "amber", roles: ["[Role]", "[Role]"] },
+            { name: "[Group B]", colour: "blue", roles: ["[Role]"] },
+          ]}
+          door={{ label: "one door", title: "[Entry]", note: "[how]" }}
+          journeys={[
+            { title: "[Journey]", note: "[what it does]", colour: "amber" },
+            { title: "[Journey]", note: "[what it does]", colour: "green", result: "✓ [result]" },
+          ]}
+          foundation="[Foundation bar]"
+          caption="[Caption]"
+        />
+      </Demo>
+
+      <Demo id="constraints" name="<Constraints>" note="#141414 card, .constraints, → list (markdown).">
+        <Constraints>
+          <ul>
+            <li>[A constraint.]</li>
+            <li>[Another constraint.]</li>
+          </ul>
+        </Constraints>
+      </Demo>
+
+      <Demo id="decisions" name="<Decisions> / <Decision>" note="3 across ≥ 834, stacked below. Title, body, mono cost line.">
+        <Decisions>
+          <Decision title="[Decision]" cost="Cost: [what it cost].">[What it did.]</Decision>
+          <Decision title="[Decision]" cost="Cost: [what it cost].">[What it did.]</Decision>
+          <Decision title="[Decision]" cost="Cost: [what it cost].">[What it did.]</Decision>
+        </Decisions>
+      </Demo>
+
+      <Demo id="exploration" name="<Exploration> / <Notes> / <BeforeAfter>" note="Sub-heading, note cards (trade-off tinted, result green), then media. BeforeAfter cover = the IA equal-frames exception.">
+        <Exploration title="Exploration 1 · [Title]">
+          <Notes>
+            <Note label="problem">[The problem.]</Note>
+            <Note label="what I did">[What I did.]</Note>
+            <Note label="trade-off" tint>[The trade-off.]</Note>
+          </Notes>
+          <BeforeAfter cover w={395} h={473} before="nddExp03Before" after="nddExp03After" beforeCaption="before · [caption]" afterCaption="after · [caption]" />
+        </Exploration>
+        <Exploration title="Exploration 2 · [Title]">
+          <Notes>
+            <Note label="problem">[The problem.]</Note>
+            <Note label="result" accent>[The result.]</Note>
+          </Notes>
+        </Exploration>
+      </Demo>
+
+      <Demo id="media" name="<Media> / <Figure>" note="Media: bare frame (image, or a video that autoplays and pauses off screen). Figure: media in a #141414 panel, label inside, mono caption under.">
+        <Media img="nddProblem" w={1152} h={576} sizes={SIZES_FULL} caption="Media caption: JetBrains Mono 12" />
+        <Figure img="nddExp04FilteringVideo" w={1066} h={610} label="[Label inside the panel]" caption="[mono caption under the panel]" />
+      </Demo>
+
+      <Demo id="screens" name="<Screens> / <Screen>" note="2 columns ≥ 834; a last odd screen is centred. Keys not in images.ts show placeholders.">
+        <Screens>
+          <Screen n={1} title="[Screen]" img="nddExp01DesignSystem">[What it does.]</Screen>
+          <Screen n={2} title="[Screen]" img="nddProblem">[What it does.]</Screen>
+          <Screen n={3} title="[Screen]" img="missingKey">[What it does.]</Screen>
+        </Screens>
+      </Demo>
+
+      <Demo id="outcome" name="<Outcome> / <Testimonials>" note="Stats 3 across ≥ 834 with a mono “my part” line; testimonial cards.">
+        <Outcome>
+          <OutcomeStat value="~26.55M" part="my part · [contribution]">[what it measures]</OutcomeStat>
+          <OutcomeStat value="64%" part="my part · [contribution]">[what it measures]</OutcomeStat>
+          <OutcomeStat value="Shipped" accent={false} part="my part · [contribution]">[what it measures]</OutcomeStat>
+        </Outcome>
+        <Testimonials>
+          <Testimonial quote="[A quote.]" by="[Attribution]" />
+          <Testimonial quote="[A second quote.]" by="[Attribution]" />
+        </Testimonials>
+      </Demo>
+
+      <Demo id="arrows" name="<ArrowList>" note="→ list, Instrument Sans 16 #A7A7A3 (reflection).">
+        <ArrowList>
+          <ul>
+            <li>[A lesson.]</li>
+            <li>[Another lesson.]</li>
+          </ul>
+        </ArrowList>
+      </Demo>
+
+      <Demo id="breakpoints" name="<Desktop> / <Mobile>" note="CSS only. Only one of the two paragraphs below shows.">
+        <Desktop>
+          <p className="font-sans text-case-body text-copy">[Desktop copy: shown at 834px and up.]</p>
+        </Desktop>
+        <Mobile>
+          <p className="font-sans text-case-body text-copy">[Mobile copy: shown below 834px.]</p>
+        </Mobile>
       </Demo>
 
       <Demo id="pager" name="<CasePager>" note="Two nav cards side by side ≥ 834, stacked below with “next” first. No href: the next card is not clickable.">

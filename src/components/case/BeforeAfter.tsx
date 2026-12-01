@@ -1,88 +1,46 @@
 import type { ReactNode } from "react";
-import { Media, SIZES_HALF } from "./Media";
-
-type Annotation = {
-  /** Position over the image, in % of its width / height. */
-  x: number;
-  y: number;
-  text: string;
-  /** Which image it sits on (default "before"). */
-  on?: "before" | "after";
-};
+import { Figure } from "./Figure";
+import { SIZES_HALF } from "./Media";
 
 type Props = {
-  /** Manifest keys. */
+  /** Manifest keys (image or video). */
   before: string;
   after: string;
-  /** Placeholder aspect ratio while keys aren't in images.ts (Figma 545 × 417); with `cover`, the frame ratio. */
-  w?: number;
-  h?: number;
-  annotations?: Annotation[];
-  /** Caption overrides (default "Before" / "After"). Use <Desktop as="span"> / <Mobile as="span"> for per-size text. */
+  /** Media frame size in px: the max display width in each panel, and the placeholder ratio. */
+  w: number;
+  h: number;
+  /** Labels inside the panels (default "Before" / "After"). */
+  beforeLabel?: ReactNode;
+  afterLabel?: ReactNode;
+  /** Mono captions under the panels. */
   beforeCaption?: ReactNode;
   afterCaption?: ReactNode;
   /**
-   * Figma exploration 03 layout, the one exception to "never crop": two EQUAL w × h frames
-   * (471 × 564 at 1440), images filling them (object-fit: cover, centred). ≥ 834 side by side,
-   * 125px apart at 1440: the row is 1067 of the 1152 column and both scale with it. Below 834
-   * stacked, full width, same ratio. Captions Instrument Sans 14 at every size.
+   * EXCEPTION, the IA before/after only: two EQUAL w × h frames with the images cover-filled and
+   * centred. Every other before/after shows each file whole at its own ratio.
    */
   cover?: boolean;
 };
 
 /**
- * Two images side by side ≥ 834 with Before / After captions; stacked (Before first) below.
- * Figma "Frame 3" (3184:2328): two columns 51px apart (row 1141 wide). Each image shows whole at its own ratio (never cropped), top-aligned.
+ * Figma 1 Dec before/after (explorations 2 and 3): two <Figure> panels side by side from 834
+ * (16px apart), stacked below (Before first). Each panel centres its media at up to w px.
  */
 export function BeforeAfter({
   before,
   after,
-  w = 545,
-  h = 417,
-  annotations = [],
-  beforeCaption = "Before",
-  afterCaption = "After",
+  w,
+  h,
+  beforeLabel = "Before",
+  afterLabel = "After",
+  beforeCaption,
+  afterCaption,
   cover = false,
 }: Props) {
-  const panes = [
-    { key: "before", img: before, caption: beforeCaption },
-    { key: "after", img: after, caption: afterCaption },
-  ] as const;
-
   return (
-    <div
-      className={
-        cover
-          ? // 1067 / 1152 = 92.62% of the column; gap 125 / 1067 = 11.715% of the row.
-            "grid grid-cols-1 items-start gap-3 tablet:w-[92.62%] tablet:grid-cols-2 tablet:gap-x-[11.715%]"
-          : "grid grid-cols-1 items-start gap-3 tablet:grid-cols-2 desktop:max-w-[1141px] desktop:gap-[51px]"
-      }
-    >
-      {panes.map((p) => (
-        <Media
-          key={p.key}
-          img={p.img}
-          w={w}
-          h={h}
-          caption={p.caption}
-          sizes={SIZES_HALF}
-          cover={cover}
-          captionClassName={cover ? "font-sans text-nav" : undefined}
-        >
-          {/* Annotations sit on the image and fade in with it. */}
-          {annotations
-            .filter((a) => (a.on ?? "before") === p.key)
-            .map((a) => (
-              <span
-                key={a.text}
-                className="absolute max-w-[45%] -rotate-2 rounded-[4px] bg-bg/85 px-0.5 font-sans text-ui leading-[1.25] font-medium text-annotate"
-                style={{ left: `${a.x}%`, top: `${a.y}%` }}
-              >
-                {a.text}
-              </span>
-            ))}
-        </Media>
-      ))}
+    <div className="grid items-start gap-2 tablet:grid-cols-2">
+      <Figure img={before} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={beforeLabel} caption={beforeCaption} />
+      <Figure img={after} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={afterLabel} caption={afterCaption} />
     </div>
   );
 }

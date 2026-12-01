@@ -28,7 +28,7 @@ type Props = MediaProps & {
    * it with object-fit: cover, centred. Every other media frame takes the file's own ratio.
    */
   cover?: boolean;
-  /** Replaces the caption's type classes (default: mono 12 below 834, Instrument Sans 14 above). */
+  /** Replaces the caption's type classes (default: JetBrains Mono 12, Figma 1 Dec). */
   captionClassName?: string;
   /** Overlays positioned over the frame in % (e.g. <BeforeAfter> annotations). They fade in with it. */
   children?: ReactNode;
@@ -57,7 +57,7 @@ export function Media({
   hero = false,
   fade = true,
   cover = false,
-  captionClassName = "font-mono text-meta tablet:font-sans tablet:text-nav",
+  captionClassName = "font-mono text-meta",
   children,
 }: Props) {
   const key = img.replace(/^images\./, "");

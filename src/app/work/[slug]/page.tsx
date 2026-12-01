@@ -55,7 +55,12 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   if (!listSlugs().includes(slug)) notFound();
   const { Content, frontmatter: fm } = await getCase(slug);
   const toc = getToc(slug);
-  const next = await getCase(fm.next);
+  const nextFm = fm.nextCard ? null : (await getCase(fm.next!)).frontmatter;
+  const nextCard = fm.nextCard ?? {
+    href: caseHref(nextFm!.slug),
+    title: nextFm!.title,
+    kind: nextFm!.kind ?? "case study",
+  };
 
   return (
     <CaseNavProvider toc={toc}>
@@ -80,13 +85,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           <Content />
         </div>
         <div className="mt-5 tablet:mt-8">
-          <CasePager
-            next={{
-              href: caseHref(next.frontmatter.slug),
-              title: next.frontmatter.title,
-              kind: next.frontmatter.kind ?? "case study",
-            }}
-          />
+          <CasePager next={nextCard} />
         </div>
       </div>
     </CaseNavProvider>

@@ -29,23 +29,23 @@ export function SummaryCard({ label, children }: { label: string; children: Reac
   );
 }
 
-/** ".headline result" on the green-tinted surface: accent headline, then <Metric>s. */
+/** ".headline result" on the green-tinted surface: Space Grotesk 26 accent headline, then <Metric>s. */
 export function ResultCard({ label = "headline result", title, children }: { label?: string; title: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-card bg-surface-green p-3">
       <SectionLabel className="text-meta!">{label}</SectionLabel>
-      <p className="font-display text-case-headline text-accent">{title}</p>
+      <p className="font-display text-result-title text-accent">{title}</p>
       {children && <dl className="mt-0.5 flex flex-col gap-1.5">{children}</dl>}
     </div>
   );
 }
 
-/** "7 → 1  role workspaces on one design system" */
+/** "7 → 1  role workspaces on one design system": Space Grotesk 20 #E8E8E5, then 14 #A7A7A3. */
 export function Metric({ value, children }: { value: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 tablet:flex-row tablet:items-baseline tablet:gap-1.5">
       <dt className="shrink-0 font-display text-case-subhead text-text">{value}</dt>
-      <dd className="font-sans text-small text-copy">{children}</dd>
+      <dd className="font-sans text-fine text-copy">{children}</dd>
     </div>
   );
 }
