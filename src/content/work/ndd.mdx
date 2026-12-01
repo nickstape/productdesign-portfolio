@@ -1,53 +1,42 @@
 ---
-title: "Designing the console behind Nigeria’s national direct debit scheme"
+title: "Winning back partner trust in Nigeria’s national direct debit console"
 slug: "ndd"
 kicker: ".case study 01 · Fintech · B2B platform"
-intro: "I identified that NIBSS Direct Debit (NDD), used by Nigeria’s banks and businesses like Providus Bank, to set up and manage recurring payments from customers’ bank accounts, was losing partner trust through its experience. I made the case to leadership and set the design direction for the platform. With product and engineering, I unified the design system and rebuilt every journey on it, from sign-in to mandate approval and reporting."
+intro: "I identified that NIBSS Direct Debit (NDD), used by Nigeria’s banks and businesses like Providus Bank, to set up and manage recurring payments from customers’ bank accounts, was losing partner trust through its experience. I made the case to leadership and set the design direction for the platform."
 introLinks:
   "Providus Bank": "https://nibss-plc.com.ng/nibss-direct-debit-ndd/"
 role: "Lead product designer"
-timeline: "3 weeks"
+timeline: "3 weeks to first release"
 platform: "Web application"
 platformMobile: "Web app · 7 role workspaces"
 outcome: "23+ API integrations"
 hero: images.nddHeroVideo
 order: 1
+kind: "case study"
 next: "tns"
 ---
 
-{/* NDD case study. Copy from Figma "NDD 1440" and "Mobile NDD 390", word for word.
-    <Desktop> / <Mobile> hold the per-breakpoint copy; a Section or Exploration inside one is
-    listed in the TOC and chip strip at that size only. Image keys: src/content/images.ts. */}
+{/* NDD case study, 1 Dec "one page" template. PLACEHOLDER content (the final copy comes later):
+    the summary blocks are the 1 Dec Figma text; the detail sections reuse the earlier copy.
+    Summary: every block before <Detail>. An id + nav on a block lists it in the sidebar / sheet.
+    Detail: every <Section> inside <Detail>, in order. Image keys: src/content/images.ts. */}
 
-<Section
-  id="tldr"
-  label="tldr"
-  nav="TLDR"
-  lead
-  title={<><Desktop as="span">NDD is where Nigeria’s recurring payments get permission.</Desktop><Mobile as="span">NIBSS Direct Debit (NDD) is where Nigeria’s recurring payments get permission.</Mobile></>}
->
+<SummaryCards id="the-challenge" nav="The challenge">
+  <SummaryCard label="the challenge">Banks and billers rely on NDD to collect recurring payments, but the console was losing their trust: 1 in 3 sign-ins failed, and partners said it didn’t inspire confidence for their payments.</SummaryCard>
+  <SummaryCard label="the solution">With product and engineering, I unified the design system and rebuilt every journey on it, for all seven roles: sign-in, finding, creating and approving mandates, and reporting.</SummaryCard>
+  <ResultCard title="One system now runs every NDD journey">
+    <Metric value="7 → 1">role workspaces on one design system</Metric>
+    <Metric value="2×">onboarding conversion, now 28.8%</Metric>
+  </ResultCard>
+</SummaryCards>
 
-When an insurer, lender or utility collects a recurring payment from a customer’s bank account, the mandate that allows it is created, approved and monitored here. People use it all day, have to trust it and ensure that their money is secure. The seven role workspaces are:
+<KeyDecision>Build the system first and prove it on sign-in, the screen every user touches, instead of redesigning the busiest workflow first.</KeyDecision>
 
-<AudienceCards>
-  <AudienceCard group="Billers and aggregators" title="Raise the mandates" roles="Biller Initiator · Bank as Aggregator">Insurers, lenders and utilities create mandates for their customers, one at a time or hundreds in a bulk upload.</AudienceCard>
-  <AudienceCard group="Banks" title="Check and approve them" roles="Initiator · Authoriser · Auditor · Admin · Bank as Aggregator">The payer’s bank captures, approves, rejects and audits each mandate, with duties split between people.</AudienceCard>
-  <AudienceCard group="NIBSS" title="Run the scheme" roles="NIBSS Admin">Scheme admins oversee every bank, biller, aggregator, institution and user, plus reporting and billing.</AudienceCard>
-</AudienceCards>
+<Detail nav="The solution" inside="Process, key decisions, explorations, UI flow and outcome">
 
-<Stakes lead="The stakes:">Nigeria processed 849 million direct debit payments as of Q3 2020 [Mono](http://mono.co/blog/what-is-direct-debit).</Stakes>
+<Section id="design-process" label="design process" nav="Design process" title="Five steps, each one earning the next">
 
-</Section>
-
-<Section id="problem" label="problem" nav="Problem">
-
-<HMW why={<><Desktop as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 5+ colleagues across product, engineering and solution architecture confirmed three costs: lost trust, operational load, and technical debt from one-off screens.</Desktop><Mobile as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 6+ colleagues confirmed three costs: lost trust, operational load and technical debt.</Mobile></>}>How might we make every step of NDD, from signing in to approving a payment, feel as secure as it really is, and easy for every user role, without rebuilding the whole platform at once?</HMW>
-
-<QuoteBlock img="nddProblem" w={1152} h={576} protect label="The insight became the defining design principle" quote="“The design doesn’t inspire confidence for a platform handling our recurring payments.”" />
-
-</Section>
-
-<Section id="research" label="research and insights" nav="Research" title="Research covered 10 stakeholder interviews, 6+ internal conversations, a competitive review, a technical audit of the code and a UX heuristic evaluation.">
+Research covered 10 stakeholder interviews, 6+ internal conversations, a competitive review, a technical audit of the code and a UX heuristic evaluation. I worked with product, engineering and solution architecture throughout.
 
 <ProcessSteps>
   <Step n={1} title="Find the problem">Login and funnel data, interviews</Step>
@@ -59,7 +48,27 @@ When an insurer, lender or utility collects a recurring payment from a customer�
 
 </Section>
 
-<Section id="constraints" label="constraints" nav="Constraints">
+<Section id="information-architecture" label="information architecture" nav="Information architecture" title="Seven roles, one shell">
+
+A payment authorisation passes through several hands before money moves, so I designed the journey as one connected flow rather than a set of separate screens. Here is how it works now, step by step.
+
+<AudienceCards>
+  <AudienceCard group="Billers and aggregators" title="Raise the mandates" roles="Biller Initiator · Bank as Aggregator">Insurers, lenders and utilities create mandates for their customers, one at a time or hundreds in a bulk upload.</AudienceCard>
+  <AudienceCard group="Banks" title="Check and approve them" roles="Initiator · Authoriser · Auditor · Admin · Bank as Aggregator">The payer’s bank captures, approves, rejects and audits each mandate, with duties split between people.</AudienceCard>
+  <AudienceCard group="NIBSS" title="Run the scheme" roles="NIBSS Admin">Scheme admins oversee every bank, biller, aggregator, institution and user, plus reporting and billing.</AudienceCard>
+</AudienceCards>
+
+<Stakes lead="The stakes:">Nigeria processed 849 million direct debit payments as of Q3 2020 [Mono](http://mono.co/blog/what-is-direct-debit).</Stakes>
+
+<Popup label="see full IA" title="full ia" img="nddFullIa" w={1152} h={720} />
+
+</Section>
+
+<Section id="my-approach" label="my approach" nav="My approach">
+
+<HMW why={<><Desktop as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 5+ colleagues across product, engineering and solution architecture confirmed three costs: lost trust, operational load, and technical debt from one-off screens.</Desktop><Mobile as="span">NDD handles billions in sensitive transactions, and the outdated interface created barriers from the first screen to the last. Conversations with 6+ colleagues confirmed three costs: lost trust, operational load and technical debt.</Mobile></>}>How might we make every step of NDD, from signing in to approving a payment, feel as secure as it really is, and easy for every user role, without rebuilding the whole platform at once?</HMW>
+
+<QuoteBlock img="nddProblem" w={1152} h={576} protect label="The insight became the defining design principle" quote="“The design doesn’t inspire confidence for a platform handling our recurring payments.”" />
 
 <Constraints>
 
@@ -72,19 +81,13 @@ When an insurer, lender or utility collects a recurring payment from a customer�
 
 </Section>
 
-<Desktop>
+<Section id="strategic-thinking" label="strategic thinking" nav="Strategic thinking" title="Three decisions, and what each one cost">
 
-<Section id="ia" label="mapping the end-to-end flow" nav="IA">
-
-A payment authorisation passes through several hands before money moves, so I designed the journey as one connected flow rather than a set of separate screens. Here is how it works now, step by step.
-
-<Popup label="see full IA" title="full ia" img="nddFullIa" w={1152} h={720} />
+<Todo>strategic thinking: three decision cards</Todo>
 
 </Section>
 
-</Desktop>
-
-<Section id="design-explorations" label="design explorations" nav="Design explorations" title="Build for the first role and design to scale for the others">
+<Section id="ideation-exploration" label="ideation & exploration" nav="Ideation & exploration" title="From seven portals to one shell">
 
 <Desktop>
 
@@ -189,6 +192,12 @@ NDD is used all day on office monitors of every quality. Small, faint or colour-
 
 </Section>
 
+<Section id="ui-flow" label="ui flow" nav="UI flow">
+
+<Todo>UI flow</Todo>
+
+</Section>
+
 <Section id="outcome" label="outcome" nav="Outcome">
 
 <Outcome>
@@ -204,7 +213,7 @@ NDD is used all day on office monitors of every quality. Small, faint or colour-
 
 </Section>
 
-<Section id="reflection" label="what I'd do differently" nav="Reflection" title="The lesson I took from NDD: in regulated systems, the permission model is the product, and the screens follow from it.">
+<Section id="reflection" label="reflection" nav="Reflection" title="In regulated systems, the permission model is the product, and the screens follow from it">
 
 <Bullets>
 
@@ -215,3 +224,5 @@ NDD is used all day on office monitors of every quality. Small, faint or colour-
 </Bullets>
 
 </Section>
+
+</Detail>

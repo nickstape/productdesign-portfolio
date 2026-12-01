@@ -2,7 +2,7 @@
 
 /**
  * 404-only global style: the shell footer (giant wordmark + row) is hidden; the page renders
- * its own footer row. Same Activity-safe pattern as <CasePageStyles>: the stylesheet switches
+ * its own footer row. Same Activity-safe pattern as <OneScreenLayout>: the stylesheet switches
  * off when Next keeps this page mounted but hidden after navigating away.
  * See node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md ("Global styles").
  * The 404 renders its own consent line above its footer row.

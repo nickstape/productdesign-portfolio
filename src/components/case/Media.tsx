@@ -127,5 +127,5 @@ export function mediaRadius(hero = false) {
 }
 
 /** Display widths of the case study column, for next/image `sizes`. */
-export const SIZES_FULL = "(min-width: 1194px) 1152px, 100vw";
+export const SIZES_FULL = "(min-width: 1194px) 1240px, 100vw";
 export const SIZES_HALF = "(min-width: 1194px) 556px, (min-width: 834px) 50vw, 100vw";

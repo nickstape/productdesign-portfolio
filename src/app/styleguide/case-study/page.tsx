@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BackToSections,
   BeforeAfter,
   Constraints,
   Desktop,
   Exploration,
   Figure,
-  HomeLink,
+  KeyDecision,
   Media,
   MetaRow,
+  Metric,
   Mobile,
+  ResultCard,
+  SummaryCard,
+  SummaryCards,
   Testimonial,
   Testimonials,
 } from "@/components/case";
-import { JumpTo } from "@/components/case/JumpTo";
+import { CasePager } from "@/components/case/CasePager";
 import { SIZES_FULL } from "@/components/case/Media";
 import { SectionLabel } from "@/components/SectionLabel";
 
@@ -31,7 +34,8 @@ const demos = [
   { id: "testimonials", label: "Testimonials" },
   { id: "breakpoints", label: "Desktop / Mobile" },
   { id: "exploration", label: "Exploration" },
-  { id: "links", label: "Mobile links" },
+  { id: "summary", label: "Summary blocks" },
+  { id: "pager", label: "CasePager" },
 ];
 
 export default function CaseStudyComponentsPage() {
@@ -39,7 +43,6 @@ export default function CaseStudyComponentsPage() {
     // data-case: the case study colour scope (fluid mono labels), as on /work/[slug].
     <div data-case className="flex flex-col py-8">
       <header className="flex flex-col gap-2">
-        <HomeLink />
         <SectionLabel>styleguide / case study</SectionLabel>
         <h1 className="font-display text-h1">Case study components</h1>
         <p className="max-w-[640px] text-intro text-muted">
@@ -48,7 +51,13 @@ export default function CaseStudyComponentsPage() {
         </p>
       </header>
 
-      <JumpTo items={demos.map((d) => ({ ...d, children: [] }))} />
+      <nav aria-label="Components" className="mt-4 flex flex-wrap gap-x-3 gap-y-1">
+        {demos.map((d) => (
+          <a key={d.id} href={`#${d.id}`} className="font-mono text-meta text-muted hover:text-text">
+            {d.label}
+          </a>
+        ))}
+      </nav>
 
       <Demo id="meta-row" name="<MetaRow>" note="≥ 834: 4 equal cells. Below: stacked, 96px label column.">
         <MetaRow role="[Lead product designer]" timeline="[2023 – 2024]" platform="Desktop web" outcome="[23+ integrations]" />
@@ -115,10 +124,21 @@ export default function CaseStudyComponentsPage() {
         </Exploration>
       </Demo>
 
-      <Demo id="links" name="<HomeLink> / <BackToSections>" note="Below 834 only (also at the top of this page). Back to sections scrolls to the chip strip.">
-        <p className="font-mono text-meta text-muted tablet:hidden">↓ the link below is live</p>
-        <p className="hidden font-mono text-meta text-muted tablet:block">[Hidden at this width: narrow the window below 834px.]</p>
-        <BackToSections />
+      <Demo id="summary" name="<SummaryCards> / <ResultCard> / <KeyDecision>" note="Summary blocks above <Detail>. An id + nav on one lists it in the case study nav.">
+        <SummaryCards>
+          <SummaryCard label="the challenge">[What was wrong, in two or three sentences.]</SummaryCard>
+          <SummaryCard label="the solution">[What changed, in two or three sentences.]</SummaryCard>
+          <ResultCard title="[Headline result]">
+            <Metric value="7 → 1">[metric caption]</Metric>
+            <Metric value="2×">[metric caption]</Metric>
+          </ResultCard>
+        </SummaryCards>
+        <KeyDecision>[The one decision that shaped the project.]</KeyDecision>
+      </Demo>
+
+      <Demo id="pager" name="<CasePager>" note="Two nav cards side by side ≥ 834, stacked below with “next” first. No href: the next card is not clickable.">
+        <CasePager next={{ href: "/work/ndd", title: "[Next case study title]", kind: "research project" }} />
+        <CasePager next={{ title: "[A case study that isn’t live yet]", kind: "case study" }} />
       </Demo>
     </div>
   );
@@ -126,7 +146,7 @@ export default function CaseStudyComponentsPage() {
 
 function Demo({ id, name, note, children }: { id: string; name: string; note: string; children: ReactNode }) {
   return (
-    <section id={id} className="mt-8 flex scroll-mt-[var(--case-scroll-offset)] flex-col gap-3 border-t border-line pt-4">
+    <section id={id} className="mt-8 flex scroll-mt-(--case-scroll-offset) flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-col gap-0.5">
         <p className="font-mono text-label text-text">{name}</p>
         <p className="font-mono text-meta text-muted">{note}</p>

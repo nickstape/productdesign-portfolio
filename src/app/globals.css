@@ -14,6 +14,7 @@
   --color-bg: #000000;            /* page */
   --color-surface: #141414;       /* cards, meta row, nav cards */
   --color-surface-green: #12201a; /* the "headline result" card only (sampled from Figma) */
+  --color-surface-raised: #1c1c1c; /* case study nav: item hover / focus, jump pill (sampled from Figma) */
   --color-text: #e8e8e5;          /* headings, primary text, wordmark */
   --color-copy: #a7a7a3;          /* Figma "body": paragraphs, card descriptions */
   --color-muted: #a0a09c;         /* Figma "label": dot labels, captions, meta labels */
@@ -139,6 +140,8 @@
   --text-card-title--line-height: 1.3;
   --text-next-title: var(--fs-next-title);
   --text-next-title--line-height: 1.25;
+  --text-pager-title: var(--fs-pager-title); /* <CasePager> nav cards: Space Grotesk 24 */
+  --text-pager-title--line-height: 1.25;
   --text-quote: var(--fs-quote);
   --text-quote--line-height: 1.25;
   --text-testimonial: var(--fs-testimonial); /* <Testimonials> */
@@ -164,13 +167,14 @@
      (≈ 44 at 1194), then held. */
   --fs-case-title: calc(clamp(28px, max(min(calc(28px + 12 * (100vw - 390px) / 444), 40px), calc(40px + 8 * (100vw - 834px) / 606)), 48px) * var(--text-scale));
   --fs-case-subhead: calc(clamp(18px, calc(18px + 2 * (100vw - 390px) / 444), 20px) * var(--text-scale));
-  --fs-case-intro: calc(clamp(16px, calc(16px + 3 * (100vw - 390px) / 444), 19px) * var(--text-scale));
+  --fs-case-intro: calc(clamp(17px, calc(17px + 2 * (100vw - 390px) / 444), 19px) * var(--text-scale));
   --fs-case-lead: calc(clamp(26px, calc(26px + 21 * (100vw - 390px) / 444), 47px) * var(--text-scale));
   --fs-case-headline: calc(clamp(24px, calc(24px + 4 * (100vw - 390px) / 444), 28px) * var(--text-scale));
   --fs-case-body: calc(clamp(15px, calc(15px + 2 * (100vw - 390px) / 444), 17px) * var(--text-scale));
   --fs-small: calc(clamp(14px, calc(14px + 1 * (100vw - 390px) / 444), 15px) * var(--text-scale));
   --fs-card-title: calc(clamp(15px, calc(15px + 7 * (100vw - 390px) / 444), 22px) * var(--text-scale));
   --fs-next-title: calc(clamp(21px, calc(21px + 5 * (100vw - 390px) / 444), 26px) * var(--text-scale));
+  --fs-pager-title: calc(clamp(18px, calc(18px + 6 * (100vw - 390px) / 444), 24px) * var(--text-scale));
   --fs-quote: calc(clamp(21px, calc(21px + 10 * (100vw - 390px) / 444), 31px) * var(--text-scale));
   --fs-testimonial: calc(clamp(20px, calc(20px + 11 * (100vw - 390px) / 444), 31px) * var(--text-scale));
   --fs-stat: calc(clamp(22px, calc(22px + 7 * (100vw - 390px) / 444), 29px) * var(--text-scale));
@@ -185,10 +189,12 @@
      Mobile 16 · tablet 48 (one 738px column at 834) · desktop: x=145, 40px right, + frame offset. */
   --page-left: 16px;
   --page-right: 16px;
-  /* Case study pages: content starts at x=216 (1152 wide) so the table of contents fits at x=38 */
-  --case-left: 216px;
-  /* Sticky bars above case study sections (< 1194: 60px header + 52px jump-to strip) */
-  --case-scroll-offset: 128px;
+  /* Case study pages (Figma 1 Dec, "one page"): the content column starts at x 270 at 1194,
+     294 at 1440 and 340 at 1920 (one straight line), 48px from the right, max 1240 wide.
+     The case study sidebar sits at x 38, 200 wide. */
+  --case-left: calc(270px + (100vw - 1194px) * 0.09756);
+  /* Jump-link offset: below the 60px top bar + 56px jump bar (< 1194), from the top (≥ 1194). */
+  --case-scroll-offset: 156px;
 
   /* Motion (Figma 1 Dec). Mirrored for JS in src/lib/motion.ts; change both together.
      Reduced motion makes all of them instant (end of the Motion section below). */
@@ -241,12 +247,10 @@
   --text-meta: calc(clamp(11px, calc(11px + 1 * (100vw - 390px) / 444), 12px) * var(--text-scale, 1));
 }
 
-/* Case study pages: sticky chrome above sections is gone ≥ 1194px (no top bar).
-   Hiding the site sidebar on case pages lives in <CasePageStyles>, not here: it must switch
-   off when Next keeps the case page mounted but hidden after navigating away. */
+/* Case study pages ≥ 1194px: no sticky bar; jump links land 110px from the top. */
 @media (min-width: 74.625rem) {
   :root {
-    --case-scroll-offset: 40px;
+    --case-scroll-offset: 110px;
   }
 }
 

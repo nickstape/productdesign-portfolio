@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  * <Activity>, cacheComponents), so a global rule keyed on Home's markup keeps matching on the
  * next page (e.g. /work/ndd cut off at one screen, with Home's wordmark on top). This stylesheet
  * is on only while its page is visible: the ref callback's cleanup disables it when Activity
- * hides the page. Same pattern as <CasePageStyles>; see
+ * hides the page. Same pattern as <NotFoundStyles>; see
  * node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md ("Global styles").
  *
  * Footer, bottom up (Figma Home 1440 × 820: cut edge ≈ 725, footer text ≈ 773): 32px padding,

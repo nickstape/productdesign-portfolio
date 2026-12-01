@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackToSections, CaseHeader, Hero, NextCase } from "@/components/case";
-import { CasePageStyles } from "@/components/case/CasePageStyles";
-import { CaseToc } from "@/components/case/CaseToc";
-import { JumpTo } from "@/components/case/JumpTo";
+import { CaseHeader, CasePager, Hero } from "@/components/case";
+import { CaseNavProvider } from "@/components/case/CaseNav";
+import { CaseSidebar } from "@/components/case/CaseSidebar";
+import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
 import { getCase, getToc, listSlugs } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
 /**
- * Case study template — Figma "Case study - NDD" (3074:583, 1440) and "Mobile — Case study (NDD)"
- * (3297:647, 390). Content and frontmatter come from src/content/work/<slug>.mdx.
- * 834–1193 (3408:1167): one 738px column at 834 (main's 48px gutters), chip strip, no TOC.
- * ≥ 1194px: the table of contents replaces the site sidebar (<CasePageStyles>)
- * and the content column starts at x 216 (--case-left), max 1152px, 48px from the right edge
- * (930 wide at 1194, 3407:1853). Once there's room it centres on the viewport: x 384 at 1920
- * (3407:1027), while the TOC stays at the left edge.
+ * Case study template: the 1 Dec "one page" system (Figma "Case study NDD — one page · collapsed"
+ * 3804:2172 / "· expanded" 3826:2282, and the 1920 / 1194 / 834 / 390 frames).
+ *
+ * 1. Header: logo top left; Work / About / CV top right (site chrome: <Sidebar>, <MobileHeader>).
+ * 2. Summary, always visible: <CaseHeader> (kicker, H1, intro, <MetaRow>), <Hero>, then the MDX
+ *    blocks before <Detail> (e.g. <SummaryCards>, <KeyDecision>).
+ * 3. <Detail>: every remaining section, collapsed to a teaser behind "Read the full case study".
+ * 4. <CasePager> nav cards, then the site footer.
+ * Navigation: ≥ 1194 <CaseSidebar> (fixed at x 38); below, <JumpBar> + bottom sheet. Both read the
+ * MDX through getToc() and share state through <CaseNavProvider>.
+ * Content column: x 270 at 1194, 294 at 1440 (1098 wide), 340 at 1920 (--case-left), 48px from
+ * the right, max 1240. Below 1194, main's gutters minus 8 at 834 (x 40) plus 4 at 390 (x 20).
  */
 export function generateStaticParams() {
   return listSlugs().map((slug) => ({ slug }));
@@ -31,19 +36,12 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 /**
- * The shell (the [data-case] wrapper and <CasePageStyles>, which swaps the site nav for the
- * TOC) is static. Everything
- * that reads `params` renders inside <Suspense>, as Cache Components requires; the slugs from
- * generateStaticParams are still prerendered in full at build time.
+ * The [data-case] wrapper is static; everything that reads `params` renders inside <Suspense>, as
+ * Cache Components requires. The slugs from generateStaticParams are still prerendered in full.
  */
 export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   return (
-    <div
-      data-case
-      data-enter
-      className="relative pb-4 desktop:mr-1 desktop:ml-[calc(max(var(--case-left),(100vw-1152px)/2)-var(--page-left))] desktop:max-w-[1152px]"
-    >
-      <CasePageStyles />
+    <div data-case data-enter className="relative pb-4">
       <Suspense>
         <CaseStudy params={params} />
       </Suspense>
@@ -60,28 +58,37 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const next = await getCase(fm.next);
 
   return (
-    <>
-      <CaseToc items={toc} />
-      <CaseHeader
-        kicker={fm.kicker}
-        title={fm.title}
-        intro={fm.intro}
-        introLinks={fm.introLinks}
-        role={fm.role}
-        timeline={fm.timeline}
-        platform={fm.platform}
-        platformMobile={fm.platformMobile}
-        outcome={fm.outcome}
-      />
-      <Hero img={fm.hero} />
-      <JumpTo items={toc} />
-      <Content />
-      <BackToSections />
-      <NextCase
-        href={caseHref(next.frontmatter.slug)}
-        title={next.frontmatter.title}
-        cta={`Read case study ${String(next.frontmatter.order).padStart(2, "0")}`}
-      />
-    </>
+    <CaseNavProvider toc={toc}>
+      <CaseSidebar />
+      <JumpBar />
+      <div className="mx-[4px] tablet:-mx-1 desktop:mr-1 desktop:ml-[calc(var(--case-left)-var(--page-left))] desktop:max-w-[1240px]">
+        <CaseHeader
+          kicker={fm.kicker}
+          title={fm.title}
+          titleAccent={fm.titleAccent}
+          intro={fm.intro}
+          introLinks={fm.introLinks}
+          role={fm.role}
+          timeline={fm.timeline}
+          platform={fm.platform}
+          platformMobile={fm.platformMobile}
+          outcome={fm.outcome}
+        />
+        <Hero img={fm.hero} />
+        {/* Summary blocks, then <Detail>: 64px apart from 834 (40 below). */}
+        <div className="mt-5 flex flex-col gap-5 tablet:mt-8 tablet:gap-8">
+          <Content />
+        </div>
+        <div className="mt-5 tablet:mt-8">
+          <CasePager
+            next={{
+              href: caseHref(next.frontmatter.slug),
+              title: next.frontmatter.title,
+              kind: next.frontmatter.kind ?? "case study",
+            }}
+          />
+        </div>
+      </div>
+    </CaseNavProvider>
   );
 }

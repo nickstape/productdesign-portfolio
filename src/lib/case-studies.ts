@@ -11,6 +11,8 @@ const DIR = path.join(process.cwd(), "src/content/work");
 
 export type CaseFrontmatter = {
   title: string;
+  /** A phrase inside the title to set in accent green, e.g. "partner trust". */
+  titleAccent?: string;
   slug: string;
   /** Mono kicker above the title, e.g. ".case study 01 · fintech · B2B platform" */
   kicker: string;
@@ -28,17 +30,14 @@ export type CaseFrontmatter = {
   /** Key in src/content/images.ts, e.g. "nddHero". Shows a placeholder until the entry and file exist. */
   hero: string;
   order: number;
+  /** What this project is, for the "next · …" nav card label, e.g. "research project". Default "case study". */
+  kind?: string;
   /** Slug of the next case study. */
   next: string;
 };
 
-export type TocItem = {
-  id: string;
-  label: string;
-  children: TocItem[];
-  /** Inside <Desktop> (≥ 834 only) or <Mobile> (< 834 only) in the MDX. */
-  only?: "desktop" | "mobile";
-};
+export { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
+import { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 
 const REQUIRED: (keyof CaseFrontmatter)[] = [
   "title", "slug", "kicker", "intro", "role", "platform", "outcome", "hero", "order", "next",
@@ -90,45 +89,49 @@ function attr(node: JsxNode, name: string): string | undefined {
 }
 
 /**
- * Table of contents, read from the MDX source: every <Section> (TOC text = `nav` prop, else
- * `label`) and every <Exploration> nested inside it. Built from the same nodes that render, so it
- * can't list a section that doesn't exist. Throws on a missing or duplicate id. One inside a
- * <Desktop> or <Mobile> wrapper is marked `only`, so the TOC and chip strip show it at that size only.
+ * Navigation for the sidebar and the jump sheet, read from the MDX source (see CaseToc). Built
+ * from the same nodes that render, so it can't list a section that doesn't exist. Throws on a
+ * missing or duplicate id, a missing <Detail>, or more than one.
  */
-export function getToc(slug: string): TocItem[] {
+export function getToc(slug: string): CaseToc {
   const source = readFileSync(path.join(DIR, `${slug}.mdx`), "utf8");
   const tree = unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).parse(source) as JsxNode;
-  const items: TocItem[] = [];
-  const seen = new Set<string>();
+  const toc: CaseToc = { summary: [{ id: OVERVIEW_ID, label: "Overview" }], detail: [], detailNav: "", inside: "" };
+  const seen = new Set<string>([OVERVIEW_ID]);
+  let details = 0;
 
-  const add = (item: TocItem) => {
+  const add = (list: TocItem[], item: TocItem) => {
     if (seen.has(item.id)) throw new Error(`${slug}.mdx: duplicate section id "${item.id}"`);
     seen.add(item.id);
+    list.push(item);
   };
 
-  const walk = (node: JsxNode, parent: TocItem | null, only?: TocItem["only"]) => {
-    let current = parent;
-    if (node.type === "mdxJsxFlowElement" && (node.name === "Desktop" || node.name === "Mobile")) {
-      only = node.name === "Desktop" ? "desktop" : "mobile";
-    } else if (node.type === "mdxJsxFlowElement" && node.name === "Section") {
+  const walk = (node: JsxNode, inDetail: boolean, only?: TocItem["only"]) => {
+    const jsx = node.type === "mdxJsxFlowElement" ? node.name : null;
+    if (jsx === "Desktop" || jsx === "Mobile") {
+      only = jsx === "Desktop" ? "desktop" : "mobile";
+    } else if (jsx === "Detail") {
+      if (inDetail) throw new Error(`${slug}.mdx: <Detail> can't be nested`);
+      details += 1;
+      toc.detailNav = attr(node, "nav") ?? "";
+      toc.inside = attr(node, "inside") ?? "";
+      if (!toc.detailNav) throw new Error(`${slug}.mdx: <Detail> needs a nav="…" label for the sidebar`);
+      inDetail = true;
+    } else if (jsx && inDetail && jsx === "Section") {
       const id = attr(node, "id");
       const label = attr(node, "nav") ?? attr(node, "label");
       if (!id || !label) throw new Error(`${slug}.mdx: <Section> needs an id and a label`);
-      current = { id, label, children: [], ...(only ? { only } : {}) };
-      add(current);
-      items.push(current);
-    } else if (node.type === "mdxJsxFlowElement" && node.name === "Exploration") {
-      const n = Number(attr(node, "n"));
-      if (!n) throw new Error(`${slug}.mdx: <Exploration> needs n={…}`);
-      const item: TocItem = { id: explorationId(n), label: `exploration ${n}`, children: [], ...(only ? { only } : {}) };
-      add(item);
-      if (parent) parent.children.push(item);
-      else items.push(item);
+      add(toc.detail, { id, label, ...(only ? { only } : {}) });
       return;
+    } else if (jsx && !inDetail) {
+      const id = attr(node, "id");
+      const nav = attr(node, "nav");
+      if (id && nav) add(toc.summary, { id, label: nav, ...(only ? { only } : {}) });
     }
-    node.children?.forEach((c) => walk(c, current, only));
+    node.children?.forEach((c) => walk(c, inDetail, only));
   };
 
-  walk(tree, null);
-  return items;
+  walk(tree, false);
+  if (details !== 1) throw new Error(`${slug}.mdx: needs exactly one <Detail> (found ${details})`);
+  return toc;
 }
