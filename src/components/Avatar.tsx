@@ -3,7 +3,7 @@ import { images } from "@/content/images";
 
 /**
  * The site logo at 24 × 34, its own aspect ratio: never cropped, masked or rounded, no border or
- * background. Decorative; the parent link carries the name.
+ * background. Its alt ("Mary Fisher, home") names the home link it sits in.
  */
 export function Avatar({ className = "" }: { className?: string }) {
   const img = images.siteLogo;

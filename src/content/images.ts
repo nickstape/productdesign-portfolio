@@ -13,8 +13,8 @@ export type Img = {
 };
 
 export const images = {
-  /** Logo mark, shown at 24 × 34 (never cropped round). Decorative: it always sits inside a link labelled "Mary Fisher — home". */
-  siteLogo: { src: "/assets/shared/Vector.png", alt: "", width: 584, height: 836 },
+  /** Logo mark, shown at 24 × 34 (never cropped round). Its alt is the name of the home link it sits in. */
+  siteLogo: { src: "/assets/shared/Vector.png", alt: "Mary Fisher, home", width: 584, height: 836 },
 
   /* ---- Home ---- */
   portrait: { src: "/assets/home/portrait.jpg", alt: "Mary Fisher, smiling, arms folded, in a black top", width: 192, height: 248 },
@@ -40,17 +40,47 @@ export const images = {
      Files: public/assets/work/ndd/. width × height are each file's real pixel size (the earlier
      table sizes no longer matched the files). Video posters: the frame at 1s, same pixel size,
      shown before playback and instead of the video under reduced motion. */
-  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "NDD All Mandates screen: a filterable table of direct debit mandates with status tags", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg" },
+  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "Screen recording of the redesigned NDD console: the All mandates page with search, filter chips and a table of mandates showing workflow and status tags.", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg" },
   nddProblem: { src: "/assets/work/ndd/problem-old-login.png", alt: "The original NDD login screen before the redesign", width: 3114, height: 1754 },
-  nddExp01DesignSystem: { src: "/assets/work/ndd/exp01-design-system.png", alt: "NDD design system: shared components and tokens used across all seven role workspaces", width: 1064, height: 532 },
-  nddExp02Before: { src: "/assets/work/ndd/exp02-login-before.png", alt: "Old sign-in form, annotated: no visual hierarchy, flat structure, no clear instructions", width: 525, height: 490 },
-  nddExp02AfterVideo: { src: "/assets/work/ndd/exp02-sso-after.mp4", alt: "Redesigned login with a \"Continue with Microsoft\" single sign-on button", width: 918, height: 848, poster: "/assets/work/ndd/exp02-sso-after-poster.jpg" },
-  nddExp03Before: { src: "/assets/work/ndd/exp03-ia-before.png", alt: "NDD navigation before the redesign: a separate menu structure for each role", width: 3353, height: 2878 },
-  nddExp03After: { src: "/assets/work/ndd/exp03-ia-after.png", alt: "Collapsible sidebar shown expanded and collapsed, with a role-specific menu", width: 933, height: 1117 },
-  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "All Mandates table with dynamic filters applied", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg" },
+  nddExp01DesignSystem: { src: "/assets/work/ndd/exp01-design-system.png", alt: "Cover of the NDD design system, labelled Style, Component, Variant and Auto Layout, with its typography and grid documentation pages behind.", width: 1064, height: 532 },
+  nddExp02Before: { src: "/assets/work/ndd/exp02-login-before.png", alt: "The old sign-in form: email and password fields with icon-only labels and a single Login button, annotated 'no visual hierarchy' and 'flat design structure and no clear instructions'.", width: 525, height: 490 },
+  nddExp02AfterVideo: { src: "/assets/work/ndd/exp02-sso-after.mp4", alt: "The new login card: Continue with Microsoft as the main button, a line telling bank staff to use their work account, and a Request access link for new institutions.", width: 918, height: 848, poster: "/assets/work/ndd/exp02-sso-after-poster.jpg" },
+  nddExp03Before: { src: "/assets/work/ndd/exp03-ia-before.png", alt: "The old NIBSS navigation: two different portal menus, each with its own search box and links such as Billers, User administration, Mandate and Report.", width: 3353, height: 2878 },
+  nddExp03After: { src: "/assets/work/ndd/exp03-ia-after.png", alt: "The new NDD sidebar shown expanded with labels and collapsed to icons, with notes: collapsing gives dense tables more room, and nested groups keep each section's job clear.", width: 933, height: 1117 },
+  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "Screen recording of filtering the All mandates table: adding a 'last 7 days' chip, then clearing it.", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg" },
   nddExp05A11y: { src: "/assets/work/ndd/exp05-accessibility-sheet.png", alt: "Component sheet showing input and dropdown states with contrast checks", width: 1708, height: 1815 },
   /* Full IA (the "see full IA" lightbox in the IA section). No file yet, so the link is hidden.
      To turn it on: add public/assets/work/ndd/full-ia.png, uncomment this line and set width and
      height to the file's pixel size. <Popup> also stays hidden while the file is missing. */
   // nddFullIa: { src: "/assets/work/ndd/full-ia.png", alt: "NDD information architecture: every role's screens and how they connect", width: 0, height: 0 },
+  /* UI flow (the 1 Dec images table, 1x sizes). */
+  nddUiLogin: { src: "/assets/work/ndd/ui-login.png", alt: "NDD login screen: a green 'Welcome to NIBSS Direct Debit' panel beside the Login card with Continue with Microsoft and Request access.", width: 537, height: 347 },
+  nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347 },
+  nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347 },
+
+  /* ---- Work: H2OPE case study ----
+     Files: public/assets/work/h2ope/. Sizes from the 1 Dec images table (1x). Videos: `alt`
+     becomes the <video>'s aria-label (and the poster's alt). */
+  h2opeHero: { src: "/assets/work/h2ope/hero.mp4", alt: "The H2OPE logotype in white over deep blue rippled water.", width: 1098, height: 732 },
+  /* Brand canvas tiles: 269 wide, Figma heights (cover-filled in the masonry and the scroller). */
+  h2opeCanvas01: { src: "/assets/work/h2ope/canvas-poster.jpg", alt: "Campaign poster: a whale swimming through deep blue water beside the headline 'Whales are not scary but plastic is'.", width: 269, height: 380 },
+  h2opeCanvas02: { src: "/assets/work/h2ope/canvas-monogram.jpg", alt: "The H2OPE monogram, a stylised white 2, on navy with its safe-space guides.", width: 269, height: 237 },
+  h2opeCanvas03: { src: "/assets/work/h2ope/canvas-instagram-river.jpg", alt: "Instagram post introducing the River Whale, a white floating collector moored on a river: 'No power, all purpose. Meet the River Whale!'", width: 269, height: 327 },
+  h2opeCanvas04: { src: "/assets/work/h2ope/canvas-logotype.jpg", alt: "The H2OPE logotype in white on navy with its safe-area guides.", width: 269, height: 247 },
+  h2opeCanvas05: { src: "/assets/work/h2ope/canvas-instagram-community.jpg", alt: "Instagram post of a plastic bottle floating in water, headlined '80% of the plastic waste present at sea comes from watercourses'.", width: 269, height: 472 },
+  h2opeCanvas06: { src: "/assets/work/h2ope/canvas-bus-stop.jpg", alt: "The 'Whales are not scary but plastic is' poster on a bus-stop billboard in a city street.", width: 269, height: 391 },
+  h2opeCanvas07: { src: "/assets/work/h2ope/canvas-business-card.jpg", alt: "Two H2OPE business cards: the logotype on the front, contact details and a QR code on the back.", width: 269, height: 322 },
+  h2opeCanvas08: { src: "/assets/work/h2ope/canvas-instagram-wordmark.jpg", alt: "Instagram post repeating the H2OPE logotype in lime, light blue and white over a photo of river debris.", width: 269, height: 378 },
+  h2opeCanvas09: { src: "/assets/work/h2ope/canvas-water.jpg", alt: "Brand texture: close-up of rippled blue water.", width: 269, height: 189 },
+  h2opeCanvas10: { src: "/assets/work/h2ope/canvas-instagram-facts.jpg", alt: "Instagram post for World Oceans Day: 'H2OPE team acts against pollution of rivers and oceans' over an underwater photo.", width: 269, height: 378 },
+  h2opeBottle: { src: "/assets/work/h2ope/plastic-bottle-river.jpg", alt: "A plastic bottle lying on its side in shallow, murky river water.", width: 1098, height: 420 },
+  h2opeDiamond: { src: "/assets/work/h2ope/double-diamond-aida.png", alt: "Diagram of the Double Diamond (Discover, Define, Develop, Deliverables) running from current problems to the H2OPE relaunch, with the AIDA steps Attention, Interest, Desire and Action along the bottom. Research methods sit in Discover and Define; content strategy, the identity revamp, mockups and the pitch deck sit in Develop.", width: 1042, height: 478 },
+  h2opeOther1: { src: "/assets/work/h2ope/other-h2ope-1.png", alt: "H2OPE Hydrogen Power Energy logo", width: 240, height: 64 },
+  h2opeOther2: { src: "/assets/work/h2ope/other-h2ope-2.png", alt: "H2OPE logo in navy with a water-drop 2", width: 240, height: 64 },
+  h2opeOther3: { src: "/assets/work/h2ope/other-h2ope-3.png", alt: "H2OPE logo with a globe as the O", width: 240, height: 64 },
+  h2opeOther4: { src: "/assets/work/h2ope/other-h2ope-4.png", alt: "H2OPE logo in thin grey type with a water drop", width: 240, height: 64 },
+  h2opeOther5: { src: "/assets/work/h2ope/other-h2ope-5.png", alt: "h2ope Ministries logo", width: 240, height: 64 },
+  h2opeOther6: { src: "/assets/work/h2ope/other-h2ope-6.png", alt: "H2OPE Centre logo", width: 240, height: 64 },
+  h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H2OPE logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
+  h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H2OPE monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
 } satisfies Record<string, Img>;

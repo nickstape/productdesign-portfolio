@@ -4,7 +4,7 @@
  * and the sitemap all render it as not clickable (no link, aria-disabled) or leave it out.
  * The page itself still builds. To launch TNS, add "tns".
  */
-const LIVE_CASES: readonly string[] = ["ndd"];
+const LIVE_CASES: readonly string[] = ["ndd", "h2ope"];
 
 /** "/work/<slug>" when that case study is live, otherwise undefined (render it not clickable). */
 export function caseHref(slug: string): string | undefined {

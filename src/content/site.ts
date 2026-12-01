@@ -8,7 +8,14 @@ export type NavItem = {
   external?: boolean;
   /** Extra classes on the <li>, e.g. breakpoint visibility. */
   className?: string;
+  /** Classes on the <li> on case study pages (/work/…), in place of `className`. */
+  caseClassName?: string;
 };
+
+/** Case study pages: /work/<slug>. They get the top-right header nav instead of the sidebar. */
+export function isCasePage(pathname: string | null): boolean {
+  return !!pathname?.startsWith("/work/");
+}
 
 /** Desktop sidebar and tablet top bar. AskMary is reached through the Chatbase bubble only. */
 export const primaryNav: NavItem[] = [
@@ -16,8 +23,11 @@ export const primaryNav: NavItem[] = [
   { label: "About", href: "/about" },
 ];
 
-/** Mobile top bar only (< 834px). File goes in public/cv.pdf. */
+/** Mobile top bar (< 834px) and the case study header. Opens public/cv.pdf in a new tab. */
 export const cvLink: NavItem = { label: "CV", href: "/cv.pdf", external: true };
+
+/** Case study header (Figma 1 Dec): Work, About, CV. No Contact link; the footer covers it. */
+export const caseNav: NavItem[] = [...primaryNav, cvLink];
 
 export const contact = {
   linkedin: "https://www.linkedin.com/in/fisheranike/",

@@ -1,9 +1,9 @@
 import { Media, SIZES_FULL, type MediaProps } from "./Media";
 
-/** Figma "Hero image" (3074:603): content-width image or video at its own ratio (never cropped), 48px above and below. Not lazy. */
-export function Hero({ img, w = 1152, h = 576 }: MediaProps) {
+/** Figma 1 Dec "Hero image" (3951:1262): content-width image or video at its own ratio (never cropped), 20px corners from 834, 40px below the meta row. Not lazy. */
+export function Hero({ img, w = 1098, h = 711 }: MediaProps) {
   return (
-    <div className="mt-3 desktop:my-6">
+    <div className="mt-5">
       <Media img={img} w={w} h={h} sizes={SIZES_FULL} priority fade={false} hero />
     </div>
   );

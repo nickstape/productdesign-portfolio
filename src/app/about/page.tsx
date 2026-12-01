@@ -49,7 +49,7 @@ export default function Page() {
       >
         <div className="max-tablet:order-1">
           {/* ≥ 834: the bio (Instrument Sans 19). */}
-          <div className="hidden max-w-[660px] flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-white tablet:flex tablet:max-w-none">
+          <div className="hidden max-w-[660px] flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-text tablet:flex tablet:max-w-none">
             {bio.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -58,10 +58,10 @@ export default function Page() {
           {/* < 834: label, headline and shorter bio. */}
           <div className="tablet:hidden">
             <Label className="text-meta!">{mobileIntro.label}</Label>
-            <h1 className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-white">
+            <h1 className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text">
               {mobileIntro.headline}
             </h1>
-            <div className="mt-3 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-white">
+            <div className="mt-3 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
               {mobileIntro.bio.map((p) => (
                 <p key={p}>{p}</p>
               ))}

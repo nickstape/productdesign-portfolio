@@ -17,7 +17,7 @@ export function MobileHome() {
       <h1 className="mt-2 font-display text-[32px] leading-[1.15] font-normal text-text">
         I design products people can trust.
       </h1>
-      <p className="mt-2 font-sans text-[17px] leading-[1.4] text-[#b8b8b4]">
+      <p className="mt-2 font-sans text-[17px] leading-[1.4] text-subtle">
         I turn complex, high-stakes systems into products that feel simple.
       </p>
 

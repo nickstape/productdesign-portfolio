@@ -1,0 +1,116 @@
+import type { CSSProperties, ReactNode } from "react";
+import { images, type Img } from "@/content/images";
+import { ContentImage } from "../ContentImage";
+import { ImagePlaceholder } from "../ImagePlaceholder";
+import { SectionLabel } from "../SectionLabel";
+import { AutoplayVideo } from "./AutoplayVideo";
+
+/** Every tile is 269 wide in Figma; `h` is its Figma height, so the masonry keeps its rhythm. */
+type Tile =
+  /** An image or video: key in src/content/images.ts, shown cover-filled. */
+  | { img: string; h: number }
+  /** A solid tile with a line of text (Space Grotesk 24, accent). */
+  | { tagline: string; colour: string; h: number }
+  /** Vertical colour stripes. */
+  | { palette: string[]; h: number };
+
+type Props = {
+  /** Section anchor + sidebar / sheet item (read by getToc). */
+  id?: string;
+  nav?: string;
+  /** Lowercase, no dot. */
+  label?: string;
+  /** Four columns, top to bottom, as in Figma. Below 1194 the tiles run in this order, column by column. */
+  columns: Tile[][];
+  caption?: ReactNode;
+};
+
+const TILE_W = 269;
+const manifest: Record<string, Img> = images;
+const VIDEO = /\.(mp4|webm|mov)$/i;
+
+/**
+ * Figma 1 Dec H2OPE ".brand canvas" (3957:2379). From 1194: a masonry of four columns (269 wide
+ * at 1440, 8px gaps), each tile at its Figma height, 6px corners. Below 1194: one horizontal
+ * scroller instead, running to the screen's right edge, tiles 78% wide so the next one's edge shows, 12px apart, snapping one tile at
+ * a time; the scroll doesn't chain to the page. Same DOM at every size: the column wrappers are
+ * `display: contents` in the scroller.
+ */
+export function BrandCanvas({ id, label = "brand canvas", columns, caption }: Props) {
+  return (
+    <section id={id} tabIndex={id ? -1 : undefined} aria-label="Brand canvas" className="flex scroll-mt-(--case-scroll-offset) flex-col gap-2.5 focus:outline-none">
+      <SectionLabel>{label}</SectionLabel>
+      <figure className="flex flex-col gap-2">
+        <div
+          // Below 1194 it scrolls sideways: keyboard users can focus and arrow through it.
+          tabIndex={0}
+          role="group"
+          aria-label="Brand canvas tiles (scrolls sideways on smaller screens)"
+          className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-[12px] overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
+        >
+          {columns.map((col, c) => (
+            <div key={c} className="contents desktop:flex desktop:flex-col desktop:gap-1">
+              {col.map((tile, t) => (
+                <TileView key={t} tile={tile} />
+              ))}
+            </div>
+          ))}
+        </div>
+        {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
+      </figure>
+    </section>
+  );
+}
+
+function TileView({ tile }: { tile: Tile }) {
+  // Scroller: 78% wide, one shared height. Masonry (≥ 1194): full column width at the Figma ratio.
+  const style = { "--tile-ratio": `${TILE_W} / ${tile.h}` } as CSSProperties;
+  const box =
+    "relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[6px] h-[360px] tablet:h-[440px] desktop:h-auto desktop:w-full desktop:aspect-(--tile-ratio)";
+
+  if ("palette" in tile) {
+    return (
+      <div style={style} className={`${box} flex`} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
+        {tile.palette.map((c) => (
+          <span key={c} style={{ background: c }} className="h-full flex-1" />
+        ))}
+      </div>
+    );
+  }
+
+  if ("tagline" in tile) {
+    return (
+      <div style={{ ...style, background: tile.colour }} className={`${box} flex items-center p-3`}>
+        <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
+      </div>
+    );
+  }
+
+  const key = tile.img.replace(/^images\./, "");
+  const entry = manifest[key];
+  const fill = "absolute inset-0 size-full object-cover object-center";
+  let media: ReactNode;
+  if (!entry) {
+    media = <ImagePlaceholder name={`${key} · not in images.ts`} width={TILE_W} height={tile.h} className={`${fill} rounded-none!`} />;
+  } else if (VIDEO.test(entry.src)) {
+    media = (
+      <AutoplayVideo>
+        <ContentImage img={entry} frame={false} autoPlay className={fill} />
+      </AutoplayVideo>
+    );
+  } else {
+    media = (
+      <ContentImage
+        img={entry}
+        frame={false}
+        sizes="(min-width: 1194px) 310px, (min-width: 834px) 78vw, 78vw"
+        className={fill}
+      />
+    );
+  }
+  return (
+    <div style={style} className={box}>
+      {media}
+    </div>
+  );
+}

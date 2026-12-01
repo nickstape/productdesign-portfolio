@@ -1,0 +1,91 @@
+import type { ReactNode } from "react";
+import { SectionLabel } from "../SectionLabel";
+
+type Person = {
+  /** One avatar ("MF") or a row of small overlapping ones (["A", "L", "N", "T", "U"]). */
+  initials: string | string[];
+  name: string;
+  role: string;
+  /** The author: a green avatar. */
+  me?: boolean;
+};
+
+type Props = {
+  team: Person[];
+  /** Method pills under ".methods". */
+  methods: string[];
+  /** <Contribution>s, the left column. */
+  children: ReactNode;
+};
+
+/**
+ * Figma 1 Dec H2OPE "Overview of my contributions" (3957:2327): ".my contributions" on the left
+ * (697 of 1098), ".team" and ".methods" on the right (337), 64px apart. Stacked below 834.
+ */
+export function Contributions({ team, methods, children }: Props) {
+  return (
+    <div className="grid gap-5 tablet:grid-cols-[minmax(0,697fr)_minmax(0,337fr)] tablet:gap-6 desktop:gap-8">
+      <section aria-label="My contributions" className="flex flex-col gap-2.5">
+        <SectionLabel>my contributions</SectionLabel>
+        <ul className="flex flex-col gap-2.5">{children}</ul>
+      </section>
+
+      <div className="flex flex-col gap-3">
+        <section aria-label="Team" className="flex flex-col gap-1.5">
+          <SectionLabel>team</SectionLabel>
+          <ul className="flex flex-col gap-1.5">
+            {team.map((p) => (
+              <li key={p.name} className="flex items-center gap-1.5">
+                <Avatars initials={p.initials} me={p.me} />
+                <div className="flex flex-col">
+                  <span className="font-sans text-fine text-text">{p.name}</span>
+                  <span className="font-sans text-note text-copy">{p.role}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="Methods" className="flex flex-col gap-1">
+          <SectionLabel>methods</SectionLabel>
+          <ul className="flex flex-wrap gap-1">
+            {methods.map((m) => (
+              <li key={m} className="rounded-full border border-line bg-surface px-[12px] py-[6px] font-sans text-fine text-text">
+                {m}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** One contribution: Instrument Sans 18 #E8E8E5 title, then Instrument Sans 16 #A7A7A3. */
+export function Contribution({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="flex flex-col gap-0.5">
+      <h3 className="font-sans text-screen-title font-medium text-text">{title}</h3>
+      <p className="font-sans text-ui text-copy">{children}</p>
+    </li>
+  );
+}
+
+/** 28px initial avatars: green for the author; a row overlaps by 8px. Decorative (the name follows). */
+function Avatars({ initials, me }: { initials: string | string[]; me?: boolean }) {
+  const list = Array.isArray(initials) ? initials : [initials];
+  return (
+    <span aria-hidden="true" className="flex shrink-0">
+      {list.map((i, n) => (
+        <span
+          key={i + n}
+          className={`flex size-[28px] items-center justify-center rounded-full font-mono text-[10px] font-medium ring-2 ring-bg ${
+            n > 0 ? "-ml-1" : ""
+          } ${me ? "bg-accent text-bg" : "bg-surface-raised text-text"}`}
+        >
+          {i}
+        </span>
+      ))}
+    </span>
+  );
+}
