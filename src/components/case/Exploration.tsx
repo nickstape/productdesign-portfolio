@@ -40,7 +40,7 @@ export function Exploration({ n, mobileN, title, intro, rows = [], desktopRows =
       ) : (
         <SectionLabel>{label(n)}</SectionLabel>
       )}
-      {intro && <div className="mt-[14px] font-sans text-case-body text-white">{intro}</div>}
+      {intro && <div className="mt-[14px] font-sans text-case-body text-copy">{intro}</div>}
       <h3 className={`font-display text-headline font-normal text-text ${intro ? "mt-6" : "mt-2"}`}>{title}</h3>
       {rows.length > 0 && (
         <dl className={`mt-2 flex-col gap-[10px] ${desktopRows ? "hidden tablet:flex" : "flex"}`}>

@@ -16,12 +16,12 @@ type Props = {
   desktopOnly?: boolean;
 };
 
-/** Space Grotesk 31 / 20 quote in #F5F5F2, mono 13 accent attribution. */
+/** Space Grotesk 31 / 20 quote in the text colour, mono 13 accent attribution. */
 export function Testimonial({ quote, by, desktopOnly = false }: Props) {
   const text = quote.trim().replace(/^["“”]+|["“”]+$/g, "");
   return (
     <figure className={`${desktopOnly ? "hidden tablet:flex" : "flex"} flex-col gap-2`}>
-      <blockquote className="font-display text-testimonial text-ink">
+      <blockquote className="font-display text-testimonial text-text">
         <p>“{text}”</p>
       </blockquote>
       <figcaption className="font-mono text-label text-accent">{by}</figcaption>

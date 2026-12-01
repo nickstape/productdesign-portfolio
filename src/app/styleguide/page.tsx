@@ -11,20 +11,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const BG = "#0a0a0a";
+const BG = "#000000";
 const SURFACE = "#141414";
 
+/** Figma "Website Elements", 1 Dec. Figma "body" → copy, "label" → muted (text-body and
+ *  text-label are font sizes). */
 const colours = [
   { name: "bg", hex: BG, use: "Page background", swatch: "bg-bg" },
-  { name: "surface", hex: SURFACE, use: "Cards, meta rows", swatch: "bg-surface" },
-  { name: "text", hex: "#f5f5f5", use: "Primary text", swatch: "bg-text" },
-  { name: "muted", hex: "#a3a3a3", use: "Secondary text (≥ 4.5:1 on bg)", swatch: "bg-muted" },
+  { name: "surface", hex: SURFACE, use: "Cards, meta row, nav cards", swatch: "bg-surface" },
+  { name: "surface-green", hex: "#12201a", use: "The “headline result” card only", swatch: "bg-surface-green" },
+  { name: "text", hex: "#e8e8e5", use: "Headings, primary text, wordmark", swatch: "bg-text" },
+  { name: "copy", hex: "#a7a7a3", use: "Figma “body”: paragraphs, card descriptions", swatch: "bg-copy" },
+  { name: "muted", hex: "#a0a09c", use: "Figma “label”: dot labels, captions, meta labels", swatch: "bg-muted" },
   { name: "line", hex: "#262626", use: "1px dividers, card borders", swatch: "bg-line" },
-  { name: "accent", hex: "#42f57e", use: "Active nav, links, key numbers, small squares", swatch: "bg-accent" },
-  { name: "quiet", hex: "#9a9a96", use: "Footer (.say hello, copyright); case study labels and secondary text", swatch: "bg-quiet" },
-  { name: "white", hex: "#ffffff", use: "About bio and mobile headline; case study body copy", swatch: "bg-white" },
-  { name: "ink", hex: "#f5f5f2", use: "Case studies only: testimonial quotes", swatch: "bg-ink" },
-  { name: "subtle", hex: "#b8b8b4", use: "Case studies only: mobile “← Home” link", swatch: "bg-subtle" },
+  { name: "accent", hex: "#42f57e", use: "Active nav, links, key numbers, small squares. Never a fill", swatch: "bg-accent" },
+  { name: "pill", hex: "#e8e8e5", use: "Pill button fill (“Read the full case study”)", swatch: "bg-pill" },
+  { name: "on-pill", hex: "#000000", use: "Text on the pill", swatch: "bg-on-pill" },
+  { name: "subtle", hex: "#b8b8b4", use: "Mobile top bar links, mobile “← Home”, Home hero line", swatch: "bg-subtle" },
   { name: "annotate", hex: "#ff6b6b", use: "Case studies only: before/after annotation labels", swatch: "bg-annotate" },
 ] as const;
 
@@ -36,28 +39,42 @@ const fonts = [
 ] as const;
 
 const typeScale = [
-  { token: "text-h1", spec: "32–40 / 30 · lh 1.15", cls: "font-display text-h1", sample: "Designing the console behind Nigeria’s direct debit scheme" },
-  { token: "text-headline", spec: "28 / 24 · lh 1.15", cls: "font-display text-headline", sample: "Back-office tooling for mandates" },
-  { token: "text-case-title", spec: "32 / 28 · lh 1.15 · case study H1", cls: "font-display text-case-title", sample: "Designing the console behind Nigeria’s national direct debit scheme" },
+  { token: "text-case-title", spec: "48 / 28 · lh 1.15 · case study H1 (40 at 834, 44 at 1194)", cls: "font-display text-case-title", sample: "Winning back partner trust in Nigeria’s national direct debit console" },
+  { token: "text-case-headline", spec: "28 / 24 · lh 1.2 · section H2", cls: "font-display text-case-headline", sample: "Five steps, each one earning the next" },
+  { token: "text-case-subhead", spec: "20 / 18 · lh 1.3 · sub-heading", cls: "font-sans text-case-subhead", sample: "Build the system first and prove it on sign-in" },
+  { token: "text-case-body", spec: "17 / 15 · lh 1.65 · body (16–17 on tablet)", cls: "font-sans text-case-body text-copy", sample: "Banks and billers rely on NDD to collect recurring payments, but the console was losing their trust." },
+  { token: "text-small", spec: "15 / 14 · lh 1.5 · small text, captions", cls: "font-sans text-small text-muted", sample: "role workspaces on one design system" },
+  { token: "text-label (case)", spec: "13 / 11 mono · case study dot labels", cls: "font-mono text-label text-muted", sample: ".the challenge", caseScope: true },
+  { token: "text-meta (case)", spec: "12 / 11 mono · case study meta", cls: "font-mono text-meta text-muted", sample: ".case study 01 · Fintech · B2B platform", caseScope: true },
+  { token: "text-header", spec: "15 fixed · case study header nav (≥ 834)", cls: "font-sans text-header", sample: "Work  About  CV" },
   { token: "text-case-lead", spec: "47 / 26 · lh 1.1 · .tldr headline", cls: "font-display text-case-lead", sample: "NDD is where Nigeria’s recurring payments get permission." },
-  { token: "text-case-headline", spec: "30 / 24 · lh 1.2 · section headlines, HMW", cls: "font-display text-case-headline", sample: "One system, carried through every job the product does." },
-  { token: "text-case-intro", spec: "19 / 16 · lh 1.55 · case study intro", cls: "font-sans text-case-intro text-muted", sample: "I redesigned the end-to-end experience of NIBSS Direct Debit (NDD)." },
-  { token: "text-case-body", spec: "17 / 16 · lh 1.65 · case study body", cls: "font-sans text-case-body", sample: "A payment authorisation passes through several hands before money moves." },
+  { token: "text-case-intro", spec: "19 / 16 · lh 1.55 · case study intro", cls: "font-sans text-case-intro text-copy", sample: "I identified that NIBSS Direct Debit (NDD) was losing partner trust through its experience." },
   { token: "text-card-title", spec: "22 / 15 · lh 1.3 · audience cards", cls: "font-sans text-card-title font-semibold", sample: "Raise the mandates" },
   { token: "text-next-title", spec: "26 / 21 · lh 1.25 · next case study", cls: "font-display text-next-title", sample: "Giving operators control of Direct Debit" },
   { token: "text-quote", spec: "31 / 21 · lh 1.25 · quotes", cls: "font-display text-quote", sample: "“Every time I see this login screen, I wonder if we should be using something else.”" },
-  { token: "text-testimonial", spec: "31 / 20 · lh 1.25 · testimonials", cls: "font-display text-testimonial text-ink", sample: "“Every time I see this login screen, I wonder if we should be using something else.”" },
+  { token: "text-testimonial", spec: "31 / 20 · lh 1.25 · testimonials", cls: "font-display text-testimonial", sample: "“Every time I see this login screen, I wonder if we should be using something else.”" },
   { token: "text-stat", spec: "29 / 22 · lh 1.15 · stat cards", cls: "font-sans font-semibold text-stat text-accent", sample: "32% → 12%" },
   { token: "text-outcome", spec: "48 / 32 · lh 1.2 · outcome numbers", cls: "font-display text-outcome text-accent", sample: "~26.55M" },
+  { token: "text-h1", spec: "32–40 / 30 · lh 1.15 · Home, About", cls: "font-display text-h1", sample: "I design products people can trust." },
+  { token: "text-headline", spec: "28 / 24 · lh 1.15", cls: "font-display text-headline", sample: "Back-office tooling for mandates" },
   { token: "text-intro", spec: "20 / 18 · lh 1.4", cls: "font-sans text-intro", sample: "Senior product designer for payments. I design the moments where money moves and people need to trust it." },
-  { token: "text-body", spec: "18 / 16 · lh 1.4", cls: "font-sans text-body", sample: "Back-office tooling for users, mandates and failed collections, used daily by operations teams across 23+ integrated banks." },
-  { token: "text-ui", spec: "16 fixed · sidebar, header name, footer links", cls: "font-sans text-ui", sample: "Work  About" },
+  { token: "text-body", spec: "18 / 16 · lh 1.4", cls: "font-sans text-body text-copy", sample: "Back-office tooling for users, mandates and failed collections, used daily by operations teams across 23+ integrated banks." },
+  { token: "text-ui", spec: "16 fixed · sidebar, footer links", cls: "font-sans text-ui", sample: "Work  About" },
   { token: "text-nav", spec: "14 mono fixed · top bar links", cls: "font-mono text-nav text-muted", sample: "Work  About  CV ↗" },
   { token: "text-toc", spec: "15 fixed · case study contents", cls: "font-sans text-toc text-muted", sample: "Design Explorations" },
   { token: "text-toc-sub", spec: "14 fixed · contents sub-items", cls: "font-sans text-toc-sub text-muted", sample: "exploration 1" },
-  { token: "text-small", spec: "15 fixed · case study captions, CTA", cls: "font-sans text-small text-muted", sample: "of users now sign in with SSO" },
-  { token: "text-label", spec: "13 mono", cls: "font-mono text-label text-muted", sample: ".selected work" },
-  { token: "text-meta", spec: "12 mono", cls: "font-mono text-meta text-muted", sample: "02 · Bank / fintech · Lead product designer · 2023" },
+  { token: "text-label", spec: "13 mono · site-wide", cls: "font-mono text-label text-muted", sample: ".selected work" },
+  { token: "text-meta", spec: "12 mono · site-wide", cls: "font-mono text-meta text-muted", sample: "02 · Bank / fintech · Lead product designer · 2023" },
+] as const;
+
+/** src/lib/motion.ts (JS) and the --duration-* / --ease-* variables in globals.css. */
+const motion = [
+  { name: "hover", value: "150ms", css: "--duration-hover", use: "Every hover and colour change (hover only where @media (hover: hover))" },
+  { name: "press", value: "90ms · scale 0.97 · brightness 0.92", css: "--duration-press", use: "Touch pressed state on every tappable element" },
+  { name: "expand · desktop", value: "450ms ease-in-out", css: "--duration-expand / --ease-expand", use: "Read the full case study / Show less" },
+  { name: "expand · touch", value: "320ms ease-out", css: "--duration-expand / --ease-expand", use: "The same, on touch devices (hover: none)" },
+  { name: "sheet", value: "250ms ease-out", css: "--duration-sheet / --ease-sheet", use: "Bottom sheet (jump menu) sliding up" },
+  { name: "reduced motion", value: "0ms", css: "all of the above", use: "Everything instant, no fades, no press scale" },
 ] as const;
 
 const grid = [1, 2, 3, 4, 6, 8, 12, 16] as const; // × 8px
@@ -145,12 +162,48 @@ export default function StyleguidePage() {
                 <p className="font-mono text-meta text-text">{t.token}</p>
                 <p className="font-mono text-meta text-muted">desktop / mobile: {t.spec}</p>
               </div>
-              <LiveSize>
-                <p className={`max-w-[760px] ${t.cls}`}>{t.sample}</p>
-              </LiveSize>
+              <div data-case={"caseScope" in t ? "" : undefined}>
+                <LiveSize>
+                  <p className={`max-w-[760px] ${t.cls}`}>{t.sample}</p>
+                </LiveSize>
+              </div>
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section label="motion and touch">
+        <div className="flex flex-col">
+          {motion.map((m) => (
+            <div key={m.name} className="grid grid-cols-1 gap-1 border-t border-line py-2 lg:grid-cols-[280px_1fr] lg:gap-4">
+              <div className="flex flex-col gap-0.5">
+                <p className="font-mono text-meta text-text">{m.name}</p>
+                <p className="font-mono text-meta text-muted">{m.css}</p>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <p className="font-mono text-meta text-accent">{m.value}</p>
+                <p className="text-body text-copy">{m.use}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="#main"
+            className="relative touch-target rounded-full bg-pill px-3 py-1.5 font-sans text-small font-medium text-on-pill transition-colors hover:bg-text/85"
+          >
+            Read the full case study ↓
+          </a>
+          <div className="rounded-card bg-surface-green px-3 py-2">
+            <p className="font-mono text-meta text-muted">.headline result</p>
+            <p className="font-display text-case-headline text-accent">One system now runs every journey</p>
+          </div>
+        </div>
+        <p className="text-body text-copy">
+          Pill and headline-result samples. On a touch screen, press the pill to see the pressed
+          state. Tap targets are at least 44 × 44 on touch (the touch-target utility pads the hit
+          area, not the text). Haptics: tap() in src/lib/haptics.ts, Android only, never on scroll.
+        </p>
       </Section>
 
       <Section label="labels">

@@ -67,7 +67,7 @@ const components: MDXComponents = {
   Testimonial,
   Testimonials,
   Todo,
-  p: (props) => <p className="font-sans text-case-body text-white" {...props} />,
+  p: (props) => <p className="font-sans text-case-body text-copy" {...props} />,
   strong: (props) => <strong className="font-semibold" {...props} />,
   a: ({ href = "", children, ...props }) => {
     const external = /^https?:\/\//.test(href);

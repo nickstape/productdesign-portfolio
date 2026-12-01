@@ -127,7 +127,7 @@ export function CurrentlyReading() {
           >
             <span className="min-h-0 overflow-hidden">
               <span className="flex flex-col gap-1 pt-1">
-                <span className="font-sans text-[15px] leading-[1.4] text-[#b8b8b5]">{why}</span>
+                <span className="font-sans text-[15px] leading-[1.4] text-subtle">{why}</span>
                 {previously.length > 0 && (
                   <span className="font-mono text-[11px] leading-[15px] text-muted">
                     Previously: {previously.join(" · ")}
@@ -174,7 +174,7 @@ export function CurrentlyReading() {
           >
             {title}
           </p>
-          <p className={`font-sans text-[13px] ${NORMAL} text-[#b8b8b5]`}>by {author}</p>
+          <p className={`font-sans text-[13px] ${NORMAL} text-subtle`}>by {author}</p>
           <p className="font-sans text-[13px] leading-[19px] text-text">{why}</p>
           {previously.length > 0 && (
             <p className={`font-mono text-[10px] ${NORMAL} text-muted`}>

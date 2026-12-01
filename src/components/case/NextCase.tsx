@@ -32,7 +32,7 @@ export function NextCase({ href, title, cta }: Props) {
           <span className="font-sans text-small text-text">
             {cta} <span aria-hidden="true">→</span>
           </span>
-          <span className="font-mono text-meta text-quiet">Coming soon</span>
+          <span className="font-mono text-meta text-muted">Coming soon</span>
         </span>
       </div>
     );

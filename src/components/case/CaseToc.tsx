@@ -33,9 +33,9 @@ export function CaseToc({ items: all }: { items: TocItem[] }) {
         href={`#${item.id}`}
         onClick={(e) => onClick(e, item.id)}
         aria-current={current ? "location" : undefined}
-        // Colour eases over 150ms. Touch (iPad landscape): the 44px hit area would overlap the
+        // Colour eases over --duration-hover (150ms). Touch (iPad landscape): the 44px hit area would overlap the
         // next item, so it is capped at the 32px row pitch.
-        className={`relative block touch-target [--hit:32px] font-sans transition-colors duration-150 ease-out ${sub ? "pl-2 text-toc-sub" : "text-toc"} ${
+        className={`relative block touch-target [--hit:32px] font-sans transition-colors duration-(--duration-hover) ease-out ${sub ? "pl-2 text-toc-sub" : "text-toc"} ${
           current ? "font-semibold text-accent" : "text-muted hover:text-text"
         }`}
       >

@@ -36,7 +36,7 @@ const demos = [
 
 export default function CaseStudyComponentsPage() {
   return (
-    // data-case: the case study colour scope (labels #9A9A96), as on /work/[slug].
+    // data-case: the case study colour scope (fluid mono labels), as on /work/[slug].
     <div data-case className="flex flex-col py-8">
       <header className="flex flex-col gap-2">
         <HomeLink />
@@ -88,10 +88,10 @@ export default function CaseStudyComponentsPage() {
 
       <Demo id="breakpoints" name="<Desktop> / <Mobile>" note="CSS only. Only one of the two paragraphs below shows.">
         <Desktop>
-          <p className="font-sans text-case-body text-white">[Desktop copy: shown at 834px and up.]</p>
+          <p className="font-sans text-case-body text-copy">[Desktop copy: shown at 834px and up.]</p>
         </Desktop>
         <Mobile>
-          <p className="font-sans text-case-body text-white">[Mobile copy: shown below 834px.]</p>
+          <p className="font-sans text-case-body text-copy">[Mobile copy: shown below 834px.]</p>
         </Mobile>
       </Demo>
 
@@ -106,7 +106,7 @@ export default function CaseStudyComponentsPage() {
           aside={<Figure img="nddExp04FilteringVideo" w={556} h={318} caption="Filtering system for easy search" />}
         />
         <Exploration n={1} title="Single sign-on that fits how banks already work">
-          <p className="font-sans text-case-body text-white">[Body copy above the comparison.]</p>
+          <p className="font-sans text-case-body text-copy">[Body copy above the comparison.]</p>
           <BeforeAfter
             before="nddExp02Before"
             after="nddExp02AfterVideo"

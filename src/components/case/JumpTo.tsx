@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent } from "react";
 import type { TocItem } from "@/lib/case-studies";
+import { tap } from "@/lib/haptics";
 import { goToSection, useActiveSection } from "./useActiveSection";
 
 /** Id of the strip's anchor, the target of <BackToSections>. */
@@ -30,6 +31,7 @@ export function JumpTo({ items }: { items: TocItem[] }) {
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
+    tap(); // Android haptic; nothing on iOS or with a mouse.
     setActive(id);
     goToSection(id);
   };
@@ -55,7 +57,7 @@ export function JumpTo({ items }: { items: TocItem[] }) {
                   href={`#${item.id}`}
                   onClick={(e) => onClick(e, item.id)}
                   aria-current={current ? "location" : undefined}
-                  className={`relative block touch-target rounded-full bg-surface px-[12px] py-1 font-mono text-meta whitespace-nowrap transition-colors duration-150 ease-out ${
+                  className={`relative block touch-target rounded-full bg-surface px-[12px] py-1 font-mono text-meta whitespace-nowrap transition-colors duration-(--duration-hover) ease-out ${
                     current ? "text-accent" : "text-muted hover:text-text"
                   }`}
                 >
