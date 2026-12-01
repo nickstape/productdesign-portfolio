@@ -17,7 +17,7 @@ export type Reading = {
 export const reading: Reading = {
   title: "The List",
   author: "Yomi Adegoke",
-  page: 142,
+  page: 240,
   totalPages: 320,
   why: "Brilliantly written, intricately plotted and incredibly clever.",
   previously: ["The List of Suspicious Things"],

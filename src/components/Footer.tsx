@@ -34,8 +34,9 @@ export function Footer() {
           The word scales with the viewport, not the content column, at every width (even ≥ 1440,
           where the content is centred): the letters run from 1.806vw to 2.014vw from the right
           edge (Figma 1440: 26 and 29), the same proportion at every width.
-          Not shown < 834 (Figma "Mobile — Home", 24 Nov). */}
-      <div className="@container hidden tablet:block tablet:pr-[2.014vw] tablet:pl-[1.806vw]">
+          Below 834 it is shown too (Figma "Mobile / Footer", 1 Dec): full width, in the text
+          colour, the band tall enough (1.35em) to keep the "y" descender, as in the Figma. */}
+      <div className="@container pr-[2.014vw] pl-[1.806vw] max-tablet:[--wordmark-h:1.35em]">
         <div
           aria-hidden="true"
           data-footer-wordmark

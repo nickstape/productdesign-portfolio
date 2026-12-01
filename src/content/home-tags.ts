@@ -63,6 +63,7 @@ export const homeTags: HomeTag[] = [
   },
   {
     label: "Branding",
+    href: "/work/h2ope",
     image: images.tagBranding,
     caption: "H2ope · branding & assets",
     durationMs: 280,
