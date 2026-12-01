@@ -6,7 +6,6 @@ export function SiteLogo() {
   return (
     <Link
       href="/"
-      aria-label="Mary Fisher — home"
       className="fixed top-[32px] left-[40px] z-20 hidden touch-target desktop:block"
     >
       <Avatar />

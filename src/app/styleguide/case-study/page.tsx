@@ -76,8 +76,15 @@ export default function CaseStudyComponentsPage() {
         ))}
       </nav>
 
-      <Demo id="meta-row" name="<MetaRow>" note="≥ 834: 4 equal cells. Below: stacked, 96px label column.">
-        <MetaRow role="[Lead product designer]" timeline="[3 weeks]" platform="Web application" outcome="[23+ integrations]" />
+      <Demo id="meta-row" name="<MetaRow>" note="≥ 834: equal cells (4 on both case studies). Below: stacked, 96px label column.">
+        <MetaRow
+          cells={[
+            { label: "role", value: "[Lead product designer]" },
+            { label: "timeline", value: "[3 weeks]" },
+            { label: "platform", value: "Web application" },
+            { label: "outcome", value: "[23+ integrations]", accent: true },
+          ]}
+        />
       </Demo>
 
       <Demo id="summary" name="<SummaryCards> / <ResultCard> / <KeyDecision>" note="Summary blocks above <Detail>. An id + nav on one lists it in the case study nav.">
@@ -195,9 +202,19 @@ export default function CaseStudyComponentsPage() {
         </Mobile>
       </Demo>
 
-      <Demo id="pager" name="<CasePager>" note="Two nav cards side by side ≥ 834, stacked below with “next” first. No href: the next card is not clickable.">
-        <CasePager next={{ href: "/work/ndd", title: "[Next case study title]", kind: "research project" }} />
-        <CasePager next={{ title: "[A case study that isn’t live yet]", kind: "case study" }} />
+      <Demo id="pager" name="<CasePager>" note="Two nav cards side by side ≥ 834, stacked below (mobileFirst moves one to the top). No href: the card is not clickable.">
+        <CasePager
+          cards={[
+            { label: "all work", arrow: "left", title: "Back to all case studies", href: "/" },
+            { label: "next · research project", arrow: "right", title: "[Next case study title]", href: "/work/ndd", mobileFirst: true },
+          ]}
+        />
+        <CasePager
+          cards={[
+            { label: "previous · case study 01", arrow: "left", title: "[Previous case study title]", href: "/work/ndd" },
+            { label: "next · case study", arrow: "right", title: "[A case study that isn’t live yet]" },
+          ]}
+        />
       </Demo>
     </div>
   );

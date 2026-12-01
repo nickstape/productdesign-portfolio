@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CaseHeader, CasePager, Hero } from "@/components/case";
+import { CaseHeader, CasePager, Desktop, Hero, Mobile, Todo } from "@/components/case";
+import type { PagerCard } from "@/components/case/CasePager";
+import type { MetaCell } from "@/components/case/MetaRow";
 import { CaseNavProvider } from "@/components/case/CaseNav";
 import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
-import { getCase, getToc, listSlugs } from "@/lib/case-studies";
+import { getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -32,7 +34,11 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   if (!listSlugs().includes(slug)) return {};
   const { frontmatter } = await getCase(slug);
   // Title and description come from the MDX frontmatter.
-  return pageMetadata({ title: frontmatter.title, description: frontmatter.intro, path: `/work/${slug}` });
+  return pageMetadata({
+    title: frontmatter.metaTitle ?? frontmatter.title,
+    description: frontmatter.intro,
+    path: `/work/${slug}`,
+  });
 }
 
 /**
@@ -55,12 +61,23 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   if (!listSlugs().includes(slug)) notFound();
   const { Content, frontmatter: fm } = await getCase(slug);
   const toc = getToc(slug);
-  const nextFm = fm.nextCard ? null : (await getCase(fm.next!)).frontmatter;
-  const nextCard = fm.nextCard ?? {
-    href: caseHref(nextFm!.slug),
-    title: nextFm!.title,
-    kind: nextFm!.kind ?? "case study",
-  };
+  const pager = fm.pager ?? (await defaultPager(fm));
+  const meta: MetaCell[] = fm.meta ?? [
+    { label: "role", value: fm.role },
+    { label: "timeline", value: fm.timeline ?? <Todo>timeline</Todo> },
+    {
+      label: "platform",
+      value: fm.platformMobile ? (
+        <>
+          <Desktop as="span">{fm.platform}</Desktop>
+          <Mobile as="span">{fm.platformMobile}</Mobile>
+        </>
+      ) : (
+        fm.platform
+      ),
+    },
+    { label: "outcome", value: fm.outcome, accent: true },
+  ];
 
   return (
     <CaseNavProvider toc={toc}>
@@ -73,21 +90,27 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           titleAccent={fm.titleAccent}
           intro={fm.intro}
           introLinks={fm.introLinks}
-          role={fm.role}
-          timeline={fm.timeline}
-          platform={fm.platform}
-          platformMobile={fm.platformMobile}
-          outcome={fm.outcome}
+          meta={meta}
         />
-        <Hero img={fm.hero} />
+        <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />
         {/* Summary blocks, then <Detail>: 64px apart from 834 (40 below). */}
         <div className="mt-5 flex flex-col gap-5 tablet:mt-8 tablet:gap-8">
           <Content />
         </div>
         <div className="mt-5 tablet:mt-8">
-          <CasePager next={nextCard} />
+          <CasePager cards={pager} />
         </div>
       </div>
     </CaseNavProvider>
   );
+}
+
+/** "← all work" plus "next · <kind> →", from `nextCard` or the `next` case study's frontmatter. */
+async function defaultPager(fm: CaseFrontmatter): Promise<PagerCard[]> {
+  const nextFm = fm.nextCard ? null : (await getCase(fm.next!)).frontmatter;
+  const next = fm.nextCard ?? { href: caseHref(nextFm!.slug), title: nextFm!.title, kind: nextFm!.kind ?? "case study" };
+  return [
+    { label: "all work", arrow: "left", title: "Back to all case studies", href: "/" },
+    { label: `next · ${next.kind}`, arrow: "right", title: next.title, href: next.href, mobileFirst: true },
+  ];
 }

@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * A detail section (inside <Detail>), Figma 1 Dec "04 design process" etc.: mono label, the
- * Space Grotesk 28 headline 20px below it, then the body. 96px between sections (none above the
+ * Space Grotesk 28 headline 20px below it (40 inside <Detail headlines="lg">), then the body. 96px between sections (none above the
  * first). A nav target: tabIndex -1 so goTo() can move focus here; lands --case-scroll-offset
  * below the top. The headline is the h2; without one, the label is.
  */
@@ -30,7 +30,9 @@ export function Section({ id, label, title, lead = false, children }: Props) {
       {title && (
         <h2
           className={`mt-[20px] font-display font-normal text-text ${
-            lead ? "text-case-lead tracking-[-0.01em]" : "text-case-headline"
+            lead
+              ? "text-case-lead tracking-[-0.01em]"
+              : "text-case-headline in-data-[headlines=lg]:text-case-headline-lg in-data-[headlines=lg]:tracking-[-0.01em]"
           }`}
         >
           {title}

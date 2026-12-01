@@ -19,8 +19,7 @@ export function MobileHeader() {
     <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-line bg-bg px-2 tablet:border-transparent tablet:px-[38px] desktop:hidden">
       <Link
         href="/"
-        aria-label="Mary Fisher — home"
-        className="relative touch-target flex items-center"
+          className="relative touch-target flex items-center"
       >
         <Avatar />
       </Link>

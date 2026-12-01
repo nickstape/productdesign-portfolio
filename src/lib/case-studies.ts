@@ -20,15 +20,22 @@ export type CaseFrontmatter = {
   intro: string;
   /** { "phrase in the intro": "https://source" }: each phrase renders as an accent source link. */
   introLinks?: Record<string, string>;
-  role: string;
+  /** The four default meta cells (.role / .timeline / .platform / .outcome). Not needed with `meta`. */
+  role?: string;
   /** Shows a visible TODO in the meta row until it's set. */
   timeline?: string;
-  platform: string;
+  platform?: string;
   /** Platform text below 834, if it differs. */
   platformMobile?: string;
-  outcome: string;
+  outcome?: string;
+  /** The meta row written out, when it isn't role / timeline / platform / outcome (e.g. H2OPE). */
+  meta?: { label: string; value: string; accent?: boolean }[];
+  /** <title> text, if it differs from `title` (" — Mary Fisher" is added). */
+  metaTitle?: string;
   /** Key in src/content/images.ts, e.g. "nddHero". Shows a placeholder until the entry and file exist. */
   hero: string;
+  /** The hero's [width, height] for its placeholder until the images.ts entry exists. Default 1098 × 711. */
+  heroSize?: [number, number];
   order: number;
   /** What this project is, for the "next · …" nav card label, e.g. "research project". Default "case study". */
   kind?: string;
@@ -36,17 +43,23 @@ export type CaseFrontmatter = {
   next?: string;
   /**
    * The "next" nav card written out, for a project without an MDX file here yet (e.g. H2OPE).
-   * Overrides `next`. One of the two is required.
+   * Overrides `next`.
    */
   nextCard?: { title: string; href: string; kind: string };
+  /**
+   * Both nav cards written out (e.g. H2OPE: "← previous" and "all work →"). Overrides `next` and
+   * `nextCard`. One of `next`, `nextCard` or `pager` is required.
+   */
+  pager?: PagerCard[];
 };
 
 export { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
+import type { PagerCard } from "@/components/case/CasePager";
 import { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 
-const REQUIRED: (keyof CaseFrontmatter)[] = [
-  "title", "slug", "kicker", "intro", "role", "platform", "outcome", "hero", "order",
-];
+const REQUIRED: (keyof CaseFrontmatter)[] = ["title", "slug", "kicker", "intro", "hero", "order"];
+/** Required unless `meta` is set. */
+const META_DEFAULTS: (keyof CaseFrontmatter)[] = ["role", "platform", "outcome"];
 
 export function listSlugs(): string[] {
   return readdirSync(DIR)
@@ -63,12 +76,13 @@ export async function getCase(slug: string) {
 }
 
 function checkFrontmatter(slug: string, fm: Record<string, unknown> | undefined): CaseFrontmatter {
-  const missing = REQUIRED.filter((k) => fm?.[k] === undefined || fm?.[k] === "");
+  const required = fm?.meta ? REQUIRED : [...REQUIRED, ...META_DEFAULTS];
+  const missing = required.filter((k) => fm?.[k] === undefined || fm?.[k] === "");
   if (missing.length) {
     throw new Error(`src/content/work/${slug}.mdx: frontmatter is missing ${missing.join(", ")}`);
   }
-  if (!fm!.next && !fm!.nextCard) {
-    throw new Error(`src/content/work/${slug}.mdx: frontmatter needs \`next\` or \`nextCard\``);
+  if (!fm!.next && !fm!.nextCard && !fm!.pager) {
+    throw new Error(`src/content/work/${slug}.mdx: frontmatter needs \`next\`, \`nextCard\` or \`pager\``);
   }
   // Frontmatter values may be written as `images.nddHeroVideo`; the manifest key is the last part.
   const hero = String(fm!.hero).replace(/^images\./, "");

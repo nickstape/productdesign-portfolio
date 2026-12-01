@@ -73,7 +73,7 @@ Tailwind's stock palette is removed. Use only these, e.g. `bg-surface`, `text-mu
 
 ## Images
 - `src/content/images.ts` is the only place image paths live (`type Img = { src, alt, width, height }`).
-- Files go in `public/assets/{shared,home/tags,about/gallery,work/ndd,work/tns}`.
+- Files go in `public/assets/{shared,home/tags,about/gallery,work/ndd,work/tns,work/h2ope}`.
 - For an "Images for this screen" table, add one entry per row to `images.ts`. Copy key, src, alt, width and height exactly as given, and use them on that screen.
 - Render with `<ContentImage img={images.key} />`. It uses `next/image` with the manifest width/height, and CSS controls the display size.
 - If a file isn't in the folder yet, `ContentImage` falls back to `<ImagePlaceholder>`. Tell the user which files are missing. The real image swaps in once the file appears.

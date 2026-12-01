@@ -1,8 +1,15 @@
 import Link from "next/link";
 
-type Props = {
-  /** The next case study. Leave out `href` while it isn't live: the card stays, not clickable. */
-  next: { href?: string; title: string; kind: string };
+export type PagerCard = {
+  /** Mono label without the arrow, e.g. "previous · case study 01", "all work". */
+  label: string;
+  /** Which side the arrow sits on: "left" → "← label", "right" → "label →". */
+  arrow: "left" | "right";
+  title: string;
+  /** Leave out while the page isn't live: the card stays, not clickable, "· coming soon". */
+  href?: string;
+  /** Below 834, show this card first (NDD: "next" before "all work"). */
+  mobileFirst?: boolean;
 };
 
 const CARD = "flex min-h-[171px] flex-col gap-1 rounded-card bg-surface p-[28px]";
@@ -10,39 +17,37 @@ const LABEL = "font-mono text-label text-accent";
 const TITLE = "font-display text-pager-title text-text";
 
 /**
- * Figma 1 Dec "Case study pager" (3951:1586): two surface cards side by side from 834 (16px
- * apart), stacked below with "next" first. Green mono label, Space Grotesk 24 title; the whole
- * card is the link. Left: back to all work (Home). Right: the next case study.
- * (Figma sets the "next" card's text flush right; the site keeps text left-aligned.)
+ * Figma 1 Dec "Case study pager" (3951:1586, H2OPE 3957:2620): two surface cards side by side
+ * from 834 (16px apart), stacked below. Green mono label, Space Grotesk 24 title; the whole card is
+ * the link. The cards come from the case study's frontmatter (`pager`, or built from `next`).
+ * (Figma sets the right-hand card's text flush right; the site keeps text left-aligned.)
  */
-export function CasePager({ next }: Props) {
-  const nextBody = (
-    <>
-      <span className={LABEL}>
-        next · {next.kind}
-        {next.href ? <span aria-hidden="true"> →</span> : " · coming soon"}
-      </span>
-      <span className={TITLE}>{next.title}</span>
-    </>
-  );
-
+export function CasePager({ cards }: { cards: PagerCard[] }) {
   return (
     <nav aria-label="More case studies" className="grid gap-2 tablet:grid-cols-2">
-      <Link href="/" className={`group ${CARD} transition-colors hover:bg-surface-raised`}>
-        <span className={LABEL}>
-          <span aria-hidden="true">← </span>all work
-        </span>
-        <span className={TITLE}>Back to all case studies</span>
-      </Link>
-      {next.href ? (
-        <Link href={next.href} className={`order-first tablet:order-none ${CARD} transition-colors hover:bg-surface-raised`}>
-          {nextBody}
-        </Link>
-      ) : (
-        <div aria-disabled="true" className={`order-first cursor-default tablet:order-none ${CARD}`}>
-          {nextBody}
-        </div>
-      )}
+      {cards.map((c) => {
+        const order = c.mobileFirst ? "order-first tablet:order-none" : "";
+        const body = (
+          <>
+            <span className={LABEL}>
+              {c.arrow === "left" && <span aria-hidden="true">← </span>}
+              {c.label}
+              {!c.href && " · coming soon"}
+              {c.arrow === "right" && c.href && <span aria-hidden="true"> →</span>}
+            </span>
+            <span className={TITLE}>{c.title}</span>
+          </>
+        );
+        return c.href ? (
+          <Link key={c.label} href={c.href} className={`${order} ${CARD} transition-colors hover:bg-surface-raised`}>
+            {body}
+          </Link>
+        ) : (
+          <div key={c.label} aria-disabled="true" className={`${order} cursor-default ${CARD}`}>
+            {body}
+          </div>
+        );
+      })}
     </nav>
   );
 }

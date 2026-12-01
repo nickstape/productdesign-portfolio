@@ -11,22 +11,29 @@ type Props = MediaProps & {
   /** EXCEPTION: fixed w × h frame, image cover-filled (the IA before/after). */
   cover?: boolean;
   sizes?: string;
+  /** "light": a #F3F3FF panel (diagrams drawn on white), with the caption inside it in dark mono. */
+  tone?: "light";
 };
 
 /**
  * Figma 1 Dec "Figure": the media inset 16px in a #141414 panel (16px corners), an optional small
  * label inside the panel, then an optional mono caption under it. Image or video (<Media>).
  */
-export function Figure({ img, w, h, label, caption, maxWidth, cover, sizes }: Props) {
+export function Figure({ img, w, h, label, caption, maxWidth, cover, sizes, tone }: Props) {
+  const light = tone === "light";
+  const cap = caption && (
+    <figcaption className={`font-mono text-meta ${light ? "self-start text-on-pill/70" : "text-muted"}`}>{caption}</figcaption>
+  );
   return (
     <figure className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex flex-col items-center gap-1.5 rounded-card bg-surface p-2">
+      <div className={`flex flex-col items-center gap-1.5 rounded-card ${light ? "bg-paper p-2 tablet:p-[28px]" : "bg-surface p-2"}`}>
         <div className="w-full" style={maxWidth ? { maxWidth } : undefined}>
           <Media img={img} w={w} h={h} cover={cover} sizes={sizes ?? (maxWidth ? `${maxWidth}px` : SIZES_FULL)} />
         </div>
-        {label && <p className="self-start font-sans text-note text-muted">{label}</p>}
+        {label && <p className={`self-start font-sans text-note ${light ? "text-on-pill/70" : "text-muted"}`}>{label}</p>}
+        {light && cap}
       </div>
-      {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
+      {!light && cap}
     </figure>
   );
 }

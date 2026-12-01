@@ -24,7 +24,7 @@ Pages are built one Figma screen at a time. Match the design closely: spacing, t
 - Images and videos: no border, radius only (`rounded-media` 16px; case study hero 20px from 834; all case study media 12px below 834; About gallery 16px; Home hover-card media 6px). The one exception is the Home portrait: 1px #404040 border, 2px radius.
 
 ## Images
-- `src/content/images.ts` is the only place image paths live. Files go in `public/assets/{shared,home/tags,about/gallery,work/ndd,work/tns}`.
+- `src/content/images.ts` is the only place image paths live. Files go in `public/assets/{shared,home/tags,about/gallery,work/ndd,work/tns,work/h2ope}`.
 - When given an "Images for this screen" table, add one entry per row to `images.ts` with key, src, alt, width and height exactly as given, and use them on that screen.
 - Render with `<ContentImage img={images.key} />` (next/image with the manifest width/height; CSS controls display size). It falls back to `<ImagePlaceholder>` when the file isn't in `public/` yet. Always tell the user which files are missing.
 - Never hard-code an image path, invent alt text, or create, download or generate an image.

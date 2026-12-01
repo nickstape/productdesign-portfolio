@@ -10,6 +10,8 @@ type Props = {
   nav: string;
   /** Caption under "Read the full case study ↓": what's inside, e.g. "Process, key decisions, …". */
   inside: string;
+  /** "lg": every section headline in Space Grotesk 40 instead of 28 (Figma 1 Dec H2OPE). */
+  headlines?: "lg";
   children: ReactNode;
 };
 
@@ -28,7 +30,7 @@ const PILL =
  * Expanded: "Show less ↑" and "↑ Back to top" after the last section.
  * Without JavaScript the detail is simply open (the collapse rules need `scripting: enabled`).
  */
-export function Detail({ nav, inside, children }: Props) {
+export function Detail({ nav, inside, headlines, children }: Props) {
   const { expanded, instant, setExpanded } = useCaseNav();
   const region = useRef<HTMLElement>(null);
   const pill = useRef<HTMLButtonElement>(null);
@@ -121,6 +123,7 @@ export function Detail({ nav, inside, children }: Props) {
         id={DETAIL_ID}
         aria-label={`Full case study: ${nav.toLowerCase()}`}
         tabIndex={-1}
+        data-headlines={headlines}
         // Collapsed, the clipped sections aren't reachable by keyboard or screen reader.
         inert={!expanded || undefined}
         // The class holds the collapsed height; open, an inline height (px while animating, then

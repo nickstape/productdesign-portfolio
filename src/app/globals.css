@@ -28,6 +28,9 @@
      The third group (NIBSS) uses accent. */
   --color-group-amber: #f5c542;
   --color-group-blue: #8cc8ff;
+  /* Light panels on dark (H2OPE: the Double Diamond figure, the other-H2OPE logo cards). Figma 1
+     Dec, H2OPE's "blanc perle". */
+  --color-paper: #f3f3ff;
 
   /* 8px spacing grid: p-1 = 8px, p-2 = 16px, p-3 = 24px … (p-0.5 = 4px) */
   --spacing: 0.5rem;
@@ -148,6 +151,10 @@
   --text-case-lead--line-height: 1.1;
   --text-case-headline: var(--fs-case-headline); /* section headlines, HMW */
   --text-case-headline--line-height: 1.2;
+  --text-case-headline-lg: var(--fs-case-headline-lg); /* <Detail headlines="lg">: Space Grotesk 40 (H2OPE) */
+  --text-case-headline-lg--line-height: 1.15;
+  --text-callout: var(--fs-callout); /* <Callout size="lg">, e.g. H2OPE ".the brief": Space Grotesk 22 */
+  --text-callout--line-height: 1.4;
   --text-case-body: var(--fs-case-body);
   --text-case-body--line-height: 1.65;
   --text-card-title: var(--fs-card-title); /* audience cards */
@@ -164,6 +171,8 @@
   --text-testimonial--line-height: 1.25;
   --text-stat: var(--fs-stat);
   --text-stat--line-height: 1.15;
+  --text-stat-md: var(--fs-stat-md); /* <StatCards size="md">: Space Grotesk 36 */
+  --text-stat-md--line-height: 1.25;
   --text-outcome: var(--fs-outcome);
   --text-outcome--line-height: 1.2;
 }
@@ -186,6 +195,10 @@
   --fs-case-intro: calc(clamp(17px, calc(17px + 2 * (100vw - 390px) / 444), 19px) * var(--text-scale));
   --fs-case-lead: calc(clamp(26px, calc(26px + 21 * (100vw - 390px) / 444), 47px) * var(--text-scale));
   --fs-case-headline: calc(clamp(24px, calc(24px + 4 * (100vw - 390px) / 444), 28px) * var(--text-scale));
+  /* H2OPE section headlines: 26 at 390 → 36 at 834, then on to 40 at 1440 (like the H1). */
+  --fs-case-headline-lg: calc(clamp(26px, max(min(calc(26px + 10 * (100vw - 390px) / 444), 36px), calc(36px + 4 * (100vw - 834px) / 606)), 40px) * var(--text-scale));
+  --fs-callout: calc(clamp(18px, calc(18px + 4 * (100vw - 390px) / 444), 22px) * var(--text-scale));
+  --fs-stat-md: calc(clamp(28px, calc(28px + 8 * (100vw - 390px) / 444), 36px) * var(--text-scale));
   --fs-case-body: calc(clamp(15px, calc(15px + 2 * (100vw - 390px) / 444), 17px) * var(--text-scale));
   --fs-small: calc(clamp(14px, calc(14px + 1 * (100vw - 390px) / 444), 15px) * var(--text-scale));
   --fs-card-title: calc(clamp(15px, calc(15px + 7 * (100vw - 390px) / 444), 22px) * var(--text-scale));
