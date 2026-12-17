@@ -167,7 +167,7 @@ export function CurrentlyReading() {
       {/* Card: ≥ 834 only, floating above the strip. Below 834 the row expands instead. */}
       <div
         id={cardId}
-        className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:h-[202px] tablet:w-[346px] ${MOTION} ${
+        className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:min-h-[202px] tablet:w-[346px] ${MOTION} ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible opacity-0 motion-safe:translate-y-[14px]"
