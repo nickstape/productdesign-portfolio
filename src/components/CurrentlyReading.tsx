@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
-import { reading } from "@/content/reading";
+import { reading } from "@/lib/reading";
 
 /*
  * Figma "Hover / Currently reading" (3372:845) and the mobile row in "Mobile — Home" (3417:1025).
@@ -17,14 +17,23 @@ const NORMAL = "leading-[normal]"; // Figma "auto" line height
 /**
  * ≥ 834px: a strip (button) that opens a floating card above it on hover or keyboard focus.
  * Below that: the mobile row; tapping it expands the row in place with the why-line (no card).
- * Data in src/content/reading.ts.
+ * Data in src/lib/reading.ts.
  */
 export function CurrentlyReading() {
-  const { title, author, page, totalPages, why, previously, cover } = reading;
+  const { title, author, translator, page, pages, note, cover } = reading.current;
+  const previously = `${reading.previous.title} by ${reading.previous.author}`;
   const [open, setOpen] = useState(false);
+  const [filled, setFilled] = useState(false);
   const cardId = useId();
   const detailsId = useId();
-  const progress = `${Math.min(100, Math.max(0, (page / totalPages) * 100))}%`;
+  const progress = `${Math.min(100, Math.max(0, (page / pages) * 100))}%`;
+  const progressLabel = `${page} / ${pages} · Reading`;
+
+  // Progress bar: one frame at 0 after mount, then it fills (CSS in globals.css, [data-reading-bar]).
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setFilled(true)));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const show = () => setOpen(true);
   const hide = () => setOpen(false);
@@ -44,7 +53,12 @@ export function CurrentlyReading() {
 
   const bar = (width: string) => (
     <span aria-hidden="true" className={`relative block h-[2px] shrink-0 ${width} ${TRACK}`}>
-      <span className="absolute inset-y-0 left-0 bg-text" style={{ width: progress }} />
+      <span
+        data-reading-bar=""
+        data-filled={filled ? "" : undefined}
+        className="absolute inset-y-0 left-0 origin-left bg-text"
+        style={{ width: progress }}
+      />
     </span>
   );
 
@@ -82,7 +96,7 @@ export function CurrentlyReading() {
           <span className="flex items-center gap-1">
             {bar("w-[120px]")}
             <span className={`font-mono text-[10px] ${NORMAL} text-muted`}>
-              p. {page} / {totalPages}
+              {progressLabel}
             </span>
           </span>
         </span>
@@ -114,7 +128,7 @@ export function CurrentlyReading() {
           <span className="mt-1 flex items-center gap-1">
             {bar("w-[110px]")}
             <span className="font-mono text-[11px] leading-[15px] text-muted">
-              p. {page} / {totalPages}
+              {progressLabel}
             </span>
           </span>
           {/* 0fr → 1fr animates the height without measuring. */}
@@ -127,12 +141,15 @@ export function CurrentlyReading() {
           >
             <span className="min-h-0 overflow-hidden">
               <span className="flex flex-col gap-1 pt-1">
-                <span className="font-sans text-[15px] leading-[1.4] text-subtle">{why}</span>
-                {previously.length > 0 && (
-                  <span className="font-mono text-[11px] leading-[15px] text-muted">
-                    Previously: {previously.join(" · ")}
+                {translator && (
+                  <span className="font-mono text-[12px] leading-[16px] text-muted">
+                    translated by {translator}
                   </span>
                 )}
+                <span className="font-sans text-[15px] leading-[1.4] text-subtle">{note}</span>
+                <span className="font-mono text-[11px] leading-[15px] text-muted">
+                  Previously: {previously}
+                </span>
               </span>
             </span>
           </span>
@@ -174,13 +191,16 @@ export function CurrentlyReading() {
           >
             {title}
           </p>
-          <p className={`font-sans text-[13px] ${NORMAL} text-subtle`}>by {author}</p>
-          <p className="font-sans text-[13px] leading-[19px] text-text">{why}</p>
-          {previously.length > 0 && (
-            <p className={`font-mono text-[10px] ${NORMAL} text-muted`}>
-              Previously: {previously.join(" · ")}
-            </p>
-          )}
+          <p className={`font-sans text-[13px] ${NORMAL} text-subtle`}>
+            by {author}
+            {translator && (
+              <span className={`block font-mono text-[12px] ${NORMAL} text-muted`}>
+                translated by {translator}
+              </span>
+            )}
+          </p>
+          <p className="font-sans text-[13px] leading-[19px] text-text">{note}</p>
+          <p className={`font-mono text-[10px] ${NORMAL} text-muted`}>Previously: {previously}</p>
         </div>
       </div>
     </div>

@@ -713,3 +713,14 @@ html[data-contrast="high"] {
     scale: 0 1;
   }
 }
+
+/* <CurrentlyReading>: the progress bar fills from 0 once the strip mounts (scale, not width),
+   1.2s editorial ease. Reduced motion, or no JS: it shows full from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reading-bar] {
+    transition: scale var(--duration-count) var(--ease-editorial);
+  }
+  html.js [data-reading-bar]:not([data-filled]) {
+    scale: 0 1;
+  }
+}
