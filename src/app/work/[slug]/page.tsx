@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import type { ComponentProps } from "react";
-import { BeforeAfter, BrandCanvas, CaseHeader, CasePager, Desktop, Figure, Hero, Mobile, RoleFlow, Todo } from "@/components/case";
+import { CaseHeader, CasePager, Desktop, Hero, Mobile, Todo } from "@/components/case";
 import type { PagerCard } from "@/components/case/CasePager";
 import type { MetaCell } from "@/components/case/MetaRow";
 import { CaseNavProvider } from "@/components/case/CaseNav";
 import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
-import { wraps } from "@/components/case/blocks";
+import { CASE_COLUMN, figureProps } from "@/components/case/figure-props";
 import { figureNumbers, getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
@@ -89,7 +88,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
     <CaseNavProvider toc={toc}>
       <CaseSidebar />
       <JumpBar />
-      <div className="mx-[4px] tablet:-mx-1 desktop:mr-1 desktop:ml-[calc(var(--case-left)-var(--page-left))] desktop:max-w-[1240px]">
+      <div className={CASE_COLUMN}>
         <CaseHeader
           kicker={fm.kicker}
           title={fm.title}
@@ -98,7 +97,8 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           introLinks={fm.introLinks}
           meta={meta}
         />
-        <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />
+        {/* No `hero` (Sóróya): the MDX's first block is the hero, at load step 4. */}
+        {fm.hero && <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />}
         {/* Overview: hero, summary blocks and <Detail>, the tighter rhythm: 40 below 834, 48 from
             834, 64 from 1194. Full sections inside <Detail> are 72 / 96 / 120 apart (<Section>). */}
         <div className="mt-5 flex flex-col gap-5 tablet:mt-6 tablet:gap-6 desktop:mt-8 desktop:gap-8">
@@ -110,22 +110,6 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
       </div>
     </CaseNavProvider>
   );
-}
-
-/**
- * MDX overrides that hand each captioned media block its figure number ("Fig. 01 — …"), looked
- * up by caption text from figureNumbers(), so the numbers are fixed in the server HTML.
- */
-function figureProps(numbers: Map<string, number>) {
-  const no = (caption: unknown) => (typeof caption === "string" ? numbers.get(caption) : undefined);
-  return {
-    Figure: wraps(Figure, (p: ComponentProps<typeof Figure>) => <Figure fig={no(p.caption)} {...p} />),
-    BeforeAfter: wraps(BeforeAfter, (p: ComponentProps<typeof BeforeAfter>) => (
-      <BeforeAfter beforeFig={no(p.beforeCaption)} afterFig={no(p.afterCaption)} {...p} />
-    )),
-    RoleFlow: wraps(RoleFlow, (p: ComponentProps<typeof RoleFlow>) => <RoleFlow fig={no(p.caption)} {...p} />),
-    BrandCanvas: wraps(BrandCanvas, (p: ComponentProps<typeof BrandCanvas>) => <BrandCanvas fig={no(p.caption)} {...p} />),
-  };
 }
 
 /** "← all work" plus "next · <kind> →", from `nextCard` or the `next` case study's frontmatter. */

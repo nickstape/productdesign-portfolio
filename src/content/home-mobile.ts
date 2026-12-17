@@ -46,9 +46,12 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Founded ",
-    link: { label: "Sóróyà", href: SOROYA_URL, external: true },
+    // The case study once it's live (src/content/case-status.ts), else the live platform.
+    link: caseHref("soroya")
+      ? { label: "Sóróyà", href: caseHref("soroya")! }
+      : { label: "Sóróyà", href: SOROYA_URL, external: true },
     after: ", a research-led cultural platform for African women creatives.",
-    meta: "Live platform ↗ · 0 → 1 · 2026",
+    meta: caseHref("soroya") ? "Founder project · 0 → 1 · 2026" : "Live platform ↗ · 0 → 1 · 2026",
     peek: images.tag0to1,
   },
   {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 import { tap } from "@/lib/haptics";
 import { OVERVIEW_ID, type TocItem } from "@/lib/case-toc";
@@ -22,7 +23,7 @@ const only = (it: TocItem) => (it.only === "desktop" ? "hidden tablet:block" : i
 export function JumpBar() {
   const { toc, active, expanded, goTo } = useCaseNav();
   const sheet = useRef<HTMLDialogElement>(null);
-  const all = [...toc.summary, ...toc.detail];
+  const all = [...toc.summary, ...toc.detail].filter((i) => !i.href);
   const current = active === OVERVIEW_ID ? null : all.find((i) => i.id === active);
 
   const choose = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -37,7 +38,21 @@ export function JumpBar() {
     goTo(OVERVIEW_ID);
   };
 
-  const row = (it: TocItem, nested: boolean) => (
+  const row = (it: TocItem, nested: boolean) =>
+    it.href ? (
+      // On the other page of a two-page case study (Sóróya): a plain link.
+      <li key={it.id} className={only(it)}>
+        <Link
+          href={it.href}
+          onClick={() => tap()}
+          className={`flex min-h-[46px] items-center rounded-[8px] font-sans text-ui transition-colors focus-visible:outline-offset-0 ${
+            nested ? "pl-[12px] text-copy hover:text-text" : "text-text"
+          }`}
+        >
+          {it.label}
+        </Link>
+      </li>
+    ) : (
     <li key={it.id} className={only(it)}>
       <a
         href={`#${it.id}`}
@@ -96,7 +111,7 @@ export function JumpBar() {
           </div>
           <ul className="mt-2 flex flex-col">
             {toc.summary.map((it) => row(it, false))}
-            {!expanded && (
+            {(!expanded || toc.story) && (
               <li aria-hidden="true" className="mt-1 mb-[2px] font-mono text-meta text-accent">
                 In the full case study ↓
               </li>

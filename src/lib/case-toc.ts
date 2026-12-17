@@ -5,6 +5,8 @@ export type TocItem = {
   label: string;
   /** Inside <Desktop> (≥ 834 only) or <Mobile> (< 834 only) in the MDX. */
   only?: "desktop" | "mobile";
+  /** Set when the section is on another page (Sóróya: the short page ↔ /story). A plain link. */
+  href?: string;
 };
 
 /**
@@ -20,6 +22,11 @@ export type CaseToc = {
   detail: TocItem[];
   detailNav: string;
   inside: string;
+  /**
+   * A case study told on two pages (Sóróya): `detail` is the story page's sections, listed flat
+   * under the mono label "In the full case study ↓" instead of an expandable parent.
+   */
+  story?: boolean;
 };
 
 /** The header's anchor: the first summary item. */

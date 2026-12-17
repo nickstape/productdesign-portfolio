@@ -31,6 +31,16 @@
   /* Light panels on dark (H2OPE: the Double Diamond figure, the other-H2OPE logo cards). Figma 1
      Dec, H2OPE's "blanc perle". */
   --color-paper: #f3f3ff;
+  /* Sóróya brand artwork only (/work/soroya, Pack 3 Prompt 4). Never site chrome. */
+  --color-soroya-red: #e60b0b;    /* pure red: the quote block, ticker slashes, Active text */
+  --color-soroya-blush: #ffd6d6;  /* the Active pill */
+  --color-soroya-ink: #0e0e0e;    /* the wordmark and S tiles */
+  --color-soroya-white: #ffffff;  /* the pillars card, the positive wordmark tile */
+  --color-soroya-coral: #ff6b6b;
+  --color-soroya-yellow: #ffd93d;
+  --color-soroya-sky: #89cff0;
+  --color-soroya-navy: #1e3a5f;
+  --color-soroya-sage: #c1d1c6;
 
   /* 8px spacing grid: p-1 = 8px, p-2 = 16px, p-3 = 24px … (p-0.5 = 4px) */
   --spacing: 0.5rem;
@@ -128,6 +138,21 @@
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-wordmark: var(--font-fraunces), Georgia, serif;
+  /* Instrument Serif: ONLY inside Sóróya brand artwork (<CampaignTile>, <SerifTicker>). */
+  --font-brand-serif: var(--font-instrument-serif), Georgia, serif;
+
+  /* Sóróya (Pack 3 Prompt 4): campaign tile serif 60, pillar names 32, the quote 30, the
+     Yoruba word 220 (128 below 834), the ticker 56. */
+  --text-campaign: var(--fs-campaign);
+  --text-campaign--line-height: 0.92;
+  --text-pillar: var(--fs-pillar);
+  --text-pillar--line-height: 1;
+  --text-soroya-quote: var(--fs-soroya-quote);
+  --text-soroya-quote--line-height: 1.3;
+  --text-yoruba: var(--fs-yoruba);
+  --text-yoruba--line-height: 1;
+  --text-ticker: var(--fs-ticker);
+  --text-ticker--line-height: 1.2;
 
   /* Responsive type scale: one class per role, fluid between breakpoints (see :root). */
   --text-body: var(--fs-body);
@@ -215,6 +240,11 @@
   --fs-testimonial: calc(clamp(20px, calc(20px + 2 * (100vw - 390px) / 444), 22px) * var(--text-scale));
   --fs-stat: calc(clamp(22px, calc(22px + 7 * (100vw - 390px) / 444), 29px) * var(--text-scale));
   --fs-outcome: calc(clamp(32px, calc(32px + 16 * (100vw - 390px) / 444), 48px) * var(--text-scale));
+  --fs-campaign: calc(clamp(44px, calc(44px + 16 * (100vw - 390px) / 444), 60px) * var(--text-scale));
+  --fs-pillar: calc(clamp(22px, calc(22px + 10 * (100vw - 390px) / 444), 32px) * var(--text-scale));
+  --fs-soroya-quote: calc(clamp(22px, calc(22px + 8 * (100vw - 390px) / 444), 30px) * var(--text-scale));
+  --fs-yoruba: calc(clamp(128px, calc(128px + 92 * (100vw - 390px) / 444), 220px) * var(--text-scale));
+  --fs-ticker: calc(clamp(32px, calc(32px + 24 * (100vw - 390px) / 444), 56px) * var(--text-scale));
 
   /* Layout: content column starts at x=145 on a 1440 frame (right of sidebar) */
   --content-left: 145px;
@@ -635,4 +665,64 @@ html[data-contrast="high"] {
   --color-muted: var(--color-text);
   --color-copy: var(--color-text);
   --color-subtle: var(--color-text);
+}
+
+/* ==========================================================================
+   Sóróya brand artwork (/work/soroya, src/components/case/soroya). Loops run only with
+   motion allowed (motion-safe:); under reduced motion everything is static and visible.
+   ========================================================================== */
+
+/* Brand grid behind the wordmark and S tiles: 32px squares in --grid-c (aria-hidden layers). */
+@utility soroya-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-c) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-c) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+}
+
+/* <CampaignTile>: each line fades up 32px, holds, fades out; 7s, lines 0.35s apart. */
+@keyframes soroya-line {
+  0% { opacity: 0; translate: 0 32px; }
+  10%, 72% { opacity: 1; translate: 0 0; }
+  84%, 100% { opacity: 0; translate: 0 0; }
+}
+
+/* <WordmarkSwap>: layer B (positive) fades in and out over layer A on a 7s loop. */
+@keyframes soroya-swap {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* <SerifTicker>: the doubled track moves one copy's width, 38s, linear. */
+@keyframes soroya-ticker {
+  to { translate: -50% 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-soroya-line] {
+    animation: soroya-line 7s var(--ease-editorial) infinite both;
+    animation-delay: calc(var(--line-i, 0) * 0.35s);
+  }
+  [data-soroya-swap] {
+    animation: soroya-swap 7s ease-in-out infinite;
+  }
+  [data-soroya-ticker] {
+    animation: soroya-ticker 38s linear infinite;
+  }
+  /* Pause on hover and keyboard focus. */
+  [data-soroya-pause]:is(:hover, :focus-within) :is([data-soroya-swap], [data-soroya-ticker]) {
+    animation-play-state: paused;
+  }
+}
+
+/* <ResearchBars>: bars grow from 0 once the list is revealed (scale, not width). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-bars] [data-bar] {
+    transition: scale var(--duration-count) var(--ease-editorial) var(--bar-delay, 0s);
+  }
+  html.js [data-bars]:not([data-revealed]) [data-bar] {
+    scale: 0 1;
+  }
 }

@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import { CountUp, RevealGroup, RevealItem } from "../../motion";
+
+type Num = {
+  /** A number that counts up (60 → "60%" with suffix). */
+  count?: number;
+  /** Or the value as text, not counted ("<10%"). */
+  text?: string;
+  prefix?: string;
+  suffix?: string;
+  accent?: boolean;
+  children: ReactNode;
+};
+
+/**
+ * Two big numbers side by side (both short, so they stay side by side on mobile too), Space
+ * Grotesk 48, each with its caption. Plain, no cards. `count` counts up; `text` stays as written.
+ */
+export function BigNumbers({ items }: { items: Num[] }) {
+  return (
+    <RevealGroup as="ul" className="grid grid-cols-2 gap-3">
+      {items.map((n, i) => (
+        <RevealItem as="li" key={i} className="flex flex-col gap-1">
+          <p className={`font-display text-outcome tabular-nums ${n.accent ? "text-accent" : "text-text"}`}>
+            {n.count !== undefined ? <CountUp value={n.count} prefix={n.prefix} suffix={n.suffix} /> : n.text}
+          </p>
+          <p className="font-sans text-small text-copy">{n.children}</p>
+        </RevealItem>
+      ))}
+    </RevealGroup>
+  );
+}

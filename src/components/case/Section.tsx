@@ -22,6 +22,19 @@ import { Screens } from "./Screens";
 import { Swatches } from "./Swatches";
 import { Testimonials } from "./Testimonials";
 import { blockType, spaceMedia } from "./blocks";
+import {
+  BigNumbers,
+  Chips,
+  ColourFiles,
+  FindingRows,
+  FiveWords,
+  KitRow,
+  NameEntry,
+  ResearchBars,
+  RuleRow,
+  UseRow,
+  StoryTeaser,
+} from "./soroya";
 
 type Props = {
   id: string;
@@ -64,6 +77,18 @@ const SELF_REVEALING = new Set<unknown>([
   StatCards,
   Swatches,
   Testimonials,
+  // Sóróya
+  BigNumbers,
+  Chips,
+  ColourFiles,
+  FindingRows,
+  FiveWords,
+  KitRow,
+  NameEntry,
+  ResearchBars,
+  RuleRow,
+  UseRow,
+  StoryTeaser,
 ]);
 
 /**

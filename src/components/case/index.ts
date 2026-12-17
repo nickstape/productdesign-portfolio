@@ -18,6 +18,7 @@ export { Callout, HowMightWe, InfoCard, InfoCards, KeyItem, KeyList, StatCard, S
 export { Media } from "./Media";
 export { LogoGrid, MediaRow } from "./MediaRow";
 export { MetaRow } from "./MetaRow";
+export { NavBlock } from "./NavBlock";
 export { Note, Notes } from "./Notes";
 export { Outcome, OutcomeStat } from "./Outcome";
 export { Popup } from "./Popup";

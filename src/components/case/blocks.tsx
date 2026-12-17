@@ -7,9 +7,12 @@ import { LogoGrid, MediaRow } from "./MediaRow";
 import { QuoteBlock } from "./QuoteBlock";
 import { RoleFlow } from "./RoleFlow";
 import { Screens } from "./Screens";
+import { KitRow } from "./soroya/KitRow";
+import { RuleRow } from "./soroya/RuleRow";
+import { UseRow } from "./soroya/UseRow";
 
 /** Media blocks: 32px under the body text above them (16 between other blocks). */
-const MEDIA = new Set<unknown>([BeforeAfter, BrandCanvas, Figure, LogoGrid, Media, MediaRow, QuoteBlock, RoleFlow, Screens]);
+const MEDIA = new Set<unknown>([BeforeAfter, BrandCanvas, Figure, KitRow, LogoGrid, Media, MediaRow, QuoteBlock, RoleFlow, RuleRow, Screens, UseRow]);
 
 /**
  * Marks a template wrapper (e.g. the one that adds a figure number) as standing in for `inner`,

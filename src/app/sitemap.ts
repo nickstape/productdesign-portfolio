@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import type { MetadataRoute } from "next";
 import { isCaseLive } from "@/content/case-status";
-import { listSlugs } from "@/lib/case-studies";
+import { hasStory, listSlugs } from "@/lib/case-studies";
 import { SITE_URL } from "@/lib/seo";
 
 /**
@@ -31,6 +31,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/work/${slug}`,
       files: [`src/content/work/${slug}.mdx`, "src/app/work/[slug]/page.tsx"],
     })),
+    // Two-page case studies (Sóróya): the full story.
+    ...listSlugs()
+      .filter((slug) => isCaseLive(slug) && hasStory(slug))
+      .map((slug) => ({
+        path: `/work/${slug}/story`,
+        files: [`src/content/work/${slug}/story.mdx`, "src/app/work/[slug]/story/page.tsx"],
+      })),
   ];
 
   return pages.map(({ path, files }) => ({

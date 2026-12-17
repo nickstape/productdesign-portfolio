@@ -72,6 +72,7 @@ export const homeTags: HomeTag[] = [
   },
   {
     label: "0 → 1 products",
+    href: caseHref("soroya"),
     image: images.tag0to1,
     caption: "Sóróyà · built from zero",
     durationMs: 300,
