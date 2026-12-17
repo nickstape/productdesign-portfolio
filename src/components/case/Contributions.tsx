@@ -30,7 +30,8 @@ export function Contributions({ team, methods, children }: Props) {
     <div className="case-grid gap-y-5">
       <section aria-label="My contributions" className="col-span-full flex flex-col gap-3 tablet:col-span-5 desktop:col-span-8">
         <Reveal>
-          <SectionLabel>my contributions</SectionLabel>
+          {/* h2: the contribution titles under it are h3s (heading order). */}
+          <SectionLabel as="h2">my contributions</SectionLabel>
         </Reveal>
         <RevealGroup as="ul" delay={BODY_DELAY} className="flex flex-col gap-3">
           {children}

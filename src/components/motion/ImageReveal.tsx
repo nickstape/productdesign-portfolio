@@ -22,7 +22,7 @@ export function ImageReveal({ children, delay = 0, load, className = "", innerCl
   const ref = useRef<HTMLDivElement>(null);
   const revealed = useReveal(ref, { load });
   return (
-    <div ref={ref} data-reveal="image" data-revealed={revealed || undefined} className={className} style={revealStyle(delay, load)}>
+    <div ref={ref} data-reveal="image" data-reveal-load={load === undefined ? undefined : ""} data-revealed={revealed || undefined} className={className} style={revealStyle(delay, load)}>
       <div data-reveal-inner className={innerClassName}>
         {children}
       </div>

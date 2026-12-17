@@ -63,7 +63,7 @@ export function CurrentlyReading() {
   );
 
   return (
-    <div className={`relative w-full tablet:w-auto ${open ? "z-40" : ""}`}>
+    <div data-reading className={`relative w-full tablet:w-auto ${open ? "z-40" : ""}`}>
       {/* Strip (≥ 834) */}
       <button
         type="button"
@@ -134,6 +134,7 @@ export function CurrentlyReading() {
           {/* 0fr → 1fr animates the height without measuring. */}
           <span
             id={detailsId}
+            data-reading-details
             aria-hidden={!open}
             className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-out motion-reduce:transition-none ${
               open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -167,19 +168,21 @@ export function CurrentlyReading() {
       {/* Card: ≥ 834 only, floating above the strip. Below 834 the row expands instead. */}
       <div
         id={cardId}
+        data-reading-card
         className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:min-h-[202px] tablet:w-[346px] ${MOTION} ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible opacity-0 motion-safe:translate-y-[14px]"
         }`}
       >
-        <div className="relative h-[160px] w-[110px] shrink-0 overflow-hidden rounded-[2px]">
+        {/* 104 × 160: the cover's own ratio (325 × 500), so it isn't cropped. */}
+        <div className="relative h-[160px] w-[104px] shrink-0 overflow-hidden rounded-[2px]">
           <Image
             src={cover.src}
             alt={cover.alt}
             width={cover.width}
             height={cover.height}
-            sizes="110px"
+            sizes="104px"
             className="size-full object-cover"
           />
           <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[6px] ${SPINE}`} />

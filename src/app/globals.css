@@ -32,7 +32,8 @@
      Dec, H2OPE's "blanc perle". */
   --color-paper: #f3f3ff;
   /* Sóróya brand artwork only (/work/soroya, Pack 3 Prompt 4). Never site chrome. */
-  --color-soroya-red: #e60b0b;    /* pure red: the quote block, ticker slashes, Active text */
+  --color-soroya-red: #e60b0b;    /* pure red: the quote block, ticker slashes */
+  --color-soroya-red-deep: #bf0909; /* pure red darkened for text on blush: Active (4.9:1) */
   --color-soroya-blush: #ffd6d6;  /* the Active pill */
   --color-soroya-ink: #0e0e0e;    /* the wordmark and S tiles */
   --color-soroya-white: #ffffff;  /* the pillars card, the positive wordmark tile */
@@ -493,8 +494,8 @@
       translate var(--duration-reveal-text) var(--ease-editorial);
     transition-delay: calc(var(--reveal-delay, 0s) + var(--reveal-i, 0) * var(--reveal-stagger));
   }
-  html.js [data-reveal="fade"]:not([data-revealed]),
-  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+  html.js [data-reveal="fade"]:not([data-revealed], [data-reveal-load]),
+  html.js [data-reveal="group"]:not([data-revealed], [data-reveal-load]) > [data-reveal-item] {
     opacity: 0;
     translate: 0 var(--reveal-distance-text);
   }
@@ -515,8 +516,21 @@
   [data-reveal="image"] {
     transition: opacity var(--duration-reveal-image) var(--ease-editorial) var(--reveal-delay, 0s);
   }
-  html.js [data-reveal="image"]:not([data-revealed]) {
+  html.js [data-reveal="image"]:not([data-revealed], [data-reveal-load]) {
     opacity: 0;
+  }
+
+  /* Load sequence (load={n}, the first screen): a CSS animation from first paint, timed by
+     --reveal-delay, so above-the-fold text and the hero never wait for JS to hydrate (it was the
+     LCP element). Same distances and easing as the scroll reveals. */
+  html.js :is([data-reveal="fade"][data-reveal-load], [data-reveal="group"][data-reveal-load] > [data-reveal-item]) {
+    transition: none;
+    animation: reveal-load-up var(--duration-reveal-text) var(--ease-editorial) both;
+    animation-delay: calc(var(--reveal-delay, 0s) + var(--reveal-i, 0) * var(--reveal-stagger));
+  }
+  html.js [data-reveal="image"][data-reveal-load] {
+    transition: none;
+    animation: reveal-load-fade var(--duration-reveal-image) var(--ease-editorial) var(--reveal-delay, 0s) both;
   }
 
   /* <LineReveal>: each line slides up out of its mask. */
@@ -529,6 +543,19 @@
   }
   html.js [data-reveal="line"]:not([data-revealed]) [data-line] {
     translate: 0 100%;
+  }
+}
+
+@keyframes reveal-load-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance-text);
+  }
+}
+
+@keyframes reveal-load-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -548,8 +575,8 @@
   :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="rise"], [data-reveal="group"] > [data-reveal-item]) {
     transition: opacity 0.2s linear !important;
   }
-  html.js :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="rise"]):not([data-revealed]),
-  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+  html.js :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="rise"]):not([data-revealed], [data-reveal-load]),
+  html.js [data-reveal="group"]:not([data-revealed], [data-reveal-load]) > [data-reveal-item] {
     opacity: 0;
   }
 }
@@ -589,6 +616,7 @@ html[data-intro] :is([data-reveal], [data-reveal-item], [data-line], [data-revea
   scale: none !important;
   clip-path: none !important;
   transition: none !important;
+  animation: none !important;
 }
 
 html[data-intro] [data-home-tags] [data-reveal] {
@@ -698,6 +726,10 @@ html[data-contrast="high"] {
   [data-soroya-ticker] {
     animation: soroya-ticker 38s linear infinite;
   }
+  /* <SwapFrame>: stopped for good after a click; its inline opacity takes over. */
+  [data-soroya-stopped] [data-soroya-swap] {
+    animation: none;
+  }
   /* Pause on hover and keyboard focus. */
   [data-soroya-pause]:is(:hover, :focus-within) :is([data-soroya-swap], [data-soroya-ticker]) {
     animation-play-state: paused;
@@ -712,6 +744,19 @@ html[data-contrast="high"] {
   html.js [data-bars]:not([data-revealed]) [data-bar] {
     scale: 0 1;
   }
+}
+
+/* <CurrentlyReading> without JS: the card still opens on hover and focus (≥ 834), and the mobile
+   row shows its details, since the buttons can't toggle them. */
+html:not(.js) [data-reading]:is(:hover, :focus-within) [data-reading-card] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+}
+
+html:not(.js) [data-reading-details] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
 /* <CurrentlyReading>: the progress bar fills from 0 once the strip mounts (scale, not width),
