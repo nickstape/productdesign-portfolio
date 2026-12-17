@@ -24,9 +24,6 @@ export type SelectedWork = {
   peek: Img;
 };
 
-/** Sóróyà live platform. */
-const SOROYA_URL = "https://www.instagram.com/wearesoroya";
-
 /** Numbered 01–04 in this order. */
 export const selectedWork: SelectedWork[] = [
   {
@@ -46,10 +43,10 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Founded ",
-    link: { label: "Sóróyà", href: SOROYA_URL, external: true },
+    link: { label: "Sóróyà", href: "/work/soroya" },
     after: ", a research-led cultural platform for African women creatives.",
-    meta: "Live platform ↗ · 0 → 1 · 2026",
-    peek: images.tag0to1,
+    meta: "Founder project · 0 → 1 · 2026",
+    peek: images.soroyaProposalCover,
   },
   {
     before: "Shaped the research and strategy to get ",

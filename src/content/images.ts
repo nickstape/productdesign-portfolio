@@ -2,6 +2,7 @@
  * Image manifest — the ONLY place image paths live.
  * One entry per row of each screen's "Images for this screen" table,
  * copied exactly (key, src, alt, width, height).
+ * PDF paths (the CV) live here too, in `files` at the end.
  */
 export type Img = {
   src: string;
@@ -19,6 +20,7 @@ export const images = {
   /* ---- Home ---- */
   portrait: { src: "/assets/home/portrait.jpg", alt: "Mary Fisher, smiling, arms folded, in a black top", width: 192, height: 248 },
   bookTheList: { src: "/assets/home/book-the-list.jpg", alt: "Cover of The List by Yomi Adegoke", width: 80, height: 112 },
+  readingWaistDeep: { src: "/reading/waist-deep.jpg", alt: "Cover of Waist Deep by Linea Maja Ernst", width: 325, height: 500 },
   tagPayments: { src: "/assets/home/tags/payments.jpg", alt: "TNS transfer status screens", width: 560, height: 350 },
   tagB2B: { src: "/assets/home/tags/b2b.mp4", alt: "NIBSS Direct Debit All Mandates console", width: 560, height: 350 },
   tag0to1: { src: "/assets/home/tags/0-to-1.mp4", alt: "Sóróyà platform home page", width: 560, height: 350 },
@@ -83,4 +85,41 @@ export const images = {
   h2opeOther6: { src: "/assets/work/h2ope/other-h2ope-6.png", alt: "H2OPE Centre logo", width: 240, height: 64 },
   h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H2OPE logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
   h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H2OPE monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
+
+  /* ---- Work: Sóróya ----
+     Files: public/assets/work/soroya/. Sizes are each file's real pixel size (pack 3 README).
+     The *White* / *Outline* logos are white on transparent: show them on a dark background. */
+  soroyaClearSpace: { src: "/assets/work/soroya/clear-space.jpg", alt: "Clear space rules", width: 2000, height: 1434 },
+  soroyaColourWeighting: { src: "/assets/work/soroya/colour-weighting.jpg", alt: "Colour weighting diagram", width: 2000, height: 1375 },
+  soroyaCommonMistakes: { src: "/assets/work/soroya/common-mistakes.jpg", alt: "Common mistakes", width: 2000, height: 943 },
+  soroyaEarlyLogoExplorations: { src: "/assets/work/soroya/early-logo-explorations.jpg", alt: "Early logo explorations: Sóróya in script and in serif capitals on brown, charcoal and beige panels.", width: 1233, height: 823 },
+  soroyaIgPhoneCampaign: { src: "/assets/work/soroya/ig-phone-campaign.jpg", alt: "Instagram template: a red Celebrate Women Everyday post", width: 750, height: 1624 },
+  soroyaIgPhonePost: { src: "/assets/work/soroya/ig-phone-post.jpg", alt: "Instagram template: a community highlight post of five women", width: 750, height: 1624 },
+  soroyaLogoMonogramBlack: { src: "/assets/work/soroya/logo-monogram-black.png", alt: "The Sóróya monogram: a chunky black S with a white outline and drop shadow.", width: 390, height: 398 },
+  soroyaLogoMonogramWhite: { src: "/assets/work/soroya/logo-monogram-white.png", alt: "The Sóróya monogram: a chunky white S.", width: 365, height: 374 },
+  soroyaLogoWordmarkBlack: { src: "/assets/work/soroya/logo-wordmark-black.png", alt: "The Sóróya wordmark in chunky black letters with a white outline and drop shadow.", width: 1082, height: 560 },
+  soroyaLogoWordmarkOutline: { src: "/assets/work/soroya/logo-wordmark-outline.png", alt: "The Sóróya wordmark drawn as a thin white outline.", width: 1148, height: 585 },
+  soroyaLogoWordmarkWhite: { src: "/assets/work/soroya/logo-wordmark-white.png", alt: "The Sóróya wordmark in chunky white letters.", width: 1057, height: 535 },
+  soroyaMonogramWhiteHd: { src: "/assets/work/soroya/monogram-white-hd.png", alt: "S monogram on its construction grid", width: 1200, height: 1241 },
+  soroyaMoodboard: { src: "/assets/work/soroya/moodboard.jpg", alt: "Moodboard of portraiture, archive and studio images", width: 2000, height: 1663 },
+  soroyaPaletteSecondary: { src: "/assets/work/soroya/palette-secondary.jpg", alt: "Colour palette: pure red, coral red, sunset yellow, sky blue, deep navy and sage, each with its HEX, RGB, CMYK and Pantone values.", width: 2000, height: 1711 },
+  soroyaProposalCover: { src: "/assets/work/soroya/proposal-cover.jpg", alt: "Feature proposal cover: the wordmark over a textured portrait on red", width: 1190, height: 1684 },
+  soroyaProposalFounder: { src: "/assets/work/soroya/proposal-founder.jpg", alt: "Proposal page 'Founder': a short founder bio, a quote from visual artist Ima Tchitanga on Sóróya's mission, and a photo of the founder on London's South Bank.", width: 2000, height: 1415 },
+  soroyaProposalPlatform: { src: "/assets/work/soroya/proposal-platform.jpg", alt: "Proposal page 'Platform': four pillars, Access, Document, Produce and Remember, three marked Active, beside a line drawing of figures passing hearts up a slope.", width: 2000, height: 1415 },
+  soroyaProposalProblem: { src: "/assets/work/soroya/proposal-problem.jpg", alt: "Proposal page 'The Problem': 60% of Africa's creative workforce are women, yet they are among its least documented.", width: 2000, height: 1415 },
+  soroyaProposalSelectedWorks: { src: "/assets/work/soroya/proposal-selected-works.jpg", alt: "Selected works spread from the feature proposal", width: 2000, height: 1415 },
+  soroyaProposalWeExist: { src: "/assets/work/soroya/proposal-we-exist.jpg", alt: "Manifesto page: We exist to support black women creatives", width: 1190, height: 1684 },
+  soroyaThematicMap: { src: "/assets/work/soroya/thematic-map.jpg", alt: "Thematic map of women creatives in Lagos: six themes, such as career support, invisible barriers and financial exclusion, each with two findings.", width: 2000, height: 214 },
+  soroyaTypeSpecimen: { src: "/assets/work/soroya/type-specimen.jpg", alt: "Type specimen: 'Research-led' in a condensed serif and 'Women everyday' in its italic.", width: 1440, height: 544 },
+  soroyaWordmarkBlackTransparent: { src: "/assets/work/soroya/wordmark-black-transparent.png", alt: "The Sóróya wordmark in chunky black letters with a white outline.", width: 740, height: 219 },
+  soroyaWordmarkWhiteHd: { src: "/assets/work/soroya/wordmark-white-hd.png", alt: "The Sóróya wordmark in chunky white letters.", width: 2400, height: 638 },
 } satisfies Record<string, Img>;
+
+/** PDFs (not images), so they sit outside `images`. Link to these, never a typed-in path. */
+export const files = {
+  cvPdf: "/docs/cv.pdf",
+  cvPrintPdf: "/docs/cv-print.pdf",
+  /** Mary's own recordings for <SpeakButton>: "sọ̀rọ̀", then "Sóróya". */
+  soroyaAudioSoro: "/assets/work/soroya/audio/soro.mp3",
+  soroyaAudioSoroya: "/assets/work/soroya/audio/soroya.mp3",
+} as const;

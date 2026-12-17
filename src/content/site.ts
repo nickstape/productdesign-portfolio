@@ -1,5 +1,7 @@
 /** Site-wide links used by the shell (nav, header, footer). */
 
+import { files } from "./images";
+
 export type NavItem = {
   label: string;
   href: string;
@@ -23,8 +25,8 @@ export const primaryNav: NavItem[] = [
   { label: "About", href: "/about" },
 ];
 
-/** Mobile top bar (< 834px) and the case study header. Opens public/cv.pdf in a new tab. */
-export const cvLink: NavItem = { label: "CV", href: "/cv.pdf", external: true };
+/** Mobile top bar (< 834px) and the case study header. Opens the CV (files.cvPdf) in a new tab. */
+export const cvLink: NavItem = { label: "CV", href: files.cvPdf, external: true };
 
 /** Case study header (Figma 1 Dec): Work, About, CV. No Contact link; the footer covers it. */
 export const caseNav: NavItem[] = [...primaryNav, cvLink];

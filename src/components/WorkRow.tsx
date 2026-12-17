@@ -72,7 +72,7 @@ export function WorkRow({ work, n, peek }: Props) {
       onPointerCancel={() => setPressed(false)}
       onFocus={onFocus}
       onBlur={() => setFocused(false)}
-      className="relative flex min-h-11 items-baseline gap-[14px] py-1.5"
+      className="relative flex min-h-11 items-baseline gap-2 py-1.5"
     >
       <span aria-hidden="true" className="shrink-0 font-mono text-meta text-muted">
         {String(n).padStart(2, "0")}

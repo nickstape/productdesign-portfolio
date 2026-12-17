@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { OVERVIEW_ID } from "@/lib/case-toc";
+import { LineReveal, Reveal } from "../motion";
 import { MetaRow, type MetaCell } from "./MetaRow";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
  * #A0A09C), H1 (Space Grotesk 48, #E8E8E5, optional green phrase) 24px below, intro (Instrument
  * Sans 17–19, #A7A7A3, optional green links) 16px below, then the <MetaRow> 24px below.
  * Starts 24px under the header band (y 114 at 1440); below 1194, 24px under the jump bar.
+ * Load sequence: kicker (step 0), H1 lines (1), intro (2), the meta row's cells (3, staggered);
+ * the hero is step 4 (<Hero>).
  */
 export function CaseHeader({ kicker, title, titleAccent, intro, introLinks = {}, meta }: Props) {
   return (
@@ -27,29 +30,24 @@ export function CaseHeader({ kicker, title, titleAccent, intro, introLinks = {},
       tabIndex={-1}
       className="flex scroll-mt-(--case-scroll-offset) flex-col pt-3 focus:outline-none desktop:pt-[114px]"
     >
-      <p className="font-mono text-label text-muted">{kicker}</p>
-      <h1 className="mt-3 max-w-[1100px] font-display text-case-title font-normal tracking-[-0.01em] text-text">
-        {accent(title, titleAccent)}
-      </h1>
-      <p className="mt-2 max-w-[1100px] font-sans text-case-intro text-copy">{linkify(intro, introLinks)}</p>
+      <Reveal as="p" load={0} className="font-mono text-label text-muted">
+        {kicker}
+      </Reveal>
+      <LineReveal
+        as="h1"
+        load={1}
+        text={title}
+        accent={titleAccent}
+        className="mt-3 font-display text-case-title font-normal tracking-[-0.01em] text-text"
+      />
+      <Reveal as="p" load={2} className="mt-2 font-sans text-case-intro text-copy">
+        {linkify(intro, introLinks)}
+      </Reveal>
 
       <div className="mt-3">
-        <MetaRow cells={meta} />
+        <MetaRow cells={meta} load={3} />
       </div>
     </header>
-  );
-}
-
-/** The title with `phrase` (first occurrence) in accent green. */
-function accent(title: string, phrase?: string): ReactNode {
-  const i = phrase ? title.indexOf(phrase) : -1;
-  if (!phrase || i < 0) return title;
-  return (
-    <>
-      {title.slice(0, i)}
-      <span className="text-accent">{phrase}</span>
-      {title.slice(i + phrase.length)}
-    </>
   );
 }
 

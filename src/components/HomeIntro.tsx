@@ -63,7 +63,7 @@ let leaving: ReturnType<typeof setTimeout> | undefined;
  * Any click, tap, key press or resize skips straight to the end.
  *
  * Wraps the Home stage (which holds <ProjectTags>) so the fixed counter sits outside the
- * [data-enter] column and leaves its stagger alone.
+ * [data-home-column]. While it plays, Home's load sequence is switched off (globals.css).
  */
 export function HomeIntro({ children }: { children: ReactNode }) {
   const counter = useRef<HTMLParagraphElement>(null);

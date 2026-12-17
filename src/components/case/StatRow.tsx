@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function StatRow({ children }: { children: ReactNode }) {
   return (
-    <ul className="grid grid-cols-1 gap-1 tablet:grid-cols-2 tablet:items-start tablet:gap-3 desktop:grid-cols-3 desktop:items-stretch desktop:gap-6">
+    <ul className="grid grid-cols-1 gap-1 tablet:grid-cols-2 tablet:items-start tablet:gap-3 desktop:grid-cols-3 desktop:items-stretch">
       {children}
     </ul>
   );
@@ -14,7 +14,7 @@ export function StatRow({ children }: { children: ReactNode }) {
 
 export function Stat({ value, children }: { value: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex flex-col gap-0.5 rounded-card border border-line bg-surface p-[14px] tablet:gap-[6px] tablet:p-[18px]">
+    <li className="flex flex-col gap-0.5 rounded-card border border-line bg-surface p-2 tablet:gap-1 tablet:p-3">
       <p className="font-display text-stat text-accent tablet:font-sans tablet:font-semibold tablet:tracking-[-0.02em]">
         {value}
       </p>

@@ -1,6 +1,7 @@
 import {
   Fraunces,
   Instrument_Sans,
+  Instrument_Serif,
   JetBrains_Mono,
   Space_Grotesk,
 } from "next/font/google";
@@ -43,9 +44,23 @@ export const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
+/**
+ * Sóróya brand artwork ONLY: the Celebrate Women Everyday tile and the footer ticker on
+ * /work/soroya. Not preloaded: no other page uses it.
+ */
+export const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+  variable: "--font-instrument-serif",
+});
+
 export const fontVariables = [
   instrumentSans.variable,
   spaceGrotesk.variable,
   jetbrainsMono.variable,
   fraunces.variable,
+  instrumentSerif.variable,
 ].join(" ");

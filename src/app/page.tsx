@@ -4,6 +4,7 @@ import { ViewTransition, type CSSProperties } from "react";
 import { ContentImage } from "@/components/ContentImage";
 import { CurrentlyReading } from "@/components/CurrentlyReading";
 import { HomeIntro } from "@/components/HomeIntro";
+import { ImageReveal, LineReveal, Reveal } from "@/components/motion";
 import { MobileHome } from "@/components/MobileHome";
 import { OneScreenLayout } from "@/components/OneScreenLayout";
 import { ProjectTags } from "@/components/ProjectTags";
@@ -11,6 +12,7 @@ import { SectionLabel } from "@/components/SectionLabel";
 import { TAG_DISSOLVE, homeTags } from "@/content/home-tags";
 import { images } from "@/content/images";
 import { contact } from "@/content/site";
+import { HOME_LOAD } from "@/lib/motion";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({ description: DEFAULT_DESCRIPTION, path: "/" });
@@ -50,6 +52,9 @@ const personJsonLd = {
  * Short screens: all gaps scale down together (to 0.6×), then the portrait shrinks
  * (to 72 × 93), then under 680px tall the intro line hides.
  * Clicking a tag dissolves Home into the case study (the <ViewTransition> exit, TAG_DISSOLVE).
+ * Motion: a load sequence only, no scroll reveals (HOME_LOAD): kicker, headline lines, portrait
+ * (<ImageReveal>), intro line, the tags one by one (<ProjectTags load>), Currently reading, then
+ * the footer wordmark rises last. On the first visit of a session <HomeIntro> plays instead.
  */
 export default function Home() {
   const portrait = images.portrait;
@@ -68,32 +73,46 @@ export default function Home() {
       <HomeIntro>
       {/* Content area: full width, the column centred both ways, the tag field spans it. */}
       <div
-        className="relative hidden min-h-0 flex-1 flex-col pt-(--os-pt) pb-[40px] [container-type:size] before:flex-[2] before:content-[''] after:flex-1 after:content-[''] tablet:-mr-(--page-right) tablet:-ml-(--page-left) tablet:flex"
+        className="relative hidden min-h-0 flex-1 flex-col pt-(--os-pt) pb-5 [container-type:size] before:flex-[2] before:content-[''] after:flex-1 after:content-[''] tablet:-mr-(--page-right) tablet:-ml-(--page-left) tablet:flex"
         style={{ "--gs": GAP_SCALE, "--pf": PORTRAIT_FIT } as CSSProperties}
       >
       <div>
-        <div data-enter className="mx-auto flex max-w-[520px] flex-col items-center text-center">
-          <SectionLabel>hello, i’m a designer based in London</SectionLabel>
+        {/* data-home-column: the intro hides everything here but the tags (globals.css). */}
+        <div data-home-column className="mx-auto flex max-w-[520px] flex-col items-center text-center">
+          <Reveal load={HOME_LOAD.kicker}>
+            <SectionLabel>hello, i’m a designer based in London</SectionLabel>
+          </Reveal>
 
-          <h1 className="mt-[calc(10px*var(--gs))] font-sans text-[22px] leading-[30px] font-normal text-text">
-            I design products people can trust.
-          </h1>
-
-          <Image
-            src={portrait.src}
-            alt={portrait.alt}
-            width={portrait.width}
-            height={portrait.height}
-            sizes="96px"
-            loading="eager"
-            className="mt-[calc(24px*var(--gs))] aspect-[96/124] h-[calc(93px+31px*var(--pf))] w-auto rounded-[2px] border border-[#404040] object-cover object-[72%_50%] grayscale"
+          <LineReveal
+            as="h1"
+            load={HOME_LOAD.headline}
+            text="I design products people can trust."
+            className="mt-[calc(10px*var(--gs))] font-sans text-[22px] leading-[30px] font-normal text-text"
           />
 
-          <p className="mt-[calc(24px*var(--gs))] font-sans text-[17px] leading-[1.4] whitespace-nowrap text-subtle [@media(height<680px)]:hidden">
+          {/* The 1px #404040 border is part of the portrait, and fades in with it. */}
+          <ImageReveal load={HOME_LOAD.portrait} className="mt-[calc(24px*var(--gs))]">
+            <Image
+              src={portrait.src}
+              alt={portrait.alt}
+              width={portrait.width}
+              height={portrait.height}
+              sizes="96px"
+              loading="eager"
+              className="aspect-[96/124] h-[calc(93px+31px*var(--pf))] w-auto rounded-[2px] border border-[#404040] object-cover object-[72%_50%] grayscale"
+            />
+          </ImageReveal>
+
+          <Reveal
+            as="p"
+            load={HOME_LOAD.intro}
+            className="mt-[calc(24px*var(--gs))] font-sans text-[17px] leading-[1.4] whitespace-nowrap text-subtle [@media(height<680px)]:hidden"
+          >
             I turn complex, high-stakes systems into products that feel simple.
-          </p>
+          </Reveal>
 
           <ProjectTags
+            load={HOME_LOAD.tags}
             tags={homeTags}
             previews={homeTags.map((tag) => (
               // Fills the card's 264 × 180 mat; media is cropped to fill it.
@@ -101,9 +120,9 @@ export default function Home() {
             ))}
           />
 
-          <div className="mt-[calc(46px*var(--gs))]">
+          <Reveal load={HOME_LOAD.reading} className="mt-[calc(46px*var(--gs))]">
             <CurrentlyReading />
-          </div>
+          </Reveal>
 
         </div>
       </div>

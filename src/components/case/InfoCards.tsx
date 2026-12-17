@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
+import { RevealGroup, RevealItem } from "../motion";
+import { StatNumber } from "./CountScope";
 
 /**
  * Figma 1 Dec H2OPE cards ("Insight", "Card", "Survey stat", "Stat"…): #141414, 16px corners,
  * 24px padding. Grids of 2, 3 or 4 from 834 (4 → 2 at 834, 4 from 1194), stacked below.
+ * Card grids and <KeyList> reveal one item after another (<RevealGroup>); a single card or a
+ * callout reveals with the section's body text (<Section>).
  */
 const COLS = {
   2: "tablet:grid-cols-2",
@@ -10,10 +14,14 @@ const COLS = {
   4: "tablet:grid-cols-2 desktop:grid-cols-4",
 } as const;
 
-const CARD = "flex flex-col rounded-card p-[22px] tablet:p-3";
+const CARD = "flex flex-col rounded-card p-3";
 
 export function InfoCards({ cols = 2, children }: { cols?: 2 | 3 | 4; children: ReactNode }) {
-  return <ul className={`grid gap-2 ${COLS[cols]}`}>{children}</ul>;
+  return (
+    <RevealGroup as="ul" className={`grid gap-2 tablet:gap-3 ${COLS[cols]}`}>
+      {children}
+    </RevealGroup>
+  );
 }
 
 type InfoCardProps = {
@@ -35,28 +43,44 @@ type InfoCardProps = {
 
 /** One card: optional mono label, title, text and a green footer line. */
 export function InfoCard({ label, accent, tint, title, footer, children, single }: InfoCardProps) {
-  const Tag = single ? "div" : "li";
-  return (
-    <Tag className={`${CARD} gap-1 ${tint ? "bg-surface-green" : "bg-surface"}`}>
+  const className = `${CARD} gap-1 ${tint ? "bg-surface-green" : "bg-surface"}`;
+  const body = (
+    <>
       {label && <p className={`font-mono text-meta ${accent || tint ? "text-accent" : "text-muted"}`}>{label}</p>}
       {title && <h3 className="font-sans text-screen-title font-medium text-text">{title}</h3>}
       {children && <div className="font-sans text-ui text-copy">{children}</div>}
       {footer && <p className="mt-0.5 font-mono text-meta text-accent">{footer}</p>}
-    </Tag>
+    </>
+  );
+  return single ? (
+    <div className={className}>{body}</div>
+  ) : (
+    <RevealItem as="li" className={className}>
+      {body}
+    </RevealItem>
   );
 }
 
-/** Big green numbers in cards: Space Grotesk 48 ("lg") or 36 ("md"), then the caption. */
+/**
+ * Big green numbers in cards: Space Grotesk 48 ("lg") or 36 ("md"), then the caption. In the
+ * outcome section the numbers count up (<StatNumber>); elsewhere they're plain.
+ */
 export function StatCards({ cols = 3, children }: { cols?: 3 | 4; children: ReactNode }) {
-  return <ul className={`grid gap-2 ${cols === 4 ? "grid-cols-2 desktop:grid-cols-4" : "tablet:grid-cols-3"}`}>{children}</ul>;
+  return (
+    <RevealGroup as="ul" className={`grid gap-2 tablet:gap-3 ${cols === 4 ? "tablet:grid-cols-2 desktop:grid-cols-4" : "tablet:grid-cols-3"}`}>
+      {children}
+    </RevealGroup>
+  );
 }
 
 export function StatCard({ value, size = "lg", children }: { value: string; size?: "lg" | "md"; children: ReactNode }) {
   return (
-    <li className={`${CARD} gap-1 bg-surface`}>
-      <p className={`font-display text-accent ${size === "lg" ? "text-outcome" : "text-stat-md"}`}>{value}</p>
+    <RevealItem as="li" className={`${CARD} gap-1 bg-surface`}>
+      <p className={`font-display text-accent ${size === "lg" ? "text-outcome" : "text-stat-md"}`}>
+        <StatNumber value={value} />
+      </p>
       <p className="font-sans text-fine text-copy">{children}</p>
-    </li>
+    </RevealItem>
   );
 }
 
@@ -68,14 +92,14 @@ export function StatCard({ value, size = "lg", children }: { value: string; size
 export function Callout({ label, size, children }: { label: string; size?: "lg" | "xl"; children: ReactNode }) {
   if (!size) {
     return (
-      <div className="flex flex-col gap-1 rounded-card bg-surface-green px-[22px] py-[20px] tablet:flex-row tablet:items-center tablet:gap-2.5">
+      <div className="flex flex-col gap-1 rounded-card bg-surface-green p-3 tablet:flex-row tablet:items-center tablet:gap-3">
         <p className="shrink-0 font-mono text-meta text-accent">{label}</p>
         <div className="font-sans text-ui text-text">{children}</div>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-1.5 rounded-card bg-surface-green p-[22px] tablet:px-[28px] tablet:py-3">
+    <div className="flex flex-col gap-1.5 rounded-card bg-surface-green p-3 tablet:px-4">
       <p className="font-mono text-meta text-accent">{label}</p>
       <div className={`font-display text-text ${size === "xl" ? "text-result-title" : "text-callout"}`}>{children}</div>
     </div>
@@ -109,14 +133,18 @@ export function SubLabel({ children }: { children: ReactNode }) {
 
 /** Two-column list: title left (300px from 834), text right. Stacked below 834. */
 export function KeyList({ children }: { children: ReactNode }) {
-  return <dl className="flex flex-col">{children}</dl>;
+  return (
+    <RevealGroup as="dl" className="flex flex-col">
+      {children}
+    </RevealGroup>
+  );
 }
 
 export function KeyItem({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-0.5 py-1.5 tablet:grid-cols-[300px_minmax(0,1fr)] tablet:gap-3 tablet:py-[18px]">
-      <dt className="font-sans text-ui font-medium text-text">{title}</dt>
-      <dd className="font-sans text-ui text-copy">{children}</dd>
-    </div>
+    <RevealItem className="grid gap-0.5 py-2 tablet:case-grid tablet:py-2">
+      <dt className="font-sans text-ui font-medium text-text tablet:col-span-3 desktop:col-span-4">{title}</dt>
+      <dd className="font-sans text-ui text-copy tablet:col-span-5 desktop:col-span-8">{children}</dd>
+    </RevealItem>
   );
 }

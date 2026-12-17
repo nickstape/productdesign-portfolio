@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { ImageReveal } from "./motion";
 
 type Props = {
   /** Captions, same order as `slides`. */
@@ -35,6 +36,8 @@ const DRAG_THRESHOLD = 4;
  *   mouse drag and arrow keys. Edge fades only where more content is hidden.
  * < 834px — Figma "Mobile — About" (24 Nov): one 295 × 371 slide per view, mandatory snap,
  *   the next slide peeking in, "01 / 10" counter. "Swipe →" sits in the page's heading row.
+ * Motion: each slide fades in (<ImageReveal>) when it enters, including slides
+ * scrolled in sideways. The sizing rules sit on its inner wrapper, so they still reach the image.
  */
 export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -177,7 +180,7 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
           dragging ? "cursor-grabbing select-none" : "tablet:cursor-grab"
         }`}
       >
-        <ul className="flex w-max items-end gap-1.5 px-2.5 tablet:gap-[18px] tablet:pr-(--page-right) tablet:pl-0">
+        <ul className="flex w-max items-end gap-1.5 px-2.5 tablet:gap-2 tablet:pr-(--page-right) tablet:pl-0">
           {slides.map((slide, i) => (
             <li
               key={captions[i]}
@@ -193,9 +196,11 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
               {/* Explicit size on the image (or its placeholder), cropped to fill:
                   mobile 295 × 371 (narrower on very small screens, so the next one still peeks);
                   ≥ 834 the display height × the manifest's width/height ratio. */}
-              <div className="[--sw:min(295px,calc(100vw-80px))] [&>*]:h-[calc(var(--sw)*371/295)] [&>*]:w-[var(--sw)] [&>*]:object-cover [&_img]:pointer-events-none tablet:[&>*]:h-[var(--h)] tablet:[&>*]:w-[calc(var(--h)*var(--ar))]">
+              <ImageReveal
+                innerClassName="[--sw:min(295px,calc(100vw-80px))] [&>*]:h-[calc(var(--sw)*371/295)] [&>*]:w-[var(--sw)] [&>*]:object-cover [&_img]:pointer-events-none tablet:[&>*]:h-[var(--h)] tablet:[&>*]:w-[calc(var(--h)*var(--ar))]"
+              >
                 {slide}
-              </div>
+              </ImageReveal>
             </li>
           ))}
         </ul>

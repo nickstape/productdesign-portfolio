@@ -1,0 +1,19 @@
+/** Sóróya case study blocks (Pack 3 Prompt 4). Registered for MDX in src/mdx-components.tsx. */
+export { BigNumbers } from "./BigNumbers";
+export { CampaignTile } from "./CampaignTile";
+export { Chips } from "./Chips";
+export { ColourFiles } from "./ColourFiles";
+export { FindingRows } from "./FindingRows";
+export { FiveWords } from "./FiveWords";
+export { HeroRow } from "./HeroRow";
+export { KitRow } from "./KitRow";
+export { Lessons } from "./Lessons";
+export { MonogramTile } from "./MonogramTile";
+export { NameEntry } from "./NameEntry";
+export { PillarsCard } from "./PillarsCard";
+export { PullQuote } from "./PullQuote";
+export { ResearchBars } from "./ResearchBars";
+export { RuleRow } from "./RuleRow";
+export { SerifTicker } from "./SerifTicker";
+export { UseRow } from "./UseRow";
+export { WordmarkSwap } from "./WordmarkSwap";

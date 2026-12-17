@@ -8,7 +8,9 @@ import { CaseNavProvider } from "@/components/case/CaseNav";
 import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
-import { getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
+import { CASE_COLUMN, figureProps } from "@/components/case/figure-props";
+import { SerifTicker } from "@/components/case/soroya/SerifTicker";
+import { figureNumbers, getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -19,7 +21,10 @@ import { pageMetadata } from "@/lib/seo";
  * 2. Summary, always visible: <CaseHeader> (kicker, H1, intro, <MetaRow>), <Hero>, then the MDX
  *    blocks before <Detail> (e.g. <SummaryCards>, <KeyDecision>).
  * 3. <Detail>: every remaining section, collapsed to a teaser behind "Read the full case study".
- * 4. <CasePager> nav cards, then the site footer.
+ * 4. <CasePager> nav cards, the frontmatter's `ticker` if any (Sóróya), then the site footer.
+ * Motion (src/components/motion): the first screen is a load sequence (kicker 0, H1 lines 1,
+ * lede 2, facts row 3, hero 4); everything after it reveals as it scrolls in (<Section>, the
+ * summary blocks, <CasePager>, the footer). The sidebar and jump bar never animate in.
  * Navigation: ≥ 1194 <CaseSidebar> (fixed at x 38); below, <JumpBar> + bottom sheet. Both read the
  * MDX through getToc() and share state through <CaseNavProvider>.
  * Content column: x 270 at 1194, 294 at 1440 (1098 wide), 340 at 1920 (--case-left), 48px from
@@ -47,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
  */
 export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   return (
-    <div data-case data-enter className="relative pb-4">
+    <div data-case className="relative pb-4">
       <Suspense>
         <CaseStudy params={params} />
       </Suspense>
@@ -61,6 +66,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   if (!listSlugs().includes(slug)) notFound();
   const { Content, frontmatter: fm } = await getCase(slug);
   const toc = getToc(slug);
+  const figures = figureProps(figureNumbers(slug));
   const pager = fm.pager ?? (await defaultPager(fm));
   const meta: MetaCell[] = fm.meta ?? [
     { label: "role", value: fm.role },
@@ -83,7 +89,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
     <CaseNavProvider toc={toc}>
       <CaseSidebar />
       <JumpBar />
-      <div className="mx-[4px] tablet:-mx-1 desktop:mr-1 desktop:ml-[calc(var(--case-left)-var(--page-left))] desktop:max-w-[1240px]">
+      <div className={CASE_COLUMN}>
         <CaseHeader
           kicker={fm.kicker}
           title={fm.title}
@@ -92,15 +98,19 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           introLinks={fm.introLinks}
           meta={meta}
         />
-        <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />
-        {/* Summary blocks, then <Detail>: 64px apart from 834 (40 below). */}
-        <div className="mt-5 flex flex-col gap-5 tablet:mt-8 tablet:gap-8">
-          <Content />
+        {/* No `hero` (Sóróya): the MDX's first block is the hero, at load step 4. */}
+        {fm.hero && <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />}
+        {/* Overview: hero, summary blocks and <Detail>, the tighter rhythm: 40 below 834, 48 from
+            834, 64 from 1194. Full sections inside <Detail> are 72 / 96 / 120 apart (<Section>). */}
+        <div className="mt-5 flex flex-col gap-5 tablet:mt-6 tablet:gap-6 desktop:mt-8 desktop:gap-8">
+          <Content components={figures} />
         </div>
-        <div className="mt-5 tablet:mt-8">
+        <div className="mt-9 tablet:mt-12 desktop:mt-15">
           <CasePager cards={pager} />
         </div>
       </div>
+      {/* Brand ticker (Sóróya), edge to edge, once, between the pager and the site footer. */}
+      {fm.ticker && <SerifTicker items={fm.ticker} />}
     </CaseNavProvider>
   );
 }

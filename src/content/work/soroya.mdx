@@ -1,0 +1,240 @@
+---
+title: "An identity for the women shaping African culture"
+titleAccent: "the women shaping African culture"
+metaTitle: "Sóróya: an identity for the women shaping African culture"
+slug: "soroya"
+kicker: ".founder project · Brand identity · Culture · 2026"
+intro: "Sóróya is a research-led cultural platform that documents the work of African women creatives. It grew out of my MA thesis on women's economic empowerment in Lagos. I named it, designed the identity and wrote the guidelines, so the research could become something people follow, read and add to."
+meta:
+  - { label: "role", value: "Founder · brand & research lead" }
+  - { label: "timeline", value: "January 2026 – now" }
+  - { label: "scope", value: "Research, naming, identity, guidelines" }
+  - { label: "live on", value: "Instagram · Substack" }
+order: 3
+kind: "founder project"
+pager:
+  - label: "previous · case study 02"
+    arrow: "left"
+    title: "Repositioning a river clean-up technology for the investors and public it had lost"
+    href: "/work/h2ope"
+  - label: "all work"
+    arrow: "right"
+    title: "Back to all case studies"
+    href: "/"
+ticker: ["Celebrate Women Everyday", "Sóróya", "Research-led"]
+---
+
+{/* Sóróya case study, one page, the same pattern as NDD and H2OPE.
+    Summary: every block before <Detail> (no `hero` in the frontmatter: the hero row below is load
+    step 4); an id + nav on a block lists it in the sidebar and sheet.
+    Detail: every <Section> inside <Detail>, in order. Image keys: src/content/images.ts. */}
+
+<HeroRow>
+  <CampaignTile img="soroyaProposalCover" lines={["Celebrate", "Women", "Everyday."]} italic={1} />
+  <PillarsCard
+    label=".four pillars · from the pitch deck"
+    title="Four things Sóróya does, two of them already live."
+    pillars={[
+      { name: "ACCESS", active: true, description: "Grants, funding & resource sharing" },
+      { name: "DOCUMENT", active: true, description: "Research, oral histories & archival projects" },
+      { name: "PRODUCE", description: "Documentary film, editorial content & events" },
+      { name: "REMEMBER", description: "Permanent, searchable living archive" },
+    ]}
+  />
+</HeroRow>
+
+<NavBlock id="did" nav="What I did">
+  <Contributions
+    team={[{ initials: "MF", me: true, name: "Mary Fisher", role: "Founder, research & design (me)" }]}
+    methods={["Survey", "Expert interviews", "Thematic analysis", "Naming", "Brand guidelines"]}
+  >
+    <Contribution title="Research">Surveyed 41 women creatives in Lagos and interviewed three experts, then coded it all into six themes.</Contribution>
+    <Contribution title="Naming">Named the platform from the Yoruba sọ̀rọ̀, "to speak", so the purpose sits in the name.</Contribution>
+    <Contribution title="Identity">Drew the wordmark and S monogram, chose the type and built a black-led palette.</Contribution>
+    <Contribution title="Guidelines">Wrote 24 pages of rules and rolled them out to Instagram, Substack and a partner proposal.</Contribution>
+  </Contributions>
+</NavBlock>
+
+<NavBlock
+  id="kit"
+  nav="The kit"
+  label="the kit"
+  title="A loud mark, a quiet serif and a lot of black"
+  body="The mark does the shouting so everything around it can stay calm. Black is the ground, colour is the accent, and a serif carries the editorial voice."
+>
+  <KitRow>
+    <WordmarkSwap
+      reversed="soroyaWordmarkWhiteHd"
+      positive="soroyaWordmarkBlackTransparent"
+      caption="The wordmark · one mark, two grounds"
+      source="Guides: cap height, baseline, clear space"
+    />
+    <MonogramTile img="soroyaMonogramWhiteHd" label="The S" caption="Avatar · favicon · stamp · min. 96 px" />
+  </KitRow>
+  <ColourFiles
+    title="The palette · a folder of colour files"
+    hint="Click any file to pull it out ↓"
+    note="The files open one by one on their own. Click one to stop and read it. Each file's width is how much of a layout that colour should take."
+    colours={[
+      { name: "Black", hex: "#000000", share: 32, use: "The ground. Most of every layout." },
+      { name: "White", hex: "#FFFFFF", share: 22, use: "Type on black, and quiet space." },
+      { name: "Pure red", hex: "#E60B0B", share: 14, use: "The loudest accent: campaigns and calls to action." },
+      { name: "Coral", hex: "#FF6B6B", share: 8, use: "A softer red for highlights." },
+      { name: "Sunset yellow", hex: "#FFD93D", share: 8, use: "Energy, used in small doses." },
+      { name: "Sky blue", hex: "#89CFF0", share: 6, use: "Calm support for data and tags." },
+      { name: "Deep navy", hex: "#1E3A5F", share: 6, use: "Depth behind photography." },
+      { name: "Sage", hex: "#C1D1C6", share: 4, use: "A muted note for archive pages." },
+    ]}
+  />
+</NavBlock>
+
+<Detail nav="The story" inside="Context, research, the name, the system, the work in use and the outcome">
+
+<Section id="context" label="context" nav="Context" title="Where the idea came from">
+
+During my MA in Design Management at UAL, I researched how women creatives in Lagos contribute to the economy, and why so much of that contribution goes unrecorded. Lagos is one of Africa's biggest creative economies, but the people who fund, mentor and write about it rarely see the women doing the work. Sóróya is my answer, taken out of the thesis and launched as a real platform in January 2026.
+
+<BigNumbers
+  items={[
+    { count: 60, suffix: "%", source: "Source: BCG", children: "of Africa's creative workforce are women." },
+    { text: "<10%", accent: true, source: "Source: my survey, 41 women, Lagos", children: "of the women I surveyed had ever secured formal finance." },
+  ]}
+/>
+
+<Callout label=".the question" size="lg">How might we design an inclusive community that helps women creatives in Lagos overcome systemic and financial barriers, and get the recognition their work deserves?</Callout>
+
+</Section>
+
+<Section id="research" label="research" nav="Research" title="41 women told me what they need">
+
+The survey reached 41 women working across graphic design, film, fashion, visual arts and writing, mostly aged 25 to 30. I interviewed Eniola Aminu, Nneka Ezemezue and Prof. Peju Layiwola about funding, policy and how the scene has changed for women, then coded every interview with thematic analysis until six themes held up.
+
+<ResearchBars
+  bars={[
+    { value: 90, label: "Networking opportunities", tone: "need" },
+    { value: 73, label: "Access to funding", tone: "need" },
+    { value: 66, label: "Finding clients is hardest", tone: "now" },
+    { value: 58, label: "Market mainly on Instagram", tone: "now" },
+  ]}
+  note="Green = what they need most. Grey = how they work today."
+/>
+
+<Chips
+  label="Six themes"
+  items={["Career support", "Balancing acts", "Invisible barriers", "Financial exclusion", "Self-organising online", "Representation & recognition"]}
+/>
+
+</Section>
+
+<Section id="findings" label="findings" nav="Findings" title="Women were already organising. Nobody was keeping the record.">
+
+Most of the women I spoke to had built their careers through Instagram and word of mouth. What was missing was a lasting, visible place where their work was recorded, credited and easy to find. That became the brief for the platform, and later for the brand.
+
+<FindingRows
+  headers={["The gap", "What Sóróya does"]}
+  rows={[
+    { gap: "No women-focused creative ecosystem", response: "A visible, women-led platform for community, publishing and mentorship" },
+    { gap: "Little grassroots access to being published", response: "Open calls, features and a growing archive" },
+    { gap: "Activity tied to one-off events", response: "A platform that is active all year" },
+    { gap: "No ongoing peer support", response: "Mentorship, salons and skill-share sessions" },
+  ]}
+/>
+
+</Section>
+
+<Section id="name" label="the name" nav="The name" title="A name rooted in your speaking">
+
+<Desktop>
+
+The research kept coming back to one thing: women doing the work but not being heard. So I looked for a name that said it out loud, and built Sóróya from the Yoruba word sọ̀rọ̀, "to speak". Before drawing anything, I wrote down five words the identity had to carry, drawn from the research themes. Every design decision after that was tested against them.
+
+</Desktop>
+<Mobile>
+
+The research kept coming back to one thing: women doing the work but not being heard. I built Sóróya from the Yoruba word sọ̀rọ̀, "to speak". Before drawing anything, I wrote down five words the identity had to carry, drawn from the research themes. Every design decision after that was tested against them.
+
+</Mobile>
+
+<NameEntry
+  pronunciation="/sɔ̀.ɾɔ̀/ · verb · Yoruba"
+  definition="1. to speak. 2. to talk, to say out loud."
+  hint="Tap to hear it"
+  playingHint="Playing… sọ̀rọ̀ · Sóróya"
+/>
+
+<FiveWords
+  label="the brief for the identity · five words it had to carry"
+  words={[
+    { word: "Voice", description: "The name itself. Women speaking for themselves.", became: "the wordmark" },
+    { word: "Visibility", description: "Being seen and heard, not scrolled past.", became: "loud, poster-like mark" },
+    { word: "Vibrance", description: "Lagos energy, colour and motion.", became: "the accent colours" },
+    { word: "Legacy", description: "Storytelling, identity and heritage.", became: "the editorial serif" },
+    { word: "Sisterhood", description: "A safe space to create and grow.", became: "the warm, candid imagery" },
+  ]}
+/>
+
+</Section>
+
+<Section id="system" label="the system" nav="The system" title="Guidelines so it works without me">
+
+I wrote 24 pages of guidelines for the people who will use the brand after me: contributors, partners and anyone making a post at midnight. Every rule comes with a picture, and the common mistakes get a page of their own.
+
+<RuleRow
+  rules={[
+    { img: "soroyaClearSpace", rule: "Rule 01", title: "Give it room", text: "Clear space comes from the cap height, so the mark never feels crowded." },
+    { img: "soroyaColourWeighting", rule: "Rule 02", title: "Black leads", text: "Most of any layout is black or white. Colour arrives in small, loud doses." },
+    { img: "soroyaCommonMistakes", rule: "Rule 03", title: "Never distort", text: "No stretching, rotating or extra shadows. Each mistake is shown so others can avoid it." },
+  ]}
+/>
+
+</Section>
+
+<Section id="use" label="in use" nav="In use" title="Built for the feed, the page and the pitch">
+
+I applied the system where the community already is. Instagram carries the features and the "women shaping the culture" series. Substack holds the longer research and stories, organised around the four pillars. A feature proposal deck brings partners and contributors in.
+
+<UseRow
+  phones={["soroyaIgPhoneCampaign", "soroyaIgPhonePost"]}
+  caption="Instagram templates"
+  source="@wearesoroya"
+  poster="soroyaProposalWeExist"
+  posterCaption="Manifesto"
+  posterSource="Feature proposal"
+/>
+
+<MediaRow
+  items={[{ img: "soroyaProposalSelectedWorks" }, { img: "soroyaMoodboard" }]}
+  beforeCaption="Selected works"
+  beforeSource="Feature proposal"
+  afterCaption="Moodboard"
+  afterSource="Portraiture, archive, studio"
+/>
+
+</Section>
+
+<PullQuote id="quote" label="a voice from the community" name="Ima Tchitanga" role="multidisciplinary visual artist, Tanzania">"I am incredibly moved and deeply resonate with Sóróya's mission to document and amplify the voices of women shaping contemporary African and diasporic culture."</PullQuote>
+
+<Section id="outcome" label="outcome" nav="Outcome" title="Where it is now">
+
+<Outcome>
+  <OutcomeStat value="Live" accent={false}>on Instagram and Substack since January 2026</OutcomeStat>
+  <OutcomeStat value={<CountUp value={5} />}>women featured in spotlight interviews so far</OutcomeStat>
+  <OutcomeStat value={<CountUp value={10000} suffix="+" />}>Instagram views in 30 days (16 Nov – 15 Dec 2026), from 4,365 accounts, most of them not yet following</OutcomeStat>
+</Outcome>
+
+[Instagram @wearesoroya ↗](https://www.instagram.com/wearesoroya/) · [Read on Substack ↗](https://wearesoroya.substack.com/)
+
+</Section>
+
+<Section id="reflection" label="reflection" nav="Reflection" title="What this project taught me">
+
+<Lessons
+  items={[
+    { label: "what I'd do differently", text: "Test the identity with the women it represents earlier, before committing to a direction, and set up simple measures for reach from day one." },
+    { label: "what I'd do again", accent: true, text: "Let the research choose the story. Going loud came straight from what the women in the survey said they needed: to be seen." },
+  ]}
+/>
+
+</Section>
+
+</Detail>

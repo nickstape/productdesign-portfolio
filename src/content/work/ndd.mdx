@@ -27,7 +27,7 @@ nextCard:
   <SummaryCard label="the solution">With product and engineering, I unified the design system and rebuilt every journey on it, for all seven roles: sign-in, finding, creating and approving mandates, and reporting.</SummaryCard>
   <ResultCard title="One system now runs every NDD journey">
     <Metric value="7 → 1">role workspaces on one design system</Metric>
-    <Metric value="2×">onboarding conversion, now 28.8%</Metric>
+    <Metric value="2×">onboarding conversion, now <CountUp value={28.8} suffix="%" /></Metric>
   </ResultCard>
 </SummaryCards>
 
@@ -116,7 +116,6 @@ Four explorations shaped the platform. It started with the design system; everyt
     <Note label="trade-off" tint>More complex permission logic to map and document.</Note>
   </Notes>
   <BeforeAfter
-    cover
     w={395}
     h={473}
     before="nddExp03Before"
@@ -131,7 +130,7 @@ Four explorations shaped the platform. It started with the design system; everyt
   <Notes>
     <Note label="problem">My first idea, explaining onboarding up front with more content and clearer calls to action, made no significant difference, so I dropped it.</Note>
     <Note label="what I did">Single sign-on as a choice, not a requirement: partners sign in with their existing work account, or keep email and password. I tested two ways of presenting that choice.</Note>
-    <Note label="result" accent>Option 2 cut login failures, and 70% of sign-ins now use SSO.</Note>
+    <Note label="result" accent>Option 2 cut login failures, and <CountUp value={70} suffix="%" /> of sign-ins now use SSO.</Note>
   </Notes>
   <BeforeAfter
     w={466}

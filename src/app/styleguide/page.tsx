@@ -29,13 +29,24 @@ const colours = [
   { name: "on-pill", hex: "#000000", use: "Text on the pill", swatch: "bg-on-pill" },
   { name: "subtle", hex: "#b8b8b4", use: "Mobile top bar links, mobile “← Home”, Home hero line", swatch: "bg-subtle" },
   { name: "annotate", hex: "#ff6b6b", use: "Case studies only: before/after annotation labels", swatch: "bg-annotate" },
+  // Sóróya brand artwork only (/work/soroya)
+  { name: "soroya-red", hex: "#e60b0b", use: "Sóróya only: quote block, ticker slashes, Active text", swatch: "bg-soroya-red" },
+  { name: "soroya-blush", hex: "#ffd6d6", use: "Sóróya only: the Active pill", swatch: "bg-soroya-blush" },
+  { name: "soroya-ink", hex: "#0e0e0e", use: "Sóróya only: wordmark and S tiles", swatch: "bg-soroya-ink" },
+  { name: "soroya-white", hex: "#ffffff", use: "Sóróya only: pillars card, positive wordmark tile", swatch: "bg-soroya-white" },
+  { name: "soroya-coral", hex: "#ff6b6b", use: "Sóróya palette", swatch: "bg-soroya-coral" },
+  { name: "soroya-yellow", hex: "#ffd93d", use: "Sóróya palette", swatch: "bg-soroya-yellow" },
+  { name: "soroya-sky", hex: "#89cff0", use: "Sóróya palette", swatch: "bg-soroya-sky" },
+  { name: "soroya-navy", hex: "#1e3a5f", use: "Sóróya palette", swatch: "bg-soroya-navy" },
+  { name: "soroya-sage", hex: "#c1d1c6", use: "Sóróya palette", swatch: "bg-soroya-sage" },
 ] as const;
 
 const fonts = [
   { name: "Instrument Sans", token: "font-sans", role: "Body and UI text", cls: "font-sans" },
   { name: "Space Grotesk", token: "font-display", role: "Case study headlines", cls: "font-display" },
   { name: "JetBrains Mono", token: "font-mono", role: "Section labels, metadata, years, captions", cls: "font-mono" },
-  { name: "Fraunces", token: "font-wordmark", role: "Only the “Mary Fisher” wordmark", cls: "font-wordmark" },
+  { name: "Fraunces", token: "font-wordmark", role: "Only the “Mary Fisher” wordmark (and the Yoruba word on Sóróya)", cls: "font-wordmark" },
+  { name: "Instrument Serif", token: "font-brand-serif", role: "Only inside Sóróya brand artwork: the campaign tile and the ticker", cls: "font-brand-serif" },
 ] as const;
 
 const typeScale = [
@@ -55,6 +66,11 @@ const typeScale = [
   { token: "text-testimonial", spec: "31 / 20 · lh 1.25 · testimonials", cls: "font-display text-testimonial", sample: "“Every time I see this login screen, I wonder if we should be using something else.”" },
   { token: "text-stat", spec: "29 / 22 · lh 1.15 · stat cards", cls: "font-sans font-semibold text-stat text-accent", sample: "32% → 12%" },
   { token: "text-outcome", spec: "48 / 32 · lh 1.2 · outcome numbers", cls: "font-display text-outcome text-accent", sample: "~26.55M" },
+  { token: "text-campaign", spec: "60 / 44 · lh 0.92 · Sóróya campaign tile (Instrument Serif)", cls: "font-brand-serif text-campaign", sample: "Celebrate Women Everyday." },
+  { token: "text-pillar", spec: "32 / 22 · lh 1 · Sóróya pillar names", cls: "font-display text-pillar", sample: "DOCUMENT" },
+  { token: "text-pull-quote", spec: "34 / 26 · lh 1.3 / 1.25 · pull quote", cls: "font-display text-pull-quote", sample: "Celebrate Women Everyday." },
+  { token: "text-yoruba", spec: "220 / 128 · lh 1 · the Yoruba word (Fraunces, opsz 144)", cls: "font-wordmark text-yoruba", sample: "soro" },
+  { token: "text-ticker", spec: "56 / 32 · lh 1.2 · Sóróya ticker (Instrument Serif)", cls: "font-brand-serif text-ticker", sample: "Sóróya / Research-led" },
   { token: "text-h1", spec: "32–40 / 30 · lh 1.15 · Home, About", cls: "font-display text-h1", sample: "I design products people can trust." },
   { token: "text-headline", spec: "28 / 24 · lh 1.15", cls: "font-display text-headline", sample: "Back-office tooling for mandates" },
   { token: "text-intro", spec: "20 / 18 · lh 1.4", cls: "font-sans text-intro", sample: "Senior product designer for payments. I design the moments where money moves and people need to trust it." },
@@ -75,6 +91,14 @@ const motion = [
   { name: "expand · touch", value: "320ms ease-out", css: "--duration-expand / --ease-expand", use: "The same, on touch devices (hover: none)" },
   { name: "sheet", value: "250ms ease-out", css: "--duration-sheet / --ease-sheet", use: "Bottom sheet (jump menu) sliding up" },
   { name: "reduced motion", value: "0ms", css: "all of the above", use: "Everything instant, no fades, no press scale" },
+  { name: "ease · editorial", value: "cubic-bezier(0.2, 0.7, 0.2, 1)", css: "--ease-editorial / REVEAL.ease", use: "Scroll reveals, line reveals, count-ups (src/components/motion)" },
+  { name: "reveal · text", value: "0.6s · 24px", css: "--duration-reveal-text / --reveal-distance-text", use: "<Reveal>, <RevealItem>, <LineReveal> lines" },
+  { name: "reveal · image", value: "0.6s · opacity only", css: "--duration-reveal-image", use: "<ImageReveal>: images fade in, never move, scale or clip" },
+  { name: "reveal · rise", value: "0.9s · 40px", css: "--duration-reveal-rise / --reveal-distance-rise", use: "<Rise>: the footer wordmark" },
+  { name: "count up", value: "1.2s", css: "--duration-count", use: "<CountUp>: 0 → value" },
+  { name: "stagger", value: "0.08s, capped at 6 · lines 0.06s", css: "--reveal-stagger / --reveal-line-stagger", use: "<RevealGroup> items; <LineReveal> lines" },
+  { name: "reveal trigger", value: "once · 20% visible · 0px 0px -10% 0px", css: "REVEAL.viewport", use: "Below the fold. Above it on first load: load sequence (label, h1, lede, hero; 0.08s apart, 0.1s after fonts)" },
+  { name: "reveal · reduced motion", value: "opacity 0.2s", css: "globals.css, Scroll reveals", use: "No movement; things just appear. CountUp shows its final value" },
 ] as const;
 
 const grid = [1, 2, 3, 4, 6, 8, 12, 16] as const; // × 8px
@@ -91,6 +115,10 @@ export default function StyleguidePage() {
           Case study components:{" "}
           <Link href="/styleguide/case-study" className="text-accent underline underline-offset-4 hover:no-underline">
             /styleguide/case-study
+          </Link>
+          . Scroll motion:{" "}
+          <Link href="/styleguide/motion" className="text-accent underline underline-offset-4 hover:no-underline">
+            /styleguide/motion
           </Link>
           .
         </p>

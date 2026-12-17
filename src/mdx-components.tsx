@@ -28,6 +28,7 @@ import {
   MediaRow,
   Metric,
   Mobile,
+  NavBlock,
   Note,
   Notes,
   Outcome,
@@ -55,15 +56,38 @@ import {
   Testimonials,
   Todo,
 } from "@/components/case";
+import {
+  BigNumbers,
+  CampaignTile,
+  Chips,
+  ColourFiles,
+  FindingRows,
+  FiveWords,
+  HeroRow,
+  KitRow,
+  Lessons,
+  MonogramTile,
+  NameEntry,
+  PillarsCard,
+  PullQuote,
+  ResearchBars,
+  RuleRow,
+  UseRow,
+  WordmarkSwap,
+} from "@/components/case/soroya";
+import { CountUp, RevealGroup, RevealItem } from "@/components/motion";
 
 /**
  * Global MDX element styles, plus the case study content components (src/components/case).
  * The page chrome (CaseHeader, Hero, CasePager, sidebar, jump bar) is rendered by the template,
  * not from MDX.
  * Listed one by one (not `...import * as`) so every tag MDX can use is explicit here.
+ * Markdown lists are <RevealGroup>s, so their items reveal one after another (inside a card that
+ * already reveals, they just show). <CountUp> is for a number inside a sentence (NDD's 28.8%).
  */
 const components: MDXComponents = {
   ArrowList,
+  CountUp,
   AudienceCard,
   AudienceCards,
   BeforeAfter,
@@ -91,6 +115,7 @@ const components: MDXComponents = {
   MediaRow,
   Metric,
   Mobile,
+  NavBlock,
   Note,
   Notes,
   Outcome,
@@ -117,7 +142,28 @@ const components: MDXComponents = {
   Testimonial,
   Testimonials,
   Todo,
+  // Sóróya (src/components/case/soroya)
+  BigNumbers,
+  CampaignTile,
+  Chips,
+  ColourFiles,
+  FindingRows,
+  FiveWords,
+  HeroRow,
+  KitRow,
+  Lessons,
+  MonogramTile,
+  NameEntry,
+  PillarsCard,
+  PullQuote,
+  ResearchBars,
+  RuleRow,
+  UseRow,
+  WordmarkSwap,
   p: (props) => <p className="font-sans text-case-body text-copy" {...props} />,
+  ul: (props) => <RevealGroup as="ul" {...props} />,
+  ol: (props) => <RevealGroup as="ol" {...props} />,
+  li: (props) => <RevealItem as="li" {...props} />,
   strong: (props) => <strong className="font-semibold" {...props} />,
   a: ({ href = "", children, ...props }) => {
     const external = /^https?:\/\//.test(href);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { files } from "@/content/images";
 import { track } from "@/lib/analytics";
 
 const CASE_STUDY = /^\/work\/(ndd|tns)\/?$/;
@@ -13,7 +14,7 @@ const EMAIL_LOCATIONS = ["footer", "404"] as const;
  *
  * - home_tag_click: any home tag ([data-tag], including the "coming soon" ones)
  * - case_study_open: any link to /work/ndd or /work/tns from another page
- * - cv_download: /cv.pdf
+ * - cv_download: the CV (files.cvPdf)
  * - email_click: mailto: links, located by the nearest [data-analytics-location]
  * - linkedin_click: linkedin.com links
  * - askmary_open: the Chatbase bubble opening the chat
@@ -48,7 +49,7 @@ export function AnalyticsEvents() {
         return;
       }
       if (url.origin !== location.origin) return;
-      if (url.pathname === "/cv.pdf") {
+      if (url.pathname === files.cvPdf) {
         track({ name: "cv_download" });
         return;
       }

@@ -1,6 +1,7 @@
 import { contact } from "@/content/site";
 import { ConsentBar } from "./ConsentBar";
 import { CookieSettings } from "./CookieSettings";
+import { FooterRowReveal, FooterWordmarkText } from "./FooterMotion";
 import { Label } from "./Label";
 import { ReadingPreferences } from "./ReadingPreferences";
 
@@ -52,8 +53,9 @@ export function Footer() {
             fontVariationSettings: '"SOFT" 0, "WONK" 1, "opsz" 144',
           }}
         >
-          {/* Rises once from the clip edge on page load (inline-block so it can translate). */}
-          <span className="inline-block motion-safe:animate-wordmark-rise">Mary Fisher</span>
+          {/* Rises once (inline-block so it can translate): last in Home's load sequence, on
+              scroll on case studies, from the clip edge on page load elsewhere (<FooterMotion>). */}
+          <FooterWordmarkText>Mary Fisher</FooterWordmarkText>
         </div>
       </div>
 
@@ -61,11 +63,11 @@ export function Footer() {
           viewport edge): < 834 text ends 80px from the edge (16 + 64, just wide enough for
           LinkedIn, Email and ©2026 in one row); ≥ 834 the row's right edge is the bubble's width
           + 16px clear of the bubble (16 + 55 + 16 = 87px from the viewport edge). */}
-      <div className="px-2 tablet:pr-[87px] tablet:pl-6 desktop:pl-(--content-left)">
+      <FooterRowReveal className="px-2 tablet:pr-[87px] tablet:pl-6 desktop:pl-(--content-left)">
         {/* Cookie consent: in the flow directly above the row, left-aligned with ".say hello". */}
         <ConsentBar className="mt-2 pr-8 tablet:mt-1 tablet:pr-0" />
         <FooterRow className="flex flex-col gap-2 pr-8 tablet:mt-3 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:pr-0" />
-      </div>
+      </FooterRowReveal>
     </footer>
   );
 }

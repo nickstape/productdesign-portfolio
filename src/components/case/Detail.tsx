@@ -17,7 +17,7 @@ type Props = {
 
 /** Pill: #E8E8E5 fill, black text, Instrument Sans 15, 12 × 22 padding (Figma "Read full"). */
 const PILL =
-  "relative touch-target inline-flex items-center rounded-full bg-pill px-[22px] py-[12px] font-sans text-header font-medium text-on-pill transition-[background-color] hover:bg-text/85";
+  "relative touch-target inline-flex items-center rounded-full bg-pill px-3 py-1.5 font-sans text-header font-medium text-on-pill transition-[background-color] hover:bg-text/85";
 
 /**
  * Figma 1 Dec "Detail": every section after the summary, collapsed by default.
@@ -29,6 +29,9 @@ const PILL =
  * the region only grows downwards.
  * Expanded: "Show less ↑" and "↑ Back to top" after the last section.
  * Without JavaScript the detail is simply open (the collapse rules need `scripting: enabled`).
+ * Fully open (height auto), it stops clipping, so a section's last block, which sits 24px low
+ * until it reveals, isn't held under the clip edge where it could never reach its 20% trigger.
+ * Each section reveals as it scrolls in, not the whole region at once.
  */
 export function Detail({ nav, inside, headlines, children }: Props) {
   const { expanded, instant, setExpanded } = useCaseNav();
@@ -42,15 +45,21 @@ export function Detail({ nav, inside, headlines, children }: Props) {
     if (!el) return;
     if (first.current) {
       first.current = false;
-      if (expanded) el.style.height = "auto"; // opened before hydration finished (hash link)
+      if (expanded) {
+        // opened before hydration finished (hash link)
+        el.style.height = "auto";
+        el.style.overflow = "visible";
+      }
       return;
     }
+    el.style.overflow = ""; // clip again while the height animates (back to the class)
     const teaser = parseFloat(getComputedStyle(el).getPropertyValue("--teaser-h")) || 480;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = el.getBoundingClientRect().height;
     const to = expanded ? el.scrollHeight : teaser;
     const done = () => {
       el.style.height = expanded ? "auto" : ""; // collapsed: back to the --teaser-h class
+      el.style.overflow = expanded ? "visible" : "";
     };
     if (instant || reduce || from === to) {
       el.style.transition = "none";
@@ -163,7 +172,7 @@ export function Detail({ nav, inside, headlines, children }: Props) {
             aria-expanded={expanded}
             aria-controls={DETAIL_ID}
             onClick={close}
-            className="relative touch-target inline-flex items-center rounded-full border border-line px-[22px] py-[11px] font-sans text-header text-text transition-colors hover:bg-surface-raised"
+            className="relative touch-target inline-flex items-center rounded-full border border-line px-3 py-1.5 font-sans text-header text-text transition-colors hover:bg-surface-raised"
           >
             Show less<span aria-hidden="true">&nbsp;↑</span>
           </button>

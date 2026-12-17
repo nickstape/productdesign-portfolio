@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { TABLET_FRAMES, TAG_DISSOLVE, type HomeTag } from "@/content/home-tags";
+import { Reveal } from "./motion";
 
 /** px: `a` at viewport width w0, `b` at w1, linear in between (100% = the field = viewport width). */
 function lerpPx(a: number, b: number, w0: number, w1: number): string {
@@ -106,6 +107,8 @@ type Props = {
   tags: HomeTag[];
   /** One rendered <ContentImage> per tag, same order. Built on the server (ContentImage reads the file system). */
   previews: ReactNode[];
+  /** Load-sequence step of the first tag; each next tag is one step later (one by one). */
+  load: number;
 };
 
 /**
@@ -115,8 +118,11 @@ type Props = {
  * tags drift 2–3px with the pointer.
  * The field is absolute over the whole content area (above the wordmark); open cards may hang
  * over the wordmark and stay on top of it.
+ * Load sequence: the tags fade up one by one, steps `load`, `load` + 1 … The reveal sits on an
+ * inner wrapper, so the <li>'s placement, parallax translate and the intro's transform are
+ * untouched; it takes no space of its own (the <li> is already sized by the chip).
  */
-export function ProjectTags({ tags, previews }: Props) {
+export function ProjectTags({ tags, previews, load }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const field = useRef<HTMLUListElement>(null);
   useParallax(field);
@@ -139,6 +145,7 @@ export function ProjectTags({ tags, previews }: Props) {
         <Tag
           key={tag.label}
           tag={tag}
+          load={load + i}
           depth={DRIFT[i % DRIFT.length]}
           preview={previews[i]}
           open={open === i}
@@ -152,6 +159,8 @@ export function ProjectTags({ tags, previews }: Props) {
 
 type TagProps = {
   tag: HomeTag;
+  /** Load-sequence step. */
+  load: number;
   /** Parallax drift in px at the viewport edge. */
   depth: number;
   preview: ReactNode;
@@ -170,7 +179,7 @@ const CARD_TURN = 6;
  * Default: outlined chip with a green corner square. Open (hover or focus): green chip, dark
  * label, light square; the preview card rises 14px into place under it.
  */
-function Tag({ tag, depth, preview, open, onOpen, onClose }: TagProps) {
+function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
   const captionId = useId();
   const item = useRef<HTMLLIElement>(null);
   const duration = { transitionDuration: `${tag.durationMs}ms` };
@@ -240,25 +249,27 @@ function Tag({ tag, depth, preview, open, onOpen, onClose }: TagProps) {
       }`}
       style={{ ...placement(tag), "--depth": `${-depth}px` } as CSSProperties}
     >
-      {tag.href ? (
-        <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} {...controlProps}>
-          {chip}
-          {card}
-        </Link>
-      ) : (
-        <>
-          <button
-            type="button"
-            aria-disabled="true"
-            onClick={(e) => e.preventDefault()}
-            {...controlProps}
-            className="relative block cursor-default touch-target"
-          >
+      <Reveal load={load}>
+        {tag.href ? (
+          <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} {...controlProps}>
             {chip}
-          </button>
-          {card}
-        </>
-      )}
+            {card}
+          </Link>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-disabled="true"
+              onClick={(e) => e.preventDefault()}
+              {...controlProps}
+              className="relative block cursor-default touch-target"
+            >
+              {chip}
+            </button>
+            {card}
+          </>
+        )}
+      </Reveal>
     </li>
   );
 }

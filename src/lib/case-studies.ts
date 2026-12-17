@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkMdx from "remark-mdx";
@@ -32,8 +33,11 @@ export type CaseFrontmatter = {
   meta?: { label: string; value: string; accent?: boolean }[];
   /** <title> text, if it differs from `title` (" — Mary Fisher" is added). */
   metaTitle?: string;
-  /** Key in src/content/images.ts, e.g. "nddHero". Shows a placeholder until the entry and file exist. */
-  hero: string;
+  /**
+   * Key in src/content/images.ts, e.g. "nddHero". Shows a placeholder until the entry and file
+   * exist. Leave it out when the MDX's first block is the hero (Sóróya's hero row).
+   */
+  hero?: string;
   /** The hero's [width, height] for its placeholder until the images.ts entry exists. Default 1098 × 711. */
   heroSize?: [number, number];
   order: number;
@@ -51,13 +55,15 @@ export type CaseFrontmatter = {
    * `nextCard`. One of `next`, `nextCard` or `pager` is required.
    */
   pager?: PagerCard[];
+  /** A brand ticker after the pager (Sóróya): the phrases, in order, separated by red slashes. */
+  ticker?: string[];
 };
 
 export { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 import type { PagerCard } from "@/components/case/CasePager";
 import { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
 
-const REQUIRED: (keyof CaseFrontmatter)[] = ["title", "slug", "kicker", "intro", "hero", "order"];
+const REQUIRED: (keyof CaseFrontmatter)[] = ["title", "slug", "kicker", "intro", "order"];
 /** Required unless `meta` is set. */
 const META_DEFAULTS: (keyof CaseFrontmatter)[] = ["role", "platform", "outcome"];
 
@@ -69,7 +75,7 @@ export function listSlugs(): string[] {
 
 export async function getCase(slug: string) {
   const mod = (await import(`@/content/work/${slug}.mdx`)) as {
-    default: ComponentType;
+    default: ComponentType<{ components?: MDXComponents }>;
     frontmatter?: Record<string, unknown>;
   };
   return { Content: mod.default, frontmatter: checkFrontmatter(slug, mod.frontmatter) };
@@ -85,8 +91,13 @@ function checkFrontmatter(slug: string, fm: Record<string, unknown> | undefined)
     throw new Error(`src/content/work/${slug}.mdx: frontmatter needs \`next\`, \`nextCard\` or \`pager\``);
   }
   // Frontmatter values may be written as `images.nddHeroVideo`; the manifest key is the last part.
-  const hero = String(fm!.hero).replace(/^images\./, "");
+  const hero = fm!.hero ? String(fm!.hero).replace(/^images\./, "") : undefined;
   return { ...(fm as CaseFrontmatter), hero, slug };
+}
+
+function parseMdx(file: string) {
+  const source = readFileSync(file, "utf8");
+  return unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).parse(source) as JsxNode;
 }
 
 type JsxNode = {
@@ -111,8 +122,7 @@ function attr(node: JsxNode, name: string): string | undefined {
  * missing or duplicate id, a missing <Detail>, or more than one.
  */
 export function getToc(slug: string): CaseToc {
-  const source = readFileSync(path.join(DIR, `${slug}.mdx`), "utf8");
-  const tree = unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).parse(source) as JsxNode;
+  const tree = parseMdx(path.join(DIR, `${slug}.mdx`));
   const toc: CaseToc = { summary: [{ id: OVERVIEW_ID, label: "Overview" }], detail: [], detailNav: "", inside: "" };
   const seen = new Set<string>([OVERVIEW_ID]);
   let details = 0;
@@ -151,4 +161,32 @@ export function getToc(slug: string): CaseToc {
   walk(tree, false);
   if (details !== 1) throw new Error(`${slug}.mdx: needs exactly one <Detail> (found ${details})`);
   return toc;
+}
+
+/** Caption props that make a figure, in the order they appear inside one element. */
+const CAPTION_PROPS = ["caption", "beforeCaption", "afterCaption", "posterCaption"] as const;
+
+/**
+ * Figure numbers for a case study ("Fig. 01 — …"), read from the MDX source so they're fixed in
+ * the server HTML: every captioned media block (<Figure>, <BeforeAfter>'s two captions,
+ * <RoleFlow>, <BrandCanvas>, <Media caption>), numbered 1, 2, 3… in page order. Keyed by the
+ * caption text, which is unique within a case study (it throws on a repeat); the template looks
+ * each caption up (src/app/work/[slug]/page.tsx).
+ */
+export function figureNumbers(slug: string): Map<string, number> {
+  const tree = parseMdx(path.join(DIR, `${slug}.mdx`));
+  const numbers = new Map<string, number>();
+  const walk = (node: JsxNode) => {
+    if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+      for (const prop of CAPTION_PROPS) {
+        const text = attr(node, prop);
+        if (text === undefined) continue;
+        if (numbers.has(text)) throw new Error(`${slug}.mdx: two figures share the caption "${text}"`);
+        numbers.set(text, numbers.size + 1);
+      }
+    }
+    node.children?.forEach(walk);
+  };
+  walk(tree);
+  return numbers;
 }
