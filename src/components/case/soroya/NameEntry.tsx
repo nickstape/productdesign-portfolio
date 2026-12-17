@@ -8,8 +8,6 @@ type Props = {
   pronunciation: string;
   /** "1. to speak. 2. to talk, to say out loud." (Space Grotesk 28) */
   definition: ReactNode;
-  /** "+ a feminine ending = Sóróya, she speaks." */
-  ending: ReactNode;
   /** Beside the speak button ("Tap to hear it"), and while it plays. */
   hint?: string;
   playingHint?: string;
@@ -17,10 +15,9 @@ type Props = {
 
 /**
  * The name: <YorubaWord>, then a dictionary entry beside it from 1194 (below it before): the
- * pronunciation in mono, the definition in Space Grotesk 28, the feminine ending, and the
- * <SpeakButton>.
+ * pronunciation in mono, the definition in Space Grotesk 28, and the <SpeakButton>.
  */
-export function NameEntry({ pronunciation, definition, ending, hint, playingHint }: Props) {
+export function NameEntry({ pronunciation, definition, hint, playingHint }: Props) {
   return (
     <Reveal className="flex flex-col gap-3 desktop:flex-row desktop:items-end desktop:gap-8">
       <YorubaWord />
@@ -29,7 +26,6 @@ export function NameEntry({ pronunciation, definition, ending, hint, playingHint
           {pronunciation}
         </p>
         <p className="font-display text-case-headline text-text">{definition}</p>
-        <p className="font-sans text-case-body text-copy">{ending}</p>
         <SpeakButton hint={hint} playingHint={playingHint} />
       </div>
     </Reveal>
