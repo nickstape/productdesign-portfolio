@@ -72,9 +72,9 @@ export const homeTags: HomeTag[] = [
   },
   {
     label: "0 → 1 products",
-    href: caseHref("soroya"),
-    image: images.tag0to1,
-    caption: "Sóróyà · built from zero",
+    href: "/work/soroya",
+    image: images.soroyaProposalCover,
+    caption: "Sóróya · brand & research",
     durationMs: 300,
     desktop: { left: 79.4, top: 70.6 },
     tablet: [[590, 49.7], [932, 72]],
