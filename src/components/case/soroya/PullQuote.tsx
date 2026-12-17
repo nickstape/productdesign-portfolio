@@ -23,7 +23,7 @@ export function PullQuote({ id, label, name, role, children }: Props) {
     <figure id={id} className="mt-9 scroll-mt-(--case-scroll-offset) tablet:mt-12 desktop:mt-15">
       <Reveal className="flex flex-col gap-2">
         <p className="font-mono text-meta text-accent">.{label}</p>
-        <blockquote className="max-w-measure-heading font-display text-pull-quote leading-[1.25] font-normal text-text tablet:leading-[1.3]">
+        <blockquote className="font-display text-pull-quote leading-[1.25] font-normal text-text tablet:leading-[1.3]">
           <p>{children}</p>
         </blockquote>
         <figcaption className="font-sans text-case-body text-copy">

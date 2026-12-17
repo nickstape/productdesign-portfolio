@@ -24,7 +24,7 @@ export function NameEntry({ pronunciation, definition, ending, hint, playingHint
   return (
     <Reveal className="flex flex-col gap-3 desktop:flex-row desktop:items-end desktop:gap-8">
       <YorubaWord />
-      <div className="flex max-w-measure-lede flex-col gap-2 desktop:pb-4">
+      <div className="flex flex-col gap-2 desktop:pb-4">
         <p lang="und" className="font-mono text-label text-muted">
           {pronunciation}
         </p>

@@ -70,7 +70,7 @@ Tailwind's stock palette is removed. Use only these, e.g. `bg-surface`, `text-mu
 - 8px spacing grid: `--spacing` is 8px, so `p-1` = 8px, `p-2` = 16px and so on.
 - Content column starts at x=145 on a 1440 frame, right of the sidebar: `var(--content-left)`.
 - Case study grid: content at x 294, 1098 wide at 1440 (x 40 at 834, x 20 at 390); `case-grid` is 12 / 8 / 4 columns, 24px gutter; card grids use 24px column gaps. One left edge per section. Full sections 120 / 96 / 72 apart, overview blocks 64 / 48 / 40; label → h2 20, h2 → body 16, body → figure 32, figure → caption 8.
-- Measure: body 68ch (`max-w-measure-body`), ledes 820 (`max-w-measure-lede`), headings 900 (`max-w-measure-heading`). h1/h2 balance, paragraphs pretty.
+- Measure: case study text has no width cap: paragraphs, ledes and headings run the full content column, as in production. Headings wrap normally on case studies (balance only elsewhere); paragraphs pretty. Left-aligned, never justified.
 - Mobile (< 834): no side-by-side text columns (label above value, title above description), except the facts table and number pairs under 8 characters.
 - Images and videos have no border, only a radius (`rounded-media` 16px; case study hero 20px from 834; all case study media 12px below 834; About gallery 16px; Home hover-card media 6px). The one exception is the Home portrait: 1px #404040 border, 2px radius.
 - Case study figures: no panel around media (only `tone="light"` diagrams on white keep a paper panel). Captions via `<FigCaption>`: "Fig. 01 — …", numbered from the MDX (`figureNumbers()`), optional `source` right-aligned (second line on mobile). Two media in a row share one height via flex-grow = width / height (`<PairItem>`).

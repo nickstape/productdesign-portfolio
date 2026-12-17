@@ -24,7 +24,7 @@ export function PillarsCard({ label, title, pillars }: Props) {
     >
       <div className="flex flex-col gap-2">
         <p className="font-mono text-label text-on-pill/70">{label}</p>
-        <h2 className="max-w-measure-heading font-display text-case-headline-lg font-normal tracking-[-0.01em]">{title}</h2>
+        <h2 className="font-display text-case-headline-lg font-normal tracking-[-0.01em]">{title}</h2>
       </div>
       <RevealGroup as="ul" className="grid gap-x-3 gap-y-4 tablet:grid-cols-2">
         {pillars.map((p) => (

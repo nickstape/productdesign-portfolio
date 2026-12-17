@@ -105,7 +105,7 @@ const SELF_REVEALING = new Set<unknown>([
  * clipped, so they only reveal once the detail is open and they scroll in.
  */
 export function Section({ id, label, title, lead = false, children }: Props) {
-  const h2Class = `mt-[20px] max-w-measure-heading font-display font-normal text-text ${
+  const h2Class = `mt-[20px] font-display font-normal text-text ${
     lead
       ? "text-case-lead tracking-[-0.01em]"
       : "text-case-headline in-data-[headlines=lg]:text-case-headline-lg in-data-[headlines=lg]:tracking-[-0.01em]"

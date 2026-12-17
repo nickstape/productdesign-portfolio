@@ -17,7 +17,7 @@ Pages are built one Figma screen at a time. Match the design closely: spacing, t
 - Spacing: `--spacing` is 8px, so `p-1` = 8px, `p-2` = 16px, and so on. Stay on the 8px grid.
 - Content column starts at x=145 on 1440 (`var(--content-left)`).
 - Case study grid: content at x 294, 1098 wide at 1440 (x 40 at 834, x 20 at 390); `case-grid` is 12 / 8 / 4 columns with a 24px gutter, and card grids use 24px column gaps so they land on it. Section labels, headings, body, figures and captions share one left edge. Full sections are 120 / 96 / 72 apart; the overview blocks (hero, summary cards, key decision, "Read the full case study") 64 / 48 / 40.
-- Measure: body `max-w-measure-body` (68ch), ledes `max-w-measure-lede` (820), headings `max-w-measure-heading` (900). h1/h2 `text-wrap: balance`, paragraphs `pretty` (global).
+- Measure: case study text has no width cap: paragraphs, ledes and headings run the full content column, as in production. Headings wrap normally on case studies (`text-wrap: balance` only elsewhere); paragraphs `pretty` (global). Left-aligned, never justified.
 - `/styleguide` renders every token. Check it after any token change.
 
 ## Conventions
