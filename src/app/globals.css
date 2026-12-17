@@ -117,6 +117,19 @@
   }
 }
 
+/* Scroll motion (Pack 3, components/motion). Mirrored as REVEAL in src/lib/motion.ts; change
+   both together. `static` so every variable is emitted, used by a utility or not. */
+@theme static {
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-reveal-text: 0.6s;
+  --duration-reveal-image: 0.9s;
+  --duration-count: 1.2s;
+  --reveal-distance-text: 24px;
+  --reveal-distance-image: 40px;
+  --reveal-stagger: 0.08s;      /* between siblings, capped at the 6th */
+  --reveal-line-stagger: 0.06s; /* between heading lines (<LineReveal>) */
+}
+
 /* Values that point at runtime variables (next/font, responsive sizes). */
 @theme inline {
   --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
@@ -427,6 +440,76 @@
 
   :where(a[href], button, [role="button"], summary, label[for], select, input):active {
     scale: none;
+  }
+}
+
+/* ==========================================================================
+   Scroll reveals (src/components/motion). Content is visible in the server HTML; the start
+   state exists only under html.js (set by an inline script in layout.tsx), so nothing hides
+   when JS fails. JS sets [data-revealed] once and never removes it. Delays come in as
+   --reveal-delay (inline). Only opacity, translate, scale and clip-path animate.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* <Reveal>, <RevealItem>: fade up 24px. Group items add 0.08s each, capped at the 6th. */
+  :is([data-reveal="fade"], [data-reveal="group"] > [data-reveal-item]) {
+    transition:
+      opacity var(--duration-reveal-text) var(--ease-editorial),
+      translate var(--duration-reveal-text) var(--ease-editorial);
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--reveal-i, 0) * var(--reveal-stagger));
+  }
+  html.js [data-reveal="fade"]:not([data-revealed]),
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+    opacity: 0;
+    translate: 0 var(--reveal-distance-text);
+  }
+
+  /* <ImageReveal>: clip wipe up from 12%, image settles from 1.06. */
+  [data-reveal="image"] {
+    clip-path: inset(0 round var(--reveal-radius));
+    transition: clip-path var(--duration-reveal-image) var(--ease-editorial) var(--reveal-delay, 0s);
+  }
+  [data-reveal="image"] > [data-reveal-inner] {
+    transition: scale var(--duration-reveal-image) var(--ease-editorial) var(--reveal-delay, 0s);
+  }
+  html.js [data-reveal="image"]:not([data-revealed]) {
+    clip-path: inset(12% 0 0 0 round var(--reveal-radius));
+  }
+  html.js [data-reveal="image"]:not([data-revealed]) > [data-reveal-inner] {
+    scale: 1.06;
+  }
+
+  /* <LineReveal>: each line slides up out of its mask. */
+  [data-reveal="line"] [data-line] {
+    transition: translate var(--duration-reveal-text) var(--ease-editorial);
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--line-i, 0) * var(--reveal-line-stagger));
+  }
+  html.js [data-reveal="line"]:not([data-split]) {
+    opacity: 0; /* until the lines are measured, so the unsplit text never flashes */
+  }
+  html.js [data-reveal="line"]:not([data-revealed]) [data-line] {
+    translate: 0 100%;
+  }
+}
+
+/* Stagger index of each <RevealItem> among its siblings: 0–5, then 5 for the rest. A <Reveal>
+   nested inside an item doesn't inherit it. */
+[data-reveal="fade"] { --reveal-i: 0; }
+[data-reveal="group"] > [data-reveal-item] { --reveal-i: 5; }
+[data-reveal="group"] > [data-reveal-item]:nth-child(1) { --reveal-i: 0; }
+[data-reveal="group"] > [data-reveal-item]:nth-child(2) { --reveal-i: 1; }
+[data-reveal="group"] > [data-reveal-item]:nth-child(3) { --reveal-i: 2; }
+[data-reveal="group"] > [data-reveal-item]:nth-child(4) { --reveal-i: 3; }
+[data-reveal="group"] > [data-reveal-item]:nth-child(5) { --reveal-i: 4; }
+
+/* Reduced motion: no movement. Things just appear (opacity, 0.2s). !important beats the
+   site-wide 0.01ms rule above for these elements only. */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="group"] > [data-reveal-item]) {
+    transition: opacity 0.2s linear !important;
+  }
+  html.js :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"]):not([data-revealed]),
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+    opacity: 0;
   }
 }
 

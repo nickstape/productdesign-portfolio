@@ -1,6 +1,4 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
+// Constants only, no React: server pages read MOTION and REVEAL. The hook is in useMotionTiming.ts.
 
 /**
  * Motion constants (Figma "Website Elements", 1 Dec). The CSS side is the --duration-* and
@@ -11,7 +9,7 @@ import { useSyncExternalStore } from "react";
  * - press: 90ms, the touch pressed state (scale 0.97, 8% darker).
  * - expand: open / close. 450ms ease-in-out with a mouse; 320ms ease-out on touch.
  * - sheet: 250ms, a bottom sheet sliding up (the mobile jump menu).
- * - prefers-reduced-motion: everything instant, no fades (useMotionTiming returns 0).
+ * - prefers-reduced-motion: everything instant, no fades (useMotionTiming in ./useMotionTiming returns 0).
  * - No scroll-linked or parallax effects on touch devices.
  */
 export const MOTION = {
@@ -25,7 +23,7 @@ export const MOTION = {
 } as const;
 
 type CssEase = "ease-out" | "ease-in-out";
-type Timing = { ms: number; ease: CssEase };
+export type Timing = { ms: number; ease: CssEase };
 
 /** CSS ease keyword → motion/react cubic-bezier. */
 const BEZIER: Record<CssEase, [number, number, number, number]> = {
@@ -38,25 +36,57 @@ export function toMotion({ ms, ease }: Timing) {
   return { duration: ms / 1000, ease: BEZIER[ease] };
 }
 
-const TOUCH = "(hover: none)";
-const REDUCED = "(prefers-reduced-motion: reduce)";
+/**
+ * Scroll motion (Pack 3, src/components/motion). The CSS side is the @theme static block in
+ * globals.css (--ease-editorial, --duration-reveal-*, --reveal-*); keep the two in step.
+ * Seconds and px.
+ *
+ * - Reveals fire once, when 20% of the element is visible, with the bottom 10% of the viewport
+ *   ignored. Scrolling back up never hides anything again.
+ * - Siblings stagger 0.08s apart, capped at the 6th (the 7th onwards uses the 6th's delay).
+ * - Above the fold on first load: no scroll reveals. Use the load sequence instead
+ *   (label → h1 lines → lede → hero, 0.08s apart, 0.1s after document.fonts.ready).
+ * - Never inside the sticky sidebar or header.
+ * - prefers-reduced-motion: no movement; things fade in over 0.2s and CountUp shows its value.
+ */
+export const REVEAL = {
+  ease: [0.2, 0.7, 0.2, 1] as const,
+  easeCss: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+  duration: { text: 0.6, image: 0.9, count: 1.2 },
+  distance: { text: 24, image: 40 },
+  stagger: 0.08,
+  staggerCap: 6,
+  lineStagger: 0.06,
+  viewport: { once: true, amount: 0.2, margin: "0px 0px -10% 0px" },
+  load: { start: 0.1, step: 0.08 },
+} as const;
 
-function subscribe(onChange: () => void) {
-  const queries = [TOUCH, REDUCED].map((q) => window.matchMedia(q));
-  queries.forEach((m) => m.addEventListener("change", onChange));
-  return () => queries.forEach((m) => m.removeEventListener("change", onChange));
+/** Delay (s) of the i-th sibling (0-based) in a staggered group: 0, 0.08 … capped at the 6th. */
+export function revealDelay(i: number) {
+  return Math.min(i, REVEAL.staggerCap - 1) * REVEAL.stagger;
 }
 
-const snapshot = () =>
-  `${window.matchMedia(TOUCH).matches ? "touch" : "desktop"}|${window.matchMedia(REDUCED).matches}`;
+/** Delay (s) of step n of the first-screen load sequence, counted from document.fonts.ready. */
+export function loadDelay(step: number) {
+  return REVEAL.load.start + step * REVEAL.load.step;
+}
 
-/**
- * The timing to use right now for a JS-driven animation: picks the touch or desktop expand
- * timing and returns 0ms under reduced motion. On the server (and first render) it assumes
- * desktop with motion; the client corrects it after hydration.
- */
-export function useMotionTiming(kind: "hover" | "press" | "expand" | "sheet"): Timing {
-  const [device, reduced] = useSyncExternalStore(subscribe, snapshot, () => "desktop|false").split("|");
-  const timing: Timing = kind === "expand" ? MOTION.expand[device as "touch" | "desktop"] : MOTION[kind];
-  return reduced === "true" ? { ...timing, ms: 0 } : timing;
+/** easeEditorial as a function of progress (0–1), for JS-driven values such as <CountUp>. */
+export const easeEditorial = cubicBezier(...REVEAL.ease);
+
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const bez = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    // Find t for x by bisection (monotonic in x for 0 ≤ x1, x2 ≤ 1), then return y(t).
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (bez(mid, x1, x2) < x) lo = mid;
+      else hi = mid;
+    }
+    return bez((lo + hi) / 2, y1, y2);
+  };
 }

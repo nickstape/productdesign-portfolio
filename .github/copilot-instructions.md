@@ -52,7 +52,7 @@ Tailwind's stock palette is removed. Use only these, e.g. `bg-surface`, `text-mu
 - Haptics: `tap()` from `src/lib/haptics.ts` calls `navigator.vibrate(8)` where supported (Android, touch). Use it when the full case study opens or closes and when a jump-menu item is chosen. Never on scroll. iOS has no web haptics; the pressed state is the feedback.
 
 ## Motion
-- Constants live in `src/lib/motion.ts` (`MOTION`, `toMotion()`, `useMotionTiming()`) and as CSS variables in `globals.css`. Use them; don't invent durations.
+- Constants live in `src/lib/motion.ts` (`MOTION`, `toMotion()`, `REVEAL`; the hook `useMotionTiming()` is in `src/lib/useMotionTiming.ts`) and as CSS variables in `globals.css`. Use them; don't invent durations.
   - hover: 150ms (`--duration-hover`, also Tailwind's default transition duration)
   - expand / collapse: 450ms ease-in-out with a mouse; 320ms ease-out on touch (`--duration-expand`, `--ease-expand` switch automatically)
   - bottom sheet slide: 250ms (`--duration-sheet`)

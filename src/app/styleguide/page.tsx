@@ -75,6 +75,13 @@ const motion = [
   { name: "expand · touch", value: "320ms ease-out", css: "--duration-expand / --ease-expand", use: "The same, on touch devices (hover: none)" },
   { name: "sheet", value: "250ms ease-out", css: "--duration-sheet / --ease-sheet", use: "Bottom sheet (jump menu) sliding up" },
   { name: "reduced motion", value: "0ms", css: "all of the above", use: "Everything instant, no fades, no press scale" },
+  { name: "ease · editorial", value: "cubic-bezier(0.2, 0.7, 0.2, 1)", css: "--ease-editorial / REVEAL.ease", use: "Scroll reveals, line reveals, count-ups (src/components/motion)" },
+  { name: "reveal · text", value: "0.6s · 24px", css: "--duration-reveal-text / --reveal-distance-text", use: "<Reveal>, <RevealItem>, <LineReveal> lines" },
+  { name: "reveal · image", value: "0.9s · inset 12% → 0 · scale 1.06 → 1", css: "--duration-reveal-image", use: "<ImageReveal> (--reveal-distance-image: 40px)" },
+  { name: "count up", value: "1.2s", css: "--duration-count", use: "<CountUp>: 0 → value" },
+  { name: "stagger", value: "0.08s, capped at 6 · lines 0.06s", css: "--reveal-stagger / --reveal-line-stagger", use: "<RevealGroup> items; <LineReveal> lines" },
+  { name: "reveal trigger", value: "once · 20% visible · 0px 0px -10% 0px", css: "REVEAL.viewport", use: "Below the fold. Above it on first load: load sequence (label, h1, lede, hero; 0.08s apart, 0.1s after fonts)" },
+  { name: "reveal · reduced motion", value: "opacity 0.2s", css: "globals.css, Scroll reveals", use: "No movement; things just appear. CountUp shows its final value" },
 ] as const;
 
 const grid = [1, 2, 3, 4, 6, 8, 12, 16] as const; // × 8px
@@ -91,6 +98,10 @@ export default function StyleguidePage() {
           Case study components:{" "}
           <Link href="/styleguide/case-study" className="text-accent underline underline-offset-4 hover:no-underline">
             /styleguide/case-study
+          </Link>
+          . Scroll motion:{" "}
+          <Link href="/styleguide/motion" className="text-accent underline underline-offset-4 hover:no-underline">
+            /styleguide/motion
           </Link>
           .
         </p>
