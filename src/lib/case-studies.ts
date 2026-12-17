@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkMdx from "remark-mdx";
@@ -69,7 +70,7 @@ export function listSlugs(): string[] {
 
 export async function getCase(slug: string) {
   const mod = (await import(`@/content/work/${slug}.mdx`)) as {
-    default: ComponentType;
+    default: ComponentType<{ components?: MDXComponents }>;
     frontmatter?: Record<string, unknown>;
   };
   return { Content: mod.default, frontmatter: checkFrontmatter(slug, mod.frontmatter) };
@@ -151,4 +152,33 @@ export function getToc(slug: string): CaseToc {
   walk(tree, false);
   if (details !== 1) throw new Error(`${slug}.mdx: needs exactly one <Detail> (found ${details})`);
   return toc;
+}
+
+/** Caption props that make a figure, in the order they appear inside one element. */
+const CAPTION_PROPS = ["caption", "beforeCaption", "afterCaption"] as const;
+
+/**
+ * Figure numbers for a case study ("Fig. 01 — …"), read from the MDX source so they're fixed in
+ * the server HTML: every captioned media block (<Figure>, <BeforeAfter>'s two captions,
+ * <RoleFlow>, <BrandCanvas>, <Media caption>), numbered 1, 2, 3… in page order. Keyed by the
+ * caption text, which is unique within a case study (it throws on a repeat); the template looks
+ * each caption up (src/app/work/[slug]/page.tsx).
+ */
+export function figureNumbers(slug: string): Map<string, number> {
+  const source = readFileSync(path.join(DIR, `${slug}.mdx`), "utf8");
+  const tree = unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).parse(source) as JsxNode;
+  const numbers = new Map<string, number>();
+  const walk = (node: JsxNode) => {
+    if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+      for (const prop of CAPTION_PROPS) {
+        const text = attr(node, prop);
+        if (text === undefined) continue;
+        if (numbers.has(text)) throw new Error(`${slug}.mdx: two figures share the caption "${text}"`);
+        numbers.set(text, numbers.size + 1);
+      }
+    }
+    node.children?.forEach(walk);
+  };
+  walk(tree);
+  return numbers;
 }

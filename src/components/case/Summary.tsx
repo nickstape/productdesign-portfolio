@@ -16,7 +16,7 @@ type Anchor = { id?: string; nav?: string };
 /** Three cards in a row from 834 (20px apart), stacked below. */
 export function SummaryCards({ id, children }: Anchor & { children: ReactNode }) {
   return (
-    <RevealGroup id={id} tabIndex={id ? -1 : undefined} className="grid scroll-mt-(--case-scroll-offset) gap-[20px] focus:outline-none tablet:grid-cols-3">
+    <RevealGroup id={id} tabIndex={id ? -1 : undefined} className="grid scroll-mt-(--case-scroll-offset) gap-2 focus:outline-none tablet:grid-cols-3 tablet:gap-3">
       {children}
     </RevealGroup>
   );
@@ -61,7 +61,7 @@ export function KeyDecision({ id, label = "key decision", children }: Anchor & {
     <Reveal
       id={id}
       tabIndex={id ? -1 : undefined}
-      className="flex scroll-mt-(--case-scroll-offset) flex-col gap-1 rounded-card bg-surface px-[20px] py-2 focus:outline-none tablet:flex-row tablet:items-baseline tablet:gap-2"
+      className="flex scroll-mt-(--case-scroll-offset) flex-col gap-1 rounded-card bg-surface px-3 py-2 focus:outline-none tablet:flex-row tablet:items-baseline tablet:gap-2"
     >
       <SectionLabel className="shrink-0 text-meta! text-accent!">{label}</SectionLabel>
       <div className="font-sans text-case-body text-text">{children}</div>

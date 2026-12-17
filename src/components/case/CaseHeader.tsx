@@ -38,9 +38,9 @@ export function CaseHeader({ kicker, title, titleAccent, intro, introLinks = {},
         load={1}
         text={title}
         accent={titleAccent}
-        className="mt-3 max-w-[1100px] font-display text-case-title font-normal tracking-[-0.01em] text-text"
+        className="mt-3 max-w-measure-heading font-display text-case-title font-normal tracking-[-0.01em] text-text"
       />
-      <Reveal as="p" load={2} className="mt-2 max-w-[1100px] font-sans text-case-intro text-copy">
+      <Reveal as="p" load={2} className="mt-2 max-w-measure-lede font-sans text-case-intro text-copy">
         {linkify(intro, introLinks)}
       </Reveal>
 

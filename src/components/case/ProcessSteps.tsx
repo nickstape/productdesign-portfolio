@@ -7,7 +7,7 @@ import { RevealGroup, RevealItem } from "../motion";
  */
 export function ProcessSteps({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ol" className="grid gap-2 tablet:grid-cols-3 desktop:grid-cols-5">
+    <RevealGroup as="ol" className="grid gap-2 tablet:grid-cols-3 tablet:gap-3 desktop:grid-cols-5">
       {children}
     </RevealGroup>
   );
@@ -22,7 +22,7 @@ type StepProps = {
 /** One step: green mono number, Instrument Sans 15 title (#E8E8E5), 13 description (#A7A7A3). */
 export function Step({ n, title, children }: StepProps) {
   return (
-    <RevealItem as="li" className="flex flex-col gap-0.5 rounded-card bg-surface p-[20px]">
+    <RevealItem as="li" className="flex flex-col gap-0.5 rounded-card bg-surface p-3">
       <span className="font-mono text-meta text-accent">{String(n).padStart(2, "0")}</span>
       <p className="mt-0.5 font-sans text-header font-semibold text-text">{title}</p>
       <p className="font-sans text-note text-copy">{children}</p>

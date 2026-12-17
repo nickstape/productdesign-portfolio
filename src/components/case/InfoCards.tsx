@@ -14,11 +14,11 @@ const COLS = {
   4: "tablet:grid-cols-2 desktop:grid-cols-4",
 } as const;
 
-const CARD = "flex flex-col rounded-card p-[22px] tablet:p-3";
+const CARD = "flex flex-col rounded-card p-3";
 
 export function InfoCards({ cols = 2, children }: { cols?: 2 | 3 | 4; children: ReactNode }) {
   return (
-    <RevealGroup as="ul" className={`grid gap-2 ${COLS[cols]}`}>
+    <RevealGroup as="ul" className={`grid gap-2 tablet:gap-3 ${COLS[cols]}`}>
       {children}
     </RevealGroup>
   );
@@ -67,7 +67,7 @@ export function InfoCard({ label, accent, tint, title, footer, children, single 
  */
 export function StatCards({ cols = 3, children }: { cols?: 3 | 4; children: ReactNode }) {
   return (
-    <RevealGroup as="ul" className={`grid gap-2 ${cols === 4 ? "grid-cols-2 desktop:grid-cols-4" : "tablet:grid-cols-3"}`}>
+    <RevealGroup as="ul" className={`grid gap-2 tablet:gap-3 ${cols === 4 ? "tablet:grid-cols-2 desktop:grid-cols-4" : "tablet:grid-cols-3"}`}>
       {children}
     </RevealGroup>
   );
@@ -92,14 +92,14 @@ export function StatCard({ value, size = "lg", children }: { value: string; size
 export function Callout({ label, size, children }: { label: string; size?: "lg" | "xl"; children: ReactNode }) {
   if (!size) {
     return (
-      <div className="flex flex-col gap-1 rounded-card bg-surface-green px-[22px] py-[20px] tablet:flex-row tablet:items-center tablet:gap-2.5">
+      <div className="flex flex-col gap-1 rounded-card bg-surface-green p-3 tablet:flex-row tablet:items-center tablet:gap-3">
         <p className="shrink-0 font-mono text-meta text-accent">{label}</p>
         <div className="font-sans text-ui text-text">{children}</div>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-1.5 rounded-card bg-surface-green p-[22px] tablet:px-[28px] tablet:py-3">
+    <div className="flex flex-col gap-1.5 rounded-card bg-surface-green p-3 tablet:px-4">
       <p className="font-mono text-meta text-accent">{label}</p>
       <div className={`font-display text-text ${size === "xl" ? "text-result-title" : "text-callout"}`}>{children}</div>
     </div>
@@ -142,9 +142,9 @@ export function KeyList({ children }: { children: ReactNode }) {
 
 export function KeyItem({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <RevealItem className="grid gap-0.5 py-1.5 tablet:grid-cols-[300px_minmax(0,1fr)] tablet:gap-3 tablet:py-[18px]">
-      <dt className="font-sans text-ui font-medium text-text">{title}</dt>
-      <dd className="font-sans text-ui text-copy">{children}</dd>
+    <RevealItem className="grid gap-0.5 py-2 tablet:case-grid tablet:py-2">
+      <dt className="font-sans text-ui font-medium text-text tablet:col-span-3 desktop:col-span-4">{title}</dt>
+      <dd className="font-sans text-ui text-copy tablet:col-span-5 desktop:col-span-8">{children}</dd>
     </RevealItem>
   );
 }

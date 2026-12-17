@@ -180,7 +180,7 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
           dragging ? "cursor-grabbing select-none" : "tablet:cursor-grab"
         }`}
       >
-        <ul className="flex w-max items-end gap-1.5 px-2.5 tablet:gap-[18px] tablet:pr-(--page-right) tablet:pl-0">
+        <ul className="flex w-max items-end gap-1.5 px-2.5 tablet:gap-2 tablet:pr-(--page-right) tablet:pl-0">
           {slides.map((slide, i) => (
             <li
               key={captions[i]}

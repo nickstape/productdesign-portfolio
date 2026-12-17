@@ -38,7 +38,7 @@ export function MobileHome() {
 
       <Reveal as="section" load={4} className="mt-5">
         <Label as="h2">2026 highlights</Label>
-        <ul className="mt-2 flex flex-col gap-[20px]">
+        <ul className="mt-2 flex flex-col gap-3">
           {highlights2026.map((item) => (
             <li key={item} className="flex items-baseline gap-1.5 font-sans text-ui text-text">
               <span aria-hidden="true" className="shrink-0 font-mono text-label text-accent">

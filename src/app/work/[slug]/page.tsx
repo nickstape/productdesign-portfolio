@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CaseHeader, CasePager, Desktop, Hero, Mobile, Todo } from "@/components/case";
+import type { ComponentProps } from "react";
+import { BeforeAfter, BrandCanvas, CaseHeader, CasePager, Desktop, Figure, Hero, Mobile, RoleFlow, Todo } from "@/components/case";
 import type { PagerCard } from "@/components/case/CasePager";
 import type { MetaCell } from "@/components/case/MetaRow";
 import { CaseNavProvider } from "@/components/case/CaseNav";
 import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
-import { getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
+import { wraps } from "@/components/case/blocks";
+import { figureNumbers, getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -64,6 +66,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   if (!listSlugs().includes(slug)) notFound();
   const { Content, frontmatter: fm } = await getCase(slug);
   const toc = getToc(slug);
+  const figures = figureProps(figureNumbers(slug));
   const pager = fm.pager ?? (await defaultPager(fm));
   const meta: MetaCell[] = fm.meta ?? [
     { label: "role", value: fm.role },
@@ -96,16 +99,33 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           meta={meta}
         />
         <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />
-        {/* Summary blocks, then <Detail>: 64px apart from 834 (40 below). */}
-        <div className="mt-5 flex flex-col gap-5 tablet:mt-8 tablet:gap-8">
-          <Content />
+        {/* Overview: hero, summary blocks and <Detail>, the tighter rhythm: 40 below 834, 48 from
+            834, 64 from 1194. Full sections inside <Detail> are 72 / 96 / 120 apart (<Section>). */}
+        <div className="mt-5 flex flex-col gap-5 tablet:mt-6 tablet:gap-6 desktop:mt-8 desktop:gap-8">
+          <Content components={figures} />
         </div>
-        <div className="mt-5 tablet:mt-8">
+        <div className="mt-9 tablet:mt-12 desktop:mt-15">
           <CasePager cards={pager} />
         </div>
       </div>
     </CaseNavProvider>
   );
+}
+
+/**
+ * MDX overrides that hand each captioned media block its figure number ("Fig. 01 — …"), looked
+ * up by caption text from figureNumbers(), so the numbers are fixed in the server HTML.
+ */
+function figureProps(numbers: Map<string, number>) {
+  const no = (caption: unknown) => (typeof caption === "string" ? numbers.get(caption) : undefined);
+  return {
+    Figure: wraps(Figure, (p: ComponentProps<typeof Figure>) => <Figure fig={no(p.caption)} {...p} />),
+    BeforeAfter: wraps(BeforeAfter, (p: ComponentProps<typeof BeforeAfter>) => (
+      <BeforeAfter beforeFig={no(p.beforeCaption)} afterFig={no(p.afterCaption)} {...p} />
+    )),
+    RoleFlow: wraps(RoleFlow, (p: ComponentProps<typeof RoleFlow>) => <RoleFlow fig={no(p.caption)} {...p} />),
+    BrandCanvas: wraps(BrandCanvas, (p: ComponentProps<typeof BrandCanvas>) => <BrandCanvas fig={no(p.caption)} {...p} />),
+  };
 }
 
 /** "← all work" plus "next · <kind> →", from `nextCard` or the `next` case study's frontmatter. */

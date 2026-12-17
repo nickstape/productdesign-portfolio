@@ -4,7 +4,7 @@ import { RevealGroup, RevealItem } from "../motion";
 /** 1–2 <Testimonial> cards: side by side in equal columns from 834 (16px apart), stacked below. Revealed one after another. */
 export function Testimonials({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup className="mt-2 grid grid-cols-1 gap-2 tablet:auto-cols-fr tablet:grid-flow-col">
+    <RevealGroup className="mt-2 grid grid-cols-1 gap-2 tablet:auto-cols-fr tablet:grid-flow-col tablet:gap-3">
       {children}
     </RevealGroup>
   );
@@ -21,7 +21,7 @@ type Props = {
 export function Testimonial({ quote, by }: Props) {
   const text = quote.trim().replace(/^["“”]+|["“”]+$/g, "");
   return (
-    <RevealItem as="figure" className="flex flex-col gap-1.5 rounded-card bg-surface p-[20px]">
+    <RevealItem as="figure" className="flex flex-col gap-1.5 rounded-card bg-surface p-3">
       <blockquote className="font-display text-testimonial text-text">
         <p>“{text}”</p>
       </blockquote>

@@ -1,4 +1,5 @@
 import { ImageReveal } from "../motion";
+import { FigCaption } from "./Figure";
 import { FIGURE_DELAY } from "./Media";
 
 type Colour = "amber" | "blue" | "green";
@@ -20,8 +21,10 @@ type Props = {
   journeysLabel?: string;
   /** Bar along the bottom of the panel. */
   foundation?: string;
-  /** Mono caption under the panel. */
+  /** Mono caption under the panel ("Fig. 0n — …"). */
   caption?: string;
+  /** Figure number, set by the template (figureNumbers()). */
+  fig?: number;
 };
 
 /**
@@ -39,6 +42,7 @@ export function RoleFlow({
   journeysLabel = "same shell, menu by role",
   foundation,
   caption,
+  fig,
 }: Props) {
   const arrow = (
     <span aria-hidden="true" className="self-center justify-self-center font-sans text-case-subhead text-muted">
@@ -48,9 +52,9 @@ export function RoleFlow({
   );
 
   return (
-    <figure className="flex flex-col gap-1.5">
+    <figure className="flex flex-col gap-1">
       <ImageReveal radius="20px" delay={FIGURE_DELAY}>
-      <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-2 tablet:p-[28px]">
+      <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-2 tablet:p-4">
         <div className="grid grid-cols-1 gap-2 tablet:grid-cols-[minmax(0,1fr)_auto_minmax(120px,170px)_auto_minmax(0,1fr)] tablet:items-center">
           {/* Who signs in */}
           <div className="flex flex-col gap-1.5">
@@ -67,7 +71,7 @@ export function RoleFlow({
                   </p>
                   <ul className="flex flex-wrap gap-1">
                     {g.roles.map((r) => (
-                      <li key={r} className="rounded-full bg-line px-[10px] py-[4px] font-sans text-note text-text">
+                      <li key={r} className="rounded-full bg-line px-1 py-0.5 font-sans text-note text-text">
                         {r}
                       </li>
                     ))}
@@ -80,7 +84,7 @@ export function RoleFlow({
           {arrow}
 
           {/* One door */}
-          <div className="flex flex-col items-center gap-[4px] rounded-full bg-surface-raised px-3 py-2.5 tablet:aspect-[170/121] tablet:justify-center tablet:px-1">
+          <div className="flex flex-col items-center gap-0.5 rounded-full bg-surface-raised px-3 py-2.5 tablet:aspect-[170/121] tablet:justify-center tablet:px-1">
             <span className="font-mono text-meta text-muted">{door.label}</span>
             <span className="font-sans text-case-subhead text-text">{door.title}</span>
             <span className="font-sans text-note text-copy">{door.note}</span>
@@ -99,7 +103,7 @@ export function RoleFlow({
                     <p className="font-sans text-header font-semibold text-text">{j.title}</p>
                     <p className="font-sans text-note text-copy">{j.note}</p>
                     {j.result && (
-                      <p className="mt-0.5 self-start rounded-full bg-surface-green px-[10px] py-[4px] font-sans text-note text-accent">
+                      <p className="mt-0.5 self-start rounded-full bg-surface-green px-1 py-0.5 font-sans text-note text-accent">
                         {j.result}
                       </p>
                     )}
@@ -115,7 +119,7 @@ export function RoleFlow({
         )}
       </div>
       </ImageReveal>
-      {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
+      <FigCaption fig={fig}>{caption}</FigCaption>
     </figure>
   );
 }

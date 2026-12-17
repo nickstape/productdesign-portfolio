@@ -4,12 +4,12 @@ import { Media, SIZES_HALF } from "./Media";
 
 /**
  * Figma 1 Dec "ui flow" (3810:2369): numbered screens, two columns from 834 (24px apart, 48
- * between rows); a last screen on its own is centred at one column's width. Stacked below 834.
+ * between rows); a last screen on its own stays in the left column (one left edge). Stacked below 834.
  * The screens reveal one after another; each screen's image also wipes in (<Media>).
  */
 export function Screens({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ol" className="grid gap-5 tablet:grid-cols-2 tablet:gap-x-3 tablet:gap-y-6 tablet:[&>li:last-child:nth-child(odd)]:col-span-2 tablet:[&>li:last-child:nth-child(odd)]:mx-auto tablet:[&>li:last-child:nth-child(odd)]:w-[calc(50%-12px)]">
+    <RevealGroup as="ol" className="grid gap-5 tablet:grid-cols-2 tablet:gap-x-3 tablet:gap-y-6 tablet:[&>li:last-child:nth-child(odd)]:col-span-1">
       {children}
     </RevealGroup>
   );

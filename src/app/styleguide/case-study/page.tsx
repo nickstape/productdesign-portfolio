@@ -142,14 +142,14 @@ export default function CaseStudyComponentsPage() {
         </Decisions>
       </Demo>
 
-      <Demo id="exploration" name="<Exploration> / <Notes> / <BeforeAfter>" note="Sub-heading, note cards (trade-off tinted, result green), then media. BeforeAfter cover = the IA equal-frames exception.">
+      <Demo id="exploration" name="<Exploration> / <Notes> / <BeforeAfter>" note="Sub-heading, note cards (trade-off tinted, result green), then media. BeforeAfter: one shared height, each figure grows by its ratio, captions numbered.">
         <Exploration title="Exploration 1 · [Title]">
           <Notes>
             <Note label="problem">[The problem.]</Note>
             <Note label="what I did">[What I did.]</Note>
             <Note label="trade-off" tint>[The trade-off.]</Note>
           </Notes>
-          <BeforeAfter cover w={395} h={473} before="nddExp03Before" after="nddExp03After" beforeCaption="before · [caption]" afterCaption="after · [caption]" />
+          <BeforeAfter w={395} h={473} before="nddExp03Before" after="nddExp03After" beforeCaption="before · [caption]" afterCaption="after · [caption]" beforeFig={1} afterFig={2} />
         </Exploration>
         <Exploration title="Exploration 2 · [Title]">
           <Notes>

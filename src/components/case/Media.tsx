@@ -132,11 +132,20 @@ export function Media({
 
   if (!caption) return body;
   return (
-    <figure className="flex flex-col gap-[10px]">
+    <figure className="flex flex-col gap-1">
       {body}
       <figcaption className={`text-muted ${captionClassName}`}>{caption}</figcaption>
     </figure>
   );
+}
+
+/**
+ * A media's width / height from the manifest (w / h while the key isn't there yet). Two media in
+ * a row use it as their flex-grow, so they share one height and neither is cropped.
+ */
+export function mediaRatio(img: string, w = 16, h = 9) {
+  const entry = manifest[img.replace(/^images\./, "")];
+  return entry ? entry.width / entry.height : w / h;
 }
 
 /** Case study media corners (no border on any media): 12px below 834, then 16px (hero 20px). */

@@ -86,7 +86,7 @@ export function JumpBar() {
             <button
               type="button"
               onClick={() => sheet.current?.close()}
-              className="relative touch-target inline-flex items-center gap-[6px] font-sans text-header text-text"
+              className="relative touch-target inline-flex items-center gap-1 font-sans text-header text-text"
             >
               Close
               <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">

@@ -4,6 +4,7 @@ import { REVEAL, revealDelay } from "@/lib/motion";
 import { ContentImage } from "../ContentImage";
 import { ImageReveal, Reveal, RevealGroup, RevealItem } from "../motion";
 import { ImagePlaceholder } from "../ImagePlaceholder";
+import { FIGCAPTION_CLASS, FigCaptionText } from "./Figure";
 import { SectionLabel } from "../SectionLabel";
 import { AutoplayVideo } from "./AutoplayVideo";
 import { BODY_DELAY } from "./Media";
@@ -26,6 +27,8 @@ type Props = {
   /** Four columns, top to bottom, as in Figma. Below 1194 the tiles run in this order, column by column. */
   columns: Tile[][];
   caption?: ReactNode;
+  /** Figure number, set by the template (figureNumbers()). */
+  fig?: number;
 };
 
 const TILE_W = 269;
@@ -42,19 +45,19 @@ const VIDEO = /\.(mp4|webm|mov)$/i;
  * column by column; the column wrappers are [data-reveal-pass]), and each image tile also wipes
  * in (<ImageReveal>) when it enters, so tiles scrolled in sideways below 1194 wipe in then.
  */
-export function BrandCanvas({ id, label = "brand canvas", columns, caption }: Props) {
+export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig }: Props) {
   return (
-    <section id={id} tabIndex={id ? -1 : undefined} aria-label="Brand canvas" className="flex scroll-mt-(--case-scroll-offset) flex-col gap-2.5 focus:outline-none">
+    <section id={id} tabIndex={id ? -1 : undefined} aria-label="Brand canvas" className="flex scroll-mt-(--case-scroll-offset) flex-col gap-3 focus:outline-none">
       <Reveal>
         <SectionLabel>{label}</SectionLabel>
       </Reveal>
-      <figure className="flex flex-col gap-2">
+      <figure className="flex flex-col gap-1">
         <RevealGroup
           // Below 1194 it scrolls sideways: keyboard users can focus and arrow through it.
           tabIndex={0}
           role="group"
           aria-label="Brand canvas tiles (scrolls sideways on smaller screens)"
-          className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-[12px] overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
+          className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
         >
           {columns.map((col, c) => (
             <div key={c} data-reveal-pass className="contents desktop:flex desktop:flex-col desktop:gap-1">
@@ -65,8 +68,8 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption }: Pr
           ))}
         </RevealGroup>
         {caption && (
-          <Reveal as="figcaption" delay={BODY_DELAY} className="font-mono text-meta text-muted">
-            {caption}
+          <Reveal as="figcaption" delay={BODY_DELAY} className={FIGCAPTION_CLASS}>
+            <FigCaptionText fig={fig}>{caption}</FigCaptionText>
           </Reveal>
         )}
       </figure>

@@ -73,7 +73,7 @@ export default function Home() {
       <HomeIntro>
       {/* Content area: full width, the column centred both ways, the tag field spans it. */}
       <div
-        className="relative hidden min-h-0 flex-1 flex-col pt-(--os-pt) pb-[40px] [container-type:size] before:flex-[2] before:content-[''] after:flex-1 after:content-[''] tablet:-mr-(--page-right) tablet:-ml-(--page-left) tablet:flex"
+        className="relative hidden min-h-0 flex-1 flex-col pt-(--os-pt) pb-5 [container-type:size] before:flex-[2] before:content-[''] after:flex-1 after:content-[''] tablet:-mr-(--page-right) tablet:-ml-(--page-left) tablet:flex"
         style={{ "--gs": GAP_SCALE, "--pf": PORTRAIT_FIT } as CSSProperties}
       >
       <div>

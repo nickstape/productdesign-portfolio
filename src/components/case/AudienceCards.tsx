@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function AudienceCards({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-col tablet:mt-[20px] tablet:grid tablet:grid-cols-3 tablet:items-start tablet:gap-[12px] desktop:items-stretch">
+    <ul className="flex flex-col tablet:mt-3 tablet:grid tablet:grid-cols-3 tablet:items-start tablet:gap-3 desktop:items-stretch">
       {children}
     </ul>
   );
@@ -22,7 +22,7 @@ type CardProps = {
 
 export function AudienceCard({ group, title, roles, children }: CardProps) {
   return (
-    <li className="flex flex-col gap-[3px] border-t border-line py-1.5 tablet:gap-1 tablet:rounded-card tablet:border tablet:border-accent/10 tablet:bg-bg tablet:p-3">
+    <li className="flex flex-col gap-0.5 border-t border-line py-1.5 tablet:gap-1 tablet:rounded-card tablet:border tablet:border-accent/10 tablet:bg-bg tablet:p-3">
       <p className="font-mono text-meta text-muted tablet:tracking-[0.1em] tablet:uppercase">{group}</p>
       <p className="font-sans text-card-title font-semibold text-text tablet:mt-0.5">{title}</p>
       {children && <div className="hidden font-sans text-ui leading-[1.55] text-muted tablet:block">{children}</div>}

@@ -8,7 +8,7 @@ import { CountUpText, RevealGroup, RevealItem } from "../motion";
  */
 export function Outcome({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ul" className="grid grid-cols-1 gap-4 tablet:grid-cols-3 tablet:gap-4">
+    <RevealGroup as="ul" className="grid grid-cols-1 gap-4 tablet:grid-cols-3 tablet:gap-x-3">
       {children}
     </RevealGroup>
   );

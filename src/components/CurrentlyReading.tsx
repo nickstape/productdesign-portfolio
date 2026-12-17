@@ -61,7 +61,7 @@ export function CurrentlyReading() {
         onBlur={hide}
         onClick={show}
         onKeyDown={onEsc}
-        className="hidden items-center gap-[14px] text-left tablet:flex"
+        className="hidden items-center gap-2 text-left tablet:flex"
       >
         <span aria-hidden="true" className="relative block h-[46px] w-[36px] shrink-0">
           <span
@@ -74,7 +74,7 @@ export function CurrentlyReading() {
             <span className={`absolute inset-y-0 left-0 w-[3px] ${SPINE}`} />
           </span>
         </span>
-        <span className="flex flex-col gap-[4px]">
+        <span className="flex flex-col gap-0.5">
           <span className={`font-mono text-[11px] ${NORMAL} text-accent`}>Currently reading</span>
           <span className={`font-sans text-[15px] ${NORMAL} whitespace-nowrap text-text`}>
             {title} — {author}
@@ -96,7 +96,7 @@ export function CurrentlyReading() {
         aria-controls={detailsId}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onEsc}
-        className="flex w-full items-start gap-[14px] py-1.5 text-left tablet:hidden"
+        className="flex w-full items-start gap-2 py-1.5 text-left tablet:hidden"
       >
         <span aria-hidden="true" className="relative block h-[40px] w-[28px] shrink-0">
           <span
@@ -150,7 +150,7 @@ export function CurrentlyReading() {
       {/* Card: ≥ 834 only, floating above the strip. Below 834 the row expands instead. */}
       <div
         id={cardId}
-        className={`hidden items-center gap-[20px] rounded-[14px] border border-[#333] bg-surface py-[20px] pr-[24px] pl-[20px] text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:h-[202px] tablet:w-[346px] ${MOTION} ${
+        className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:h-[202px] tablet:w-[346px] ${MOTION} ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible opacity-0 motion-safe:translate-y-[14px]"
@@ -167,7 +167,7 @@ export function CurrentlyReading() {
           />
           <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[6px] ${SPINE}`} />
         </div>
-        <div className="flex min-w-0 flex-col gap-[10px] tablet:w-[170px] tablet:shrink-0">
+        <div className="flex min-w-0 flex-col gap-1 tablet:w-[170px] tablet:shrink-0">
           <p
             className="font-wordmark text-[24px] leading-[26px] text-text italic"
             style={{ fontVariationSettings: '"SOFT" 0, "WONK" 1' }}

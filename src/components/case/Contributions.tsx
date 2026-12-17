@@ -27,17 +27,17 @@ type Props = {
  */
 export function Contributions({ team, methods, children }: Props) {
   return (
-    <div className="grid gap-5 tablet:grid-cols-[minmax(0,697fr)_minmax(0,337fr)] tablet:gap-6 desktop:gap-8">
-      <section aria-label="My contributions" className="flex flex-col gap-2.5">
+    <div className="case-grid gap-y-5">
+      <section aria-label="My contributions" className="col-span-full flex flex-col gap-3 tablet:col-span-5 desktop:col-span-8">
         <Reveal>
           <SectionLabel>my contributions</SectionLabel>
         </Reveal>
-        <RevealGroup as="ul" delay={BODY_DELAY} className="flex flex-col gap-2.5">
+        <RevealGroup as="ul" delay={BODY_DELAY} className="flex flex-col gap-3">
           {children}
         </RevealGroup>
       </section>
 
-      <div className="flex flex-col gap-3">
+      <div className="col-span-full flex flex-col gap-3 tablet:col-span-3 desktop:col-span-4">
         <section aria-label="Team" className="flex flex-col gap-1.5">
           <Reveal>
             <SectionLabel>team</SectionLabel>
@@ -61,7 +61,7 @@ export function Contributions({ team, methods, children }: Props) {
           </Reveal>
           <RevealGroup as="ul" delay={BODY_DELAY} className="flex flex-wrap gap-1">
             {methods.map((m) => (
-              <RevealItem as="li" key={m} className="rounded-full border border-line bg-surface px-[12px] py-[6px] font-sans text-fine text-text">
+              <RevealItem as="li" key={m} className="rounded-full border border-line bg-surface px-2 py-1 font-sans text-fine text-text">
                 {m}
               </RevealItem>
             ))}

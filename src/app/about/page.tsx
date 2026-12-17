@@ -56,7 +56,7 @@ export default function Page() {
       >
         <div className="max-tablet:order-1">
           {/* ≥ 834: the bio (Instrument Sans 19). */}
-          <div className="hidden max-w-[660px] flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-text tablet:flex tablet:max-w-none">
+          <div className="hidden max-w-measure-body flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-text tablet:flex">
             {bio.map((p, i) => (
               <Reveal as="p" key={p} load={2 + i}>
                 {p}

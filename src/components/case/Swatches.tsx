@@ -4,7 +4,7 @@ import { RevealGroup, RevealItem } from "../motion";
 /** Colour swatches built in HTML (Figma 1 Dec H2OPE "Palette"): 2 columns below 834, 4 from 834. Revealed one after another. */
 export function Swatches({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ul" className="grid grid-cols-2 gap-1.5 tablet:grid-cols-4">
+    <RevealGroup as="ul" className="grid grid-cols-2 gap-2 tablet:grid-cols-4 tablet:gap-3">
       {children}
     </RevealGroup>
   );
@@ -26,7 +26,7 @@ export function Swatch({ name, en, hex, ink }: Props) {
     <RevealItem
       as="li"
       style={{ background: hex, color: ink ?? contrastInk(hex) }}
-      className="flex h-[140px] flex-col justify-end gap-0.5 rounded-card p-2 tablet:h-[180px] tablet:p-[20px]"
+      className="flex h-[140px] flex-col justify-end gap-0.5 rounded-card p-2 tablet:h-[180px] tablet:p-3"
     >
       <p className="font-sans text-ui font-medium">{name}</p>
       <p className="font-mono text-meta">

@@ -17,7 +17,7 @@ type Props = {
 
 /** Pill: #E8E8E5 fill, black text, Instrument Sans 15, 12 × 22 padding (Figma "Read full"). */
 const PILL =
-  "relative touch-target inline-flex items-center rounded-full bg-pill px-[22px] py-[12px] font-sans text-header font-medium text-on-pill transition-[background-color] hover:bg-text/85";
+  "relative touch-target inline-flex items-center rounded-full bg-pill px-3 py-1.5 font-sans text-header font-medium text-on-pill transition-[background-color] hover:bg-text/85";
 
 /**
  * Figma 1 Dec "Detail": every section after the summary, collapsed by default.
@@ -172,7 +172,7 @@ export function Detail({ nav, inside, headlines, children }: Props) {
             aria-expanded={expanded}
             aria-controls={DETAIL_ID}
             onClick={close}
-            className="relative touch-target inline-flex items-center rounded-full border border-line px-[22px] py-[11px] font-sans text-header text-text transition-colors hover:bg-surface-raised"
+            className="relative touch-target inline-flex items-center rounded-full border border-line px-3 py-1.5 font-sans text-header text-text transition-colors hover:bg-surface-raised"
           >
             Show less<span aria-hidden="true">&nbsp;↑</span>
           </button>

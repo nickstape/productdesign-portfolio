@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { LineReveal, Reveal } from "../motion";
 import { SectionLabel } from "../SectionLabel";
 import { ArrowList } from "./ArrowList";
@@ -21,6 +21,7 @@ import { RoleFlow } from "./RoleFlow";
 import { Screens } from "./Screens";
 import { Swatches } from "./Swatches";
 import { Testimonials } from "./Testimonials";
+import { blockType, spaceMedia } from "./blocks";
 
 type Props = {
   id: string;
@@ -67,8 +68,9 @@ const SELF_REVEALING = new Set<unknown>([
 
 /**
  * A detail section (inside <Detail>), Figma 1 Dec "04 design process" etc.: mono label, the
- * Space Grotesk 28 headline 20px below it (40 inside <Detail headlines="lg">), then the body. 96px between sections (none above the
- * first). A nav target: tabIndex -1 so goTo() can move focus here; lands --case-scroll-offset
+ * Space Grotesk 28 headline 20px below it (40 inside <Detail headlines="lg">), then the body, 16px
+ * under it (body → figure 32). Between sections: 72 below 834, 96 from 834, 120 from 1194 (none
+ * above the first). A nav target: tabIndex -1 so goTo() can move focus here; lands --case-scroll-offset
  * below the top. The headline is the h2; without one, the label is.
  *
  * Motion, as each part scrolls in: the label and the h2 (<LineReveal>, line by line) together,
@@ -78,17 +80,17 @@ const SELF_REVEALING = new Set<unknown>([
  * clipped, so they only reveal once the detail is open and they scroll in.
  */
 export function Section({ id, label, title, lead = false, children }: Props) {
-  const h2Class = `mt-[20px] font-display font-normal text-text ${
+  const h2Class = `mt-[20px] max-w-measure-heading font-display font-normal text-text ${
     lead
       ? "text-case-lead tracking-[-0.01em]"
       : "text-case-headline in-data-[headlines=lg]:text-case-headline-lg in-data-[headlines=lg]:tracking-[-0.01em]"
   }`;
 
-  const body = Children.map(children, (child) =>
+  const body = spaceMedia(children, (child) =>
     // flex-col: the block stays a stretched flex item, as it was directly in the body column
     // (an inline one, such as <Todo>, would otherwise sit on a taller line box).
-    isValidElement(child) && !SELF_REVEALING.has(child.type) ? (
-      <Reveal delay={BODY_DELAY} className="flex flex-col">
+    isValidElement(child) && !SELF_REVEALING.has(blockType(child)) ? (
+      <Reveal key={child.key} delay={BODY_DELAY} className="flex flex-col">
         {child}
       </Reveal>
     ) : (
@@ -100,7 +102,7 @@ export function Section({ id, label, title, lead = false, children }: Props) {
     <section
       id={id}
       tabIndex={-1}
-      className="mt-10 scroll-mt-(--case-scroll-offset) first:mt-0 focus:outline-none tablet:mt-12"
+      className="mt-9 scroll-mt-(--case-scroll-offset) first:mt-0 focus:outline-none tablet:mt-12 desktop:mt-15"
     >
       <Reveal>
         <SectionLabel as={title ? "p" : "h2"}>{label}</SectionLabel>

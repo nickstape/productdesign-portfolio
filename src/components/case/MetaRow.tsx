@@ -25,7 +25,7 @@ export function MetaRow({ cells, load }: { cells: MetaCell[]; load?: number }) {
       className="flex flex-col divide-y divide-line rounded-panel border border-line bg-surface tablet:grid tablet:divide-x tablet:divide-y-0"
     >
       {cells.map((c) => (
-        <RevealItem key={c.label} className="grid grid-cols-[96px_1fr] items-baseline px-2 py-[14px] tablet:flex tablet:flex-col tablet:gap-1 tablet:p-[20px]">
+        <RevealItem key={c.label} className="grid grid-cols-[96px_1fr] items-baseline px-2 py-2 tablet:flex tablet:flex-col tablet:gap-1 tablet:p-3">
           <dt className="font-mono text-meta text-copy">.{c.label}</dt>
           <dd className={`font-sans text-ui ${c.accent ? "text-accent" : "text-text"}`}>{c.value}</dd>
         </RevealItem>

@@ -121,7 +121,7 @@ const components: MDXComponents = {
   Testimonial,
   Testimonials,
   Todo,
-  p: (props) => <p className="font-sans text-case-body text-copy" {...props} />,
+  p: (props) => <p className="max-w-measure-body font-sans text-case-body text-copy" {...props} />,
   ul: (props) => <RevealGroup as="ul" {...props} />,
   ol: (props) => <RevealGroup as="ol" {...props} />,
   li: (props) => <RevealItem as="li" {...props} />,

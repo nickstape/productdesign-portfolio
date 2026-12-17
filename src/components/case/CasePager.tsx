@@ -14,7 +14,7 @@ export type PagerCard = {
   mobileFirst?: boolean;
 };
 
-const CARD = "flex min-h-[171px] flex-col gap-1 rounded-card bg-surface p-[28px]";
+const CARD = "flex min-h-[171px] flex-col gap-1 rounded-card bg-surface p-4";
 const LABEL = "font-mono text-label text-accent";
 const TITLE = "font-display text-pager-title text-text";
 
@@ -28,7 +28,7 @@ const TITLE = "font-display text-pager-title text-text";
  */
 export function CasePager({ cards }: { cards: PagerCard[] }) {
   return (
-    <nav aria-label="More case studies" className="grid gap-2 tablet:grid-cols-2">
+    <nav aria-label="More case studies" className="grid gap-2 tablet:grid-cols-2 tablet:gap-3">
       {cards.map((c, i) => {
         const order = c.mobileFirst ? "order-first tablet:order-none" : "";
         const body = (
