@@ -12,7 +12,7 @@ import { WordmarkSwap } from "./soroya/WordmarkSwap";
 /**
  * MDX overrides that hand each captioned media block its figure number ("Fig. 01 — …"), looked
  * up by caption text from figureNumbers(), so the numbers are fixed in the server HTML.
- * Used by the case study template and the story page (/work/[slug]/story).
+ * Used by the case study template.
  */
 export function figureProps(numbers: Map<string, number>) {
   const no = (caption: unknown) => (typeof caption === "string" ? numbers.get(caption) : undefined);

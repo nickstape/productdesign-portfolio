@@ -15,6 +15,5 @@ export { PullQuote } from "./PullQuote";
 export { ResearchBars } from "./ResearchBars";
 export { RuleRow } from "./RuleRow";
 export { SerifTicker } from "./SerifTicker";
-export { StoryTeaser } from "./StoryTeaser";
 export { UseRow } from "./UseRow";
 export { WordmarkSwap } from "./WordmarkSwap";

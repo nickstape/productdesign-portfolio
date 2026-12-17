@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
@@ -55,6 +55,8 @@ export type CaseFrontmatter = {
    * `nextCard`. One of `next`, `nextCard` or `pager` is required.
    */
   pager?: PagerCard[];
+  /** A brand ticker after the pager (Sóróya): the phrases, in order, separated by red slashes. */
+  ticker?: string[];
 };
 
 export { OVERVIEW_ID, type CaseToc, type TocItem } from "./case-toc";
@@ -93,78 +95,9 @@ function checkFrontmatter(slug: string, fm: Record<string, unknown> | undefined)
   return { ...(fm as CaseFrontmatter), hero, slug };
 }
 
-/**
- * The full story of a case study told on two pages (Sóróya): src/content/work/<slug>/story.mdx,
- * served at /work/<slug>/story. Its frontmatter is the page header (kicker, title, optional intro).
- */
-export type StoryFrontmatter = {
-  /** Optional: without a kicker and title (Sóróya), the story starts at its first section and
-   *  the page's h1 is the case study's title, visually hidden. */
-  kicker?: string;
-  title?: string;
-  titleAccent?: string;
-  intro?: string;
-  /** Brand ticker after the pager (Sóróya): the phrases, in order, separated by red slashes. */
-  ticker?: string[];
-};
-
-const storyFile = (slug: string) => path.join(DIR, slug, "story.mdx");
-
-export function hasStory(slug: string) {
-  return existsSync(storyFile(slug));
-}
-
-export function storyHref(slug: string) {
-  return `/work/${slug}/story`;
-}
-
-export async function getStory(slug: string) {
-  const mod = (await import(`@/content/work/${slug}/story.mdx`)) as {
-    default: ComponentType<{ components?: MDXComponents }>;
-    frontmatter?: Record<string, unknown>;
-  };
-  const fm = mod.frontmatter ?? {};
-  // A header needs both a kicker and a title; with neither, the story starts at its first section.
-  if (Boolean(fm.kicker) !== Boolean(fm.title)) {
-    throw new Error(`src/content/work/${slug}/story.mdx: give both kicker and title, or neither`);
-  }
-  return { Content: mod.default, frontmatter: fm as StoryFrontmatter };
-}
-
 function parseMdx(file: string) {
   const source = readFileSync(file, "utf8");
   return unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).parse(source) as JsxNode;
-}
-
-/** Every <Section> in a story file, in order (they all sit at the top level). */
-function storySections(slug: string): TocItem[] {
-  const items: TocItem[] = [];
-  const walk = (node: JsxNode) => {
-    if (node.type === "mdxJsxFlowElement" && node.name === "Section") {
-      const id = attr(node, "id");
-      const label = attr(node, "nav") ?? attr(node, "label");
-      if (!id || !label) throw new Error(`${slug}/story.mdx: <Section> needs an id and a label`);
-      items.push({ id, label });
-      return;
-    }
-    node.children?.forEach(walk);
-  };
-  walk(parseMdx(storyFile(slug)));
-  return items;
-}
-
-/**
- * Navigation for /work/<slug>/story: the short page's summary items (links back to it), then
- * the story's sections, in page. Same shape as getToc(), so the sidebar and sheet are shared.
- */
-export function getStoryToc(slug: string): CaseToc {
-  const short = getToc(slug);
-  const back = `/work/${slug}`;
-  return {
-    ...short,
-    summary: short.summary.map((it) => ({ ...it, href: it.id === OVERVIEW_ID ? back : `${back}#${it.id}` })),
-    detail: storySections(slug),
-  };
 }
 
 type JsxNode = {
@@ -226,16 +159,6 @@ export function getToc(slug: string): CaseToc {
   };
 
   walk(tree, false);
-  if (details === 0 && hasStory(slug)) {
-    // Two-page case study: the story's sections are listed here as links to /story.
-    const href = storyHref(slug);
-    return {
-      ...toc,
-      story: true,
-      detailNav: "In the full case study ↓",
-      detail: storySections(slug).map((it) => ({ ...it, href: `${href}#${it.id}` })),
-    };
-  }
   if (details !== 1) throw new Error(`${slug}.mdx: needs exactly one <Detail> (found ${details})`);
   return toc;
 }
@@ -250,8 +173,8 @@ const CAPTION_PROPS = ["caption", "beforeCaption", "afterCaption", "posterCaptio
  * caption text, which is unique within a case study (it throws on a repeat); the template looks
  * each caption up (src/app/work/[slug]/page.tsx).
  */
-export function figureNumbers(slug: string, part?: "story"): Map<string, number> {
-  const tree = parseMdx(part === "story" ? storyFile(slug) : path.join(DIR, `${slug}.mdx`));
+export function figureNumbers(slug: string): Map<string, number> {
+  const tree = parseMdx(path.join(DIR, `${slug}.mdx`));
   const numbers = new Map<string, number>();
   const walk = (node: JsxNode) => {
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {

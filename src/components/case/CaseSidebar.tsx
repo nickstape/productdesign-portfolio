@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useId, useState, type MouseEvent } from "react";
 import { REVEAL } from "@/lib/motion";
 import type { TocItem } from "@/lib/case-toc";
@@ -40,8 +39,6 @@ function Marker() {
  * solution", Figma "Case study nav / Parent (expandable)") whose children are the detail sections,
  * indented 16px in Instrument Sans 14. The parent opens by itself when one of its sections is in
  * view. Choosing a detail section while the detail is collapsed opens it first, then scrolls.
- * Two-page case studies (toc.story, Sóróya): no parent; the story's sections follow a mono label
- * "In the full case study ↓", and items on the other page are plain links.
  * It never moves; it fades out (200ms, inert) while the footer wordmark is in view.
  * The current row carries the sliding <Marker> (the collapsed parent does, while the current
  * section is hidden inside it).
@@ -60,18 +57,6 @@ export function CaseSidebar() {
   }
 
   const item = (it: TocItem, nested = false) => {
-    const cls = (current: boolean) =>
-      `${ROW} font-sans ${nested ? "text-toc-sub" : "text-toc"} ${current ? "text-accent" : IDLE}`;
-    // On the other page of a two-page case study (Sóróya): a plain link, never "current".
-    if (it.href) {
-      return (
-        <li key={it.id} className={it.only === "mobile" ? "hidden" : undefined}>
-          <Link href={it.href} className={cls(false)}>
-            {it.label}
-          </Link>
-        </li>
-      );
-    }
     const current = it.id === active;
     const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
@@ -83,7 +68,7 @@ export function CaseSidebar() {
           href={`#${it.id}`}
           onClick={onClick}
           aria-current={current ? "location" : undefined}
-          className={cls(current)}
+          className={`${ROW} font-sans ${nested ? "text-toc-sub" : "text-toc"} ${current ? "text-accent" : IDLE}`}
         >
           {current && <Marker />}
           {it.label}
@@ -102,17 +87,6 @@ export function CaseSidebar() {
     >
       <ul className="flex flex-col gap-[2px]">
         {toc.summary.map((it) => item(it))}
-        {toc.story ? (
-          // Two-page case study: the story's sections, flat under a mono label (no parent).
-          <li>
-            <p id={listId} className="mt-2 mb-[2px] px-[10px] font-mono text-meta text-accent">
-              {toc.detailNav}
-            </p>
-            <ul aria-labelledby={listId} className="flex flex-col gap-[2px]">
-              {toc.detail.map((it) => item(it))}
-            </ul>
-          </li>
-        ) : (
         <li>
           <button
             type="button"
@@ -129,7 +103,6 @@ export function CaseSidebar() {
             {toc.detail.map((it) => item(it, true))}
           </ul>
         </li>
-        )}
       </ul>
     </motion.nav>
   );

@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      // Sóróya's full story used to be its own page; it now opens below the summary (<Detail>).
+      // The browser keeps the #fragment, so /work/soroya/story#outcome lands on #outcome, open.
+      { source: "/work/soroya/story", destination: "/work/soroya", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -34,7 +34,6 @@ import {
   ResearchBars,
   RuleRow,
   UseRow,
-  StoryTeaser,
 } from "./soroya";
 
 type Props = {
@@ -90,7 +89,6 @@ const SELF_REVEALING = new Set<unknown>([
   ResearchBars,
   RuleRow,
   UseRow,
-  StoryTeaser,
 ]);
 
 /**

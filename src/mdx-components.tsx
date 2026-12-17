@@ -72,7 +72,6 @@ import {
   PullQuote,
   ResearchBars,
   RuleRow,
-  StoryTeaser,
   UseRow,
   WordmarkSwap,
 } from "@/components/case/soroya";
@@ -159,7 +158,6 @@ const components: MDXComponents = {
   PullQuote,
   ResearchBars,
   RuleRow,
-  StoryTeaser,
   UseRow,
   WordmarkSwap,
   p: (props) => <p className="max-w-measure-body font-sans text-case-body text-copy" {...props} />,

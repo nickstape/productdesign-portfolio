@@ -9,6 +9,7 @@ import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
 import { caseHref } from "@/content/case-status";
 import { CASE_COLUMN, figureProps } from "@/components/case/figure-props";
+import { SerifTicker } from "@/components/case/soroya/SerifTicker";
 import { figureNumbers, getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
@@ -20,7 +21,7 @@ import { pageMetadata } from "@/lib/seo";
  * 2. Summary, always visible: <CaseHeader> (kicker, H1, intro, <MetaRow>), <Hero>, then the MDX
  *    blocks before <Detail> (e.g. <SummaryCards>, <KeyDecision>).
  * 3. <Detail>: every remaining section, collapsed to a teaser behind "Read the full case study".
- * 4. <CasePager> nav cards, then the site footer.
+ * 4. <CasePager> nav cards, the frontmatter's `ticker` if any (Sóróya), then the site footer.
  * Motion (src/components/motion): the first screen is a load sequence (kicker 0, H1 lines 1,
  * lede 2, facts row 3, hero 4); everything after it reveals as it scrolls in (<Section>, the
  * summary blocks, <CasePager>, the footer). The sidebar and jump bar never animate in.
@@ -108,6 +109,8 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           <CasePager cards={pager} />
         </div>
       </div>
+      {/* Brand ticker (Sóróya), edge to edge, once, between the pager and the site footer. */}
+      {fm.ticker && <SerifTicker items={fm.ticker} />}
     </CaseNavProvider>
   );
 }
