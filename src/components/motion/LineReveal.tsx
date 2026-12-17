@@ -101,10 +101,12 @@ export function LineReveal({ as: Tag = "h2", text, accent, className = "", id, d
           : text}
       {hydrated && (
         <span ref={measureRef} aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0">
+          {/* The space sits between the spans, outside the nowrap: it's the line's only break
+              point. Inside the span, the copy never wraps and runs off the right edge. */}
           {words.map((w, i) => (
-            <span key={i} className="whitespace-nowrap">
-              {w.word}{" "}
-            </span>
+            <Fragment key={i}>
+              <span className="whitespace-nowrap">{w.word}</span>{" "}
+            </Fragment>
           ))}
         </span>
       )}

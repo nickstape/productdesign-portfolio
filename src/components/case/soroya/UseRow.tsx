@@ -21,7 +21,7 @@ type Props = {
  * In use, row 1: two Instagram phones 12px apart, then the manifesto, stacked below 834. The
  * phone pair is `flex: 0.9236 1 12px` (the two phones' summed ratio, plus their 12px gap as the
  * basis) and the manifesto's flex-grow is its ratio, so all three share one height exactly,
- * uncropped. Each wipes in, 0.08s after the one before.
+ * uncropped. Each fades in, 0.08s after the one before.
  */
 export function UseRow({ phones, poster }: Props) {
   const pairRatio = phones.reduce((sum, k) => sum + mediaRatio(k), 0);
@@ -46,7 +46,7 @@ function Phone({ img, white, delay }: { img: string; white: boolean; delay: numb
   const entry = manifest[img];
   return (
     <div className="min-w-0 flex-1">
-      <ImageReveal delay={delay} radius={PHONE_RADIUS}>
+      <ImageReveal delay={delay}>
         <div
           style={{ aspectRatio: `${entry.width} / ${entry.height}`, borderRadius: PHONE_RADIUS }}
           className={`relative w-full overflow-hidden ${white ? "bg-soroya-white" : ""}`}

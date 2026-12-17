@@ -5,7 +5,7 @@ import { ImageReveal } from "../../motion";
 import { FigCaption } from "../Figure";
 import { FIGURE_DELAY } from "../Media";
 import { KIT_TILE_H } from "./KitRow";
-import { GRID_ON_BLACK, TILE_RADIUS, TILE_REVEAL_RADIUS } from "./shared";
+import { GRID_ON_BLACK, TILE_RADIUS } from "./shared";
 
 type Props = {
   /** images.ts key: the white monogram, shown 184px wide (120 below 834). */
@@ -25,7 +25,7 @@ export function MonogramTile({ img, caption, fig }: Props) {
   const line = "absolute bg-accent/70";
   return (
     <figure className="flex min-w-0 flex-col gap-1">
-      <ImageReveal radius="var(--media-r)" delay={FIGURE_DELAY} className={TILE_REVEAL_RADIUS}>
+      <ImageReveal delay={FIGURE_DELAY}>
         <div className={`relative overflow-hidden bg-soroya-ink ${GRID_ON_BLACK} ${KIT_TILE_H} ${TILE_RADIUS}`}>
           <div aria-hidden="true" className="soroya-grid absolute inset-0" />
           <div aria-hidden="true" className="absolute inset-0">

@@ -45,7 +45,7 @@ export function Figure({ img, w, h, label, caption, source, fig, maxWidth, cover
   return (
     <figure className="flex min-w-0 flex-col gap-1">
       {tone === "light" ? (
-        <ImageReveal radius="var(--radius-card)" delay={delay}>
+        <ImageReveal delay={delay}>
           <div className="rounded-card bg-paper p-2 tablet:p-4">{media}</div>
         </ImageReveal>
       ) : (

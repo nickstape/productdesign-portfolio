@@ -5,7 +5,7 @@ import { ImageReveal } from "../../motion";
 import { FigCaption } from "../Figure";
 import { Guides } from "./Guides";
 import { KIT_TILE_H } from "./KitRow";
-import { GRID_ON_BLACK, GRID_ON_WHITE, TILE_RADIUS, TILE_REVEAL_RADIUS } from "./shared";
+import { GRID_ON_BLACK, GRID_ON_WHITE, TILE_RADIUS } from "./shared";
 import { SwapFrame } from "./SwapFrame";
 
 type Props = {
@@ -29,7 +29,7 @@ const manifest: Record<string, Img> = images;
 export function WordmarkSwap({ reversed, positive, caption, fig }: Props) {
   return (
     <figure className="flex min-w-0 flex-col gap-1">
-      <ImageReveal radius="var(--media-r)" className={TILE_REVEAL_RADIUS}>
+      <ImageReveal>
         <SwapFrame
           className={`${KIT_TILE_H} ${TILE_RADIUS}`}
           a={<Layer img={reversed} width={500} onWhite={false} />}

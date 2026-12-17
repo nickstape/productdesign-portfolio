@@ -26,8 +26,8 @@ export const metadata: Metadata = pageMetadata({
  * < 834: the mobile intro, then the gallery, then experience.
  * Words in content/about.ts.
  * Motion: load sequence label (0), H1 lines (1), then each bio paragraph (2, 3…), the < 834 intro
- * and the ≥ 834 bio alike; the gallery reveals as one block as it scrolls in, and each slide
- * wipes in as it enters (<SideQuestsGallery>). Experience: its label, then the roles one after
+ * and the ≥ 834 bio alike; the gallery's heading row fades up as it scrolls in, and each slide
+ * only fades in as it enters (<SideQuestsGallery>). Experience: its label, then the roles one after
  * another (<RevealGroup>), as it scrolls in; EXPERIENCE_DELAY starts it with the first bio
  * paragraph where it sits beside the bio on the first screen (≥ 834).
  */
@@ -112,13 +112,14 @@ export default function Page() {
           </RevealGroup>
         </section>
 
-        <Reveal as="section" aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
-          <div className="mb-2 flex items-baseline justify-between">
+        {/* A plain section: its heading row fades up, the slides only fade (<SideQuestsGallery>). */}
+        <section aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
+          <Reveal className="mb-2 flex items-baseline justify-between">
             <Label as="h2">side quests gallery</Label>
             <p aria-hidden="true" className="font-mono text-meta text-accent tablet:hidden">
               Swipe →
             </p>
-          </div>
+          </Reveal>
           <SideQuestsGallery
             captions={gallery.map((g) => g.caption)}
             heights={gallery.map((g) => g.height)}
@@ -133,7 +134,7 @@ export default function Page() {
               />
             ))}
           />
-        </Reveal>
+        </section>
       </div>
     </div>
   );

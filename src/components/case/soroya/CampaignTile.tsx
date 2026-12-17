@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { images, type Img } from "@/content/images";
 import { ContentImage } from "../../ContentImage";
 import { ImageReveal } from "../../motion";
-import { TILE_RADIUS, TILE_REVEAL_RADIUS } from "./shared";
+import { TILE_RADIUS } from "./shared";
 
 type Props = {
   /** Key in images.ts (the proposal cover, 1190 × 1684). */
@@ -25,7 +25,7 @@ const manifest: Record<string, Img> = images;
 export function CampaignTile({ img, lines, italic }: Props) {
   const entry = manifest[img];
   return (
-    <ImageReveal load={4} radius="var(--media-r)" className={TILE_REVEAL_RADIUS}>
+    <ImageReveal load={4}>
       <div
         style={{ aspectRatio: entry ? `${entry.width} / ${entry.height}` : "1190 / 1684" }}
         className={`relative w-full overflow-hidden ${TILE_RADIUS}`}

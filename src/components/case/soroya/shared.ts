@@ -1,7 +1,5 @@
-/** Case study media corners for a Sóróya tile (12 below 834, 16 from 834), and the same for the
- *  <ImageReveal> clip (--media-r). */
+/** Case study media corners for a Sóróya tile (12 below 834, 16 from 834). */
 export const TILE_RADIUS = "rounded-media-sm tablet:rounded-media";
-export const TILE_REVEAL_RADIUS = "[--media-r:var(--radius-media-sm)] tablet:[--media-r:var(--radius-media)]";
 
 /** Grid line colours (22%): green on black, red on white. Decorative. */
 export const GRID_ON_BLACK = "[--grid-c:color-mix(in_srgb,var(--color-accent)_22%,transparent)]";

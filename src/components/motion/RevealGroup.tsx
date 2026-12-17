@@ -17,8 +17,6 @@ type Props = HTMLAttributes<HTMLElement> & {
  * view. The 7th item onwards uses the 6th's delay (globals.css, "Scroll reveals"). For lists,
  * card grids and the case study facts row. Inside another <Reveal> or <RevealGroup> it renders
  * as a plain element and its items simply show (InsideReveal).
- * Items wrapped one level down (e.g. the brand canvas columns) sit in a [data-reveal-pass]
- * element and set their own --reveal-i.
  * Never inside the sticky sidebar or header.
  */
 export function RevealGroup({ as: Tag = "div", delay = 0, load, style, children, ...rest }: Props) {
@@ -45,7 +43,7 @@ export function RevealGroup({ as: Tag = "div", delay = 0, load, style, children,
   );
 }
 
-/** One staggered item. Must be a direct child of <RevealGroup> (or of a [data-reveal-pass] in it). */
+/** One staggered item. Must be a direct child of <RevealGroup>. */
 export function RevealItem({ as: Tag = "div", children, ...rest }: HTMLAttributes<HTMLElement> & { as?: ElementType }) {
   return (
     <Tag data-reveal-item {...rest}>

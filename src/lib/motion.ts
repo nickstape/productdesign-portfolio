@@ -52,8 +52,8 @@ export function toMotion({ ms, ease }: Timing) {
 export const REVEAL = {
   ease: [0.2, 0.7, 0.2, 1] as const,
   easeCss: "cubic-bezier(0.2, 0.7, 0.2, 1)",
-  duration: { text: 0.6, image: 0.9, count: 1.2 },
-  distance: { text: 24, image: 40 },
+  duration: { text: 0.6, image: 0.6, rise: 0.9, count: 1.2 },
+  distance: { text: 24, rise: 40 },
   stagger: 0.08,
   staggerCap: 6,
   lineStagger: 0.06,

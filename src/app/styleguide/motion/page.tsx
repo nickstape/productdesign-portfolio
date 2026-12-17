@@ -80,7 +80,7 @@ export default function MotionStyleguidePage() {
 
       <Spacer />
 
-      <Panel label="image reveal" note="<ImageReveal radius?>: clip inset(12% 0 0 0) → inset(0), image scale 1.06 → 1, 0.9s, same radius as the image.">
+      <Panel label="image reveal" note="<ImageReveal>: opacity 0 → 1, 0.6s. No movement, scale or clip.">
         <Replay>
           <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2">
             <ImageReveal>
@@ -150,8 +150,8 @@ function Spacer() {
 function Specs() {
   const rows = [
     ["ease", `easeEditorial ${REVEAL.easeCss}`],
-    ["duration", `text ${REVEAL.duration.text}s · image ${REVEAL.duration.image}s · count ${REVEAL.duration.count}s`],
-    ["distance", `text ${REVEAL.distance.text}px · image ${REVEAL.distance.image}px`],
+    ["duration", `text ${REVEAL.duration.text}s · image ${REVEAL.duration.image}s · rise ${REVEAL.duration.rise}s · count ${REVEAL.duration.count}s`],
+    ["distance", `text ${REVEAL.distance.text}px · images 0 (fade only) · rise ${REVEAL.distance.rise}px`],
     ["stagger", `${REVEAL.stagger}s, capped at ${REVEAL.staggerCap} · lines ${REVEAL.lineStagger}s`],
     ["trigger", `once · ${REVEAL.viewport.amount * 100}% visible · margin ${REVEAL.viewport.margin}`],
     ["reduced motion", "opacity only, 0.2s · CountUp shows the final value"],

@@ -32,7 +32,7 @@ type Props = {
  * ≥ 834: three columns, who signs in → one door → same shell, with the foundation bar under them.
  * Below 834 it stacks top to bottom, the arrows pointing down. Each group and journey has a colour
  * AND its name; the role counts are worked out from the lists.
- * A diagram: the panel wipes in like a figure (<ImageReveal>, 20px corners).
+ * A diagram: the panel fades in like a figure (<ImageReveal>).
  */
 export function RoleFlow({
   groups,
@@ -53,7 +53,7 @@ export function RoleFlow({
 
   return (
     <figure className="flex flex-col gap-1">
-      <ImageReveal radius="20px" delay={FIGURE_DELAY}>
+      <ImageReveal delay={FIGURE_DELAY}>
       <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-2 tablet:p-4">
         <div className="grid grid-cols-1 gap-2 tablet:grid-cols-[minmax(0,1fr)_auto_minmax(120px,170px)_auto_minmax(0,1fr)] tablet:items-center">
           {/* Who signs in */}

@@ -25,7 +25,7 @@ type Props = {
  * Before/after (explorations 2 and 3): two figures side by side from 834, 24px apart, stacked
  * below (Before first). Each figure's flex-grow is its media's ratio (width / height), so both
  * share one height, neither is cropped, and they line up top and bottom. No panels.
- * After wipes in 0.08s after Before.
+ * After fades in 0.08s after Before.
  */
 export function BeforeAfter({
   before,

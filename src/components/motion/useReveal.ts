@@ -6,7 +6,7 @@ import { loadDelay, REVEAL } from "@/lib/motion";
 /**
  * True inside a <Reveal> or <RevealGroup>. A text reveal nested in another then renders as a
  * plain element, so nothing fades up twice (e.g. a markdown list inside a card that is itself a
- * group item). <ImageReveal> and <Rise> ignore it: a wipe inside a fading card is intended.
+ * group item). <ImageReveal> and <Rise> ignore it: an image fade inside a fading card is intended.
  */
 export const InsideReveal = createContext(false);
 

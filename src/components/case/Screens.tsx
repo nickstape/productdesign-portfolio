@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
-import { RevealGroup, RevealItem } from "../motion";
-import { Media, SIZES_HALF } from "./Media";
+import { Reveal } from "../motion";
+import { BODY_DELAY, Media, SIZES_HALF } from "./Media";
 
 /**
  * Figma 1 Dec "ui flow" (3810:2369): numbered screens, two columns from 834 (24px apart, 48
  * between rows); a last screen on its own stays in the left column (one left edge). Stacked below 834.
- * The screens reveal one after another; each screen's image also wipes in (<Media>).
+ * A plain list, not a <RevealGroup>, so no screen slides in: each screen's title and text fade
+ * up, and its image only fades in (<Media>).
  */
 export function Screens({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ol" className="grid gap-5 tablet:grid-cols-2 tablet:gap-x-3 tablet:gap-y-6 tablet:[&>li:last-child:nth-child(odd)]:col-span-1">
+    <ol className="grid gap-5 tablet:grid-cols-2 tablet:gap-x-3 tablet:gap-y-6 tablet:[&>li:last-child:nth-child(odd)]:col-span-1">
       {children}
-    </RevealGroup>
+    </ol>
   );
 }
 
@@ -30,13 +31,15 @@ type Props = {
 /** One screen: green mono number + Instrument Sans 18 title, the screen, then its description. */
 export function Screen({ n, title, img, w = 537, h = 347, children }: Props) {
   return (
-    <RevealItem as="li" className="flex min-w-0 flex-col gap-2">
-      <h3 className="flex items-baseline gap-1 font-sans text-screen-title font-medium text-text">
+    <li className="flex min-w-0 flex-col gap-2">
+      <Reveal as="h3" className="flex items-baseline gap-1 font-sans text-screen-title font-medium text-text">
         <span className="font-mono text-label text-accent">{String(n).padStart(2, "0")}</span>
         {title}
-      </h3>
+      </Reveal>
       <Media img={img} w={w} h={h} sizes={SIZES_HALF} />
-      <p className="font-sans text-small text-copy">{children}</p>
-    </RevealItem>
+      <Reveal as="p" delay={BODY_DELAY} className="font-sans text-small text-copy">
+        {children}
+      </Reveal>
+    </li>
   );
 }

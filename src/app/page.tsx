@@ -90,8 +90,8 @@ export default function Home() {
             className="mt-[calc(10px*var(--gs))] font-sans text-[22px] leading-[30px] font-normal text-text"
           />
 
-          {/* The 1px #404040 border is part of the portrait, so the wipe keeps its 2px corners. */}
-          <ImageReveal load={HOME_LOAD.portrait} radius="2px" className="mt-[calc(24px*var(--gs))]">
+          {/* The 1px #404040 border is part of the portrait, and fades in with it. */}
+          <ImageReveal load={HOME_LOAD.portrait} className="mt-[calc(24px*var(--gs))]">
             <Image
               src={portrait.src}
               alt={portrait.alt}

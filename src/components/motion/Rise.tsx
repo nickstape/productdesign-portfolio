@@ -13,8 +13,7 @@ type Props = HTMLAttributes<HTMLElement> & {
 
 /**
  * The footer wordmark's entrance: rises 40px and fades in over 0.9s (easeEditorial), once, on
- * scroll or as a load step. Same tokens as the image reveal (--reveal-distance-image,
- * --duration-reveal-image). Visible without JS; under reduced motion it only fades (0.2s).
+ * scroll or as a load step (--reveal-distance-rise, --duration-reveal-rise). Visible without JS; under reduced motion it only fades (0.2s).
  */
 export function Rise({ as: Tag = "span", delay = 0, load, style, children, ...rest }: Props) {
   const ref = useRef<HTMLElement>(null);

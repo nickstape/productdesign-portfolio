@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { images, type Img } from "@/content/images";
-import { REVEAL, revealDelay } from "@/lib/motion";
+import { revealDelay } from "@/lib/motion";
 import { ContentImage } from "../ContentImage";
-import { ImageReveal, Reveal, RevealGroup, RevealItem } from "../motion";
+import { ImageReveal, Reveal } from "../motion";
 import { ImagePlaceholder } from "../ImagePlaceholder";
 import { FIGCAPTION_CLASS, FigCaptionText } from "./Figure";
 import { SectionLabel } from "../SectionLabel";
@@ -41,9 +41,9 @@ const VIDEO = /\.(mp4|webm|mov)$/i;
  * scroller instead, running to the screen's right edge, tiles 78% wide so the next one's edge shows, 12px apart, snapping one tile at
  * a time; the scroll doesn't chain to the page. Same DOM at every size: the column wrappers are
  * `display: contents` in the scroller.
- * Motion: the label reveals, then the tiles one after another (<RevealGroup>, in Figma order,
- * column by column; the column wrappers are [data-reveal-pass]), and each image tile also wipes
- * in (<ImageReveal>) when it enters, so tiles scrolled in sideways below 1194 wipe in then.
+ * Motion: the label reveals, then each tile only fades in (<ImageReveal>, 0.08s apart in Figma
+ * order, column by column) when it enters, so tiles scrolled in sideways below 1194 fade in then.
+ * The row is a plain div, not a <RevealGroup>: no tile moves.
  */
 export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig }: Props) {
   return (
@@ -52,7 +52,7 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
         <SectionLabel>{label}</SectionLabel>
       </Reveal>
       <figure className="flex flex-col gap-1">
-        <RevealGroup
+        <div
           // Below 1194 it scrolls sideways: keyboard users can focus and arrow through it.
           tabIndex={0}
           role="group"
@@ -60,13 +60,13 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
           className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
         >
           {columns.map((col, c) => (
-            <div key={c} data-reveal-pass className="contents desktop:flex desktop:flex-col desktop:gap-1">
+            <div key={c} className="contents desktop:flex desktop:flex-col desktop:gap-1">
               {col.map((tile, t) => (
                 <TileView key={t} tile={tile} index={columns.slice(0, c).reduce((n, cc) => n + cc.length, 0) + t} />
               ))}
             </div>
           ))}
-        </RevealGroup>
+        </div>
         {caption && (
           <Reveal as="figcaption" delay={BODY_DELAY} className={FIGCAPTION_CLASS}>
             <FigCaptionText fig={fig}>{caption}</FigCaptionText>
@@ -80,28 +80,32 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
 /** `index`: the tile's place in Figma order, for its stagger (capped at the 6th, as in a group). */
 function TileView({ tile, index }: { tile: Tile; index: number }) {
   // Scroller: 78% wide, one shared height. Masonry (≥ 1194): full column width at the Figma ratio.
-  const style = {
-    "--tile-ratio": `${TILE_W} / ${tile.h}`,
-    "--reveal-i": Math.min(index, REVEAL.staggerCap - 1),
-  } as CSSProperties;
+  const style = { "--tile-ratio": `${TILE_W} / ${tile.h}` } as CSSProperties;
+  const delay = revealDelay(index);
   const box =
     "relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[6px] h-[360px] tablet:h-[440px] desktop:h-auto desktop:w-full desktop:aspect-(--tile-ratio)";
 
   if ("palette" in tile) {
     return (
-      <RevealItem style={style} className={`${box} flex`} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
-        {tile.palette.map((c) => (
-          <span key={c} style={{ background: c }} className="h-full flex-1" />
-        ))}
-      </RevealItem>
+      <div style={style} className={box} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
+        <ImageReveal delay={delay} className="absolute inset-0" innerClassName="flex size-full">
+          {tile.palette.map((c) => (
+            <span key={c} style={{ background: c }} className="h-full flex-1" />
+          ))}
+        </ImageReveal>
+      </div>
     );
   }
 
   if ("tagline" in tile) {
     return (
-      <RevealItem style={{ ...style, background: tile.colour }} className={`${box} flex items-center p-3`}>
-        <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
-      </RevealItem>
+      <div style={style} className={box}>
+        <ImageReveal delay={delay} className="absolute inset-0" innerClassName="size-full">
+          <div style={{ background: tile.colour }} className="flex size-full items-center p-3">
+            <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
+          </div>
+        </ImageReveal>
+      </div>
     );
   }
 
@@ -128,10 +132,10 @@ function TileView({ tile, index }: { tile: Tile; index: number }) {
     );
   }
   return (
-    <RevealItem style={style} className={box}>
-      <ImageReveal radius="6px" delay={revealDelay(index)} className="absolute inset-0" innerClassName="relative size-full">
+    <div style={style} className={box}>
+      <ImageReveal delay={delay} className="absolute inset-0" innerClassName="relative size-full">
         {media}
       </ImageReveal>
-    </RevealItem>
+    </div>
   );
 }

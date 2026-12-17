@@ -22,7 +22,7 @@ type Props = MediaProps & {
   /** The case study hero: 20px corners from 834 (other media 16). Below 834 all media are 12. */
   hero?: boolean;
   /**
-   * Default true: <ImageReveal> (clip wipe + settle) when it scrolls into view, `delay` seconds
+   * Default true: <ImageReveal> (fade in, no movement) when it scrolls into view, `delay` seconds
    * after the section's body text. Off where something around it reveals instead (a <Figure>
    * panel, the logo cards, a lightbox).
    */
@@ -117,7 +117,7 @@ export function Media({
   const body = (
     <div style={maxWidth ? { maxWidth } : undefined} className="relative w-full">
       {reveal ? (
-        <ImageReveal delay={delay} load={load} radius="var(--media-r)" className={revealRadius(hero)}>
+        <ImageReveal delay={delay} load={load}>
           {frame}
           {children}
         </ImageReveal>
@@ -151,13 +151,6 @@ export function mediaRatio(img: string, w = 16, h = 9) {
 /** Case study media corners (no border on any media): 12px below 834, then 16px (hero 20px). */
 export function mediaRadius(hero = false) {
   return hero ? "rounded-media-sm tablet:rounded-media-hero" : "rounded-media-sm tablet:rounded-media";
-}
-
-/** The same corners for the reveal's clip (--media-r feeds <ImageReveal radius>). */
-function revealRadius(hero: boolean) {
-  return hero
-    ? "[--media-r:var(--radius-media-sm)] tablet:[--media-r:var(--radius-media-hero)]"
-    : "[--media-r:var(--radius-media-sm)] tablet:[--media-r:var(--radius-media)]";
 }
 
 /**
