@@ -68,7 +68,7 @@ const typeScale = [
   { token: "text-outcome", spec: "48 / 32 · lh 1.2 · outcome numbers", cls: "font-display text-outcome text-accent", sample: "~26.55M" },
   { token: "text-campaign", spec: "60 / 44 · lh 0.92 · Sóróya campaign tile (Instrument Serif)", cls: "font-brand-serif text-campaign", sample: "Celebrate Women Everyday." },
   { token: "text-pillar", spec: "32 / 22 · lh 1 · Sóróya pillar names", cls: "font-display text-pillar", sample: "DOCUMENT" },
-  { token: "text-soroya-quote", spec: "30 / 22 · lh 1.3 · Sóróya red quote", cls: "font-display text-soroya-quote", sample: "Sóróya, she speaks." },
+  { token: "text-pull-quote", spec: "34 / 26 · lh 1.3 / 1.25 · pull quote", cls: "font-display text-pull-quote", sample: "Sóróya, she speaks." },
   { token: "text-yoruba", spec: "220 / 128 · lh 1 · the Yoruba word (Fraunces, opsz 144)", cls: "font-wordmark text-yoruba", sample: "soro" },
   { token: "text-ticker", spec: "56 / 32 · lh 1.2 · Sóróya ticker (Instrument Serif)", cls: "font-brand-serif text-ticker", sample: "She speaks / Research-led" },
   { token: "text-h1", spec: "32–40 / 30 · lh 1.15 · Home, About", cls: "font-display text-h1", sample: "I design products people can trust." },

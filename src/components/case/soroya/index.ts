@@ -11,7 +11,7 @@ export { Lessons } from "./Lessons";
 export { MonogramTile } from "./MonogramTile";
 export { NameEntry } from "./NameEntry";
 export { PillarsCard } from "./PillarsCard";
-export { RedQuote } from "./RedQuote";
+export { PullQuote } from "./PullQuote";
 export { ResearchBars } from "./ResearchBars";
 export { RuleRow } from "./RuleRow";
 export { SerifTicker } from "./SerifTicker";
