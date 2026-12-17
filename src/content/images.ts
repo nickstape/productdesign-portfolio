@@ -120,4 +120,7 @@ export const images = {
 export const files = {
   cvPdf: "/docs/cv.pdf",
   cvPrintPdf: "/docs/cv-print.pdf",
+  /** Mary's own recordings for <SpeakButton>: "sọ̀rọ̀", then "Sóróya". */
+  soroyaAudioSoro: "/assets/work/soroya/audio/soro.mp3",
+  soroyaAudioSoroya: "/assets/work/soroya/audio/soroya.mp3",
 } as const;
