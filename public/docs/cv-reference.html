@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mary Fisher, Senior Product Designer, CV</title>
+<style>
+@font-face{font-family:'Space Grotesk';src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Instrument Sans';src:url(node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Instrument Sans';src:url(node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'JetBrains Mono';src:url(node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Fraunces';src:url(node_modules/@fontsource/fraunces/files/fraunces-latin-400-normal.woff2) format('woff2');font-weight:400}
+@page{size:A4;margin:0}
+:root{--bg:#000;--text:#E8E8E5;--body:#A7A7A3;--label:#A0A09C;--accent:#42F57E;--line:#303030;--card:#141414}
+body.light{--bg:#FFF;--text:#0B0B0B;--body:#3A3A38;--label:#5E5E5A;--accent:#0F8A3E;--line:#DCDCD8;--card:#F3F3F0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{color:var(--text);font:400 9.4pt/1.5 'Instrument Sans',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:inherit;text-decoration:none}
+.page{width:210mm;height:297mm;padding:12mm 14mm 10mm;position:relative;overflow:hidden;background:var(--bg);page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+.m{font:400 7.4pt/1.45 'JetBrains Mono',monospace;color:var(--label);margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.name{display:block;width:100%;margin:4mm 0 0}
+.name text{font:400 120px 'Fraunces',serif;fill:var(--text)}
+.contact{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2mm 3mm;margin-top:3mm;font:400 7.1pt 'JetBrains Mono',monospace}
+.contact a{display:inline-flex;align-items:center;gap:1.6mm}
+.contact a::before{content:"";width:1.5mm;height:1.5mm;background:var(--accent)}
+.contact a.lk{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:1mm;text-decoration-thickness:.25mm}
+.contact a.lk::after{content:" ↗";color:var(--accent)}
+.foot a{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.8mm}
+.headline{margin:6mm 0 0;font:400 18pt/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.headline em{font-style:normal;color:var(--accent)}
+.summary{margin:2.5mm 0 0;font-size:9.6pt;line-height:1.55;color:var(--body);max-width:170mm}
+.highlights{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:5mm}
+.hl{padding:2.4mm 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:1mm}
+.hl b{font:400 15pt/1 'Space Grotesk',sans-serif;color:var(--accent);letter-spacing:-.02em;font-weight:400}
+.hl span{font-size:7.8pt;line-height:1.35;color:var(--body)}
+h2{margin:5.5mm 0 1.5mm;font:400 7.4pt 'JetBrains Mono',monospace;color:var(--label)}
+.role{display:grid;grid-template-columns:36mm 1fr;gap:0 6mm;padding:3mm 0}
+.role + .role{border-top:1px solid var(--line)}
+.when{font:400 7.4pt/1.5 'JetBrains Mono',monospace;color:var(--label)}
+.when b{display:block;color:var(--text);font-weight:400}
+.title{font:400 11.5pt/1.25 'Space Grotesk',sans-serif}
+.org{font-size:8.8pt;color:var(--body);margin-top:.3mm}
+ul{margin:1.5mm 0 0;padding:0;list-style:none}
+li{position:relative;padding-left:4mm;margin-top:1mm;font-size:8.9pt;line-height:1.46;color:var(--body)}
+li::before{content:"";position:absolute;left:0;top:.62em;width:1.6mm;height:1px;background:var(--accent)}
+li strong{color:var(--text);font-weight:500}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.wk{background:var(--card);border-radius:3mm;padding:2.6mm 3.4mm;display:flex;flex-direction:column;gap:.8mm}
+.wk .t{font:400 10.5pt/1.25 'Space Grotesk',sans-serif}
+.wk .d{font-size:8.3pt;line-height:1.42;color:var(--body)}
+.wk .u{font:400 7pt 'JetBrains Mono',monospace;color:var(--accent);margin-top:.5mm}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:0 9mm}
+.sk{display:grid;grid-template-columns:22mm 1fr;gap:0 3mm;padding:1.2mm 0;border-bottom:1px solid var(--line);font-size:8.3pt;line-height:1.42;color:var(--body)}
+.sk b{font-weight:500;color:var(--text)}
+.ed{padding:1.2mm 0;border-bottom:1px solid var(--line)}
+.ed .t{font:400 10pt/1.3 'Space Grotesk',sans-serif}
+.ed .d{font-size:8.4pt;color:var(--body)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding-top:3mm}
+.foot svg text{font:400 40px 'Fraunces',serif;fill:var(--text)}
+</style>
+</head>
+<body class="__THEME__">
+
+<section class="page">
+  <div class="top"><p class="m">.cv · senior product designer · London, UK</p><p class="m">Updated December 2026</p></div>
+  <svg class="name" viewBox="0 0 714 104" role="img" aria-label="Mary Fisher"><text x="0" y="94" textLength="714" lengthAdjust="spacingAndGlyphs">Mary Fisher</text></svg>
+  <div class="contact">
+    <a class="lk" href="mailto:anike.fisher@gmail.com">anike.fisher@gmail.com</a>
+    <a href="tel:+447463926375">+44 7463 926375</a>
+    <a class="lk" href="https://www.linkedin.com/in/fisheranike/">linkedin.com/in/fisheranike</a>
+    <a class="lk" href="https://maryfisher-portfolio.vercel.app/">maryfisher-portfolio.vercel.app</a>
+  </div>
+
+  <p class="headline">I design products <em>people can trust.</em></p>
+  <p class="summary">Senior product designer with 5+ years designing fintech and consumer products, from research to shipped UI. At NIBSS I redesigned the console behind Nigeria's national direct debit scheme and designed real-time payment status used across 100+ financial institutions. In 2026 I founded Sóróyà, a research-led platform for African women creatives, and finished an MA in Design Management at UAL.</p>
+
+  <div class="highlights">
+    <div class="hl"><b>100+</b><span>financial institutions using payment interfaces I designed</span></div>
+    <div class="hl"><b>2M+</b><span>daily transactions analysed for friction and errors</span></div>
+    <div class="hl"><b>23+</b><span>API integrations behind the NIBSS Direct Debit console</span></div>
+    <div class="hl"><b>10,000</b><span>monthly views on Sóróyà, the platform I founded</span></div>
+  </div>
+
+  <h2>.experience</h2>
+
+  <div class="role">
+    <div class="when"><b>Jan 2026 – now</b>London, UK</div>
+    <div>
+      <div class="title">Founder &amp; designer</div>
+      <div class="org">Sóróyà · research-led cultural platform</div>
+      <ul>
+        <li>Turned my MA research, a survey of <strong>41 women creatives</strong> in Lagos and 3 expert interviews, into a live platform on Instagram and Substack.</li>
+        <li>Named it, designed the identity and wrote <strong>24 pages of brand guidelines</strong> so contributors and partners can use it without me.</li>
+        <li>Reached <strong>10,000 monthly views</strong> and 5 spotlight interviews; selected as a founder member of LCC Accelerate 2026.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="role">
+    <div class="when"><b>Jan 2026 – now</b>Freelance · London, UK</div>
+    <div>
+      <div class="title">Founding designer</div>
+      <div class="org">Consumer and fintech products</div>
+      <ul>
+        <li>Designed and shipped <strong>5+ consumer and fintech apps</strong>, including data-heavy interfaces for financial services users, tested through 90+ interviews and field sessions.</li>
+        <li>Prototyped conversational interfaces with the Claude API; designed a chatbot that reached <strong>100% task completion</strong> in testing.</li>
+        <li>Ran A/B tests and read daily usage metrics to find where users got stuck; the changes that followed raised <strong>adoption by 65%</strong>.</li>
+        <li>Worked with 8+ engineers on constraints and trade-offs, cutting design-to-development friction by 40%.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="role">
+    <div class="when"><b>2025 · 9 weeks</b>Client project, UAL<br>London, UK</div>
+    <div>
+      <div class="title">Design strategist &amp; researcher</div>
+      <div class="org">H2OPE · river clean-up technology, France</div>
+      <ul>
+        <li>Led strategy and research for a <strong>7-person team</strong> repositioning H2OPE's River Whale for investors and the public after COVID-19.</li>
+        <li>Ran a survey and focus groups with <strong>64 responses, over twice the target</strong>, and reframed the problem as low awareness, not low interest.</li>
+        <li>Mapped funders and stakeholders and wrote the pitch-deck narrative; the team delivered an identity, a five-week Instagram plan, a business model and the deck.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><p class="m">Mary Fisher · CV · 1 / 2</p><p class="m">Case studies at <a href="https://maryfisher-portfolio.vercel.app/">maryfisher-portfolio.vercel.app</a></p></div>
+</section>
+
+<section class="page">
+  <div class="top"><p class="m">.experience, continued</p><p class="m">Mary Fisher</p></div>
+
+  <div class="role" style="margin-top:2mm">
+    <div class="when"><b>Jun 2021 – Sep 2024</b>Lagos, Nigeria</div>
+    <div>
+      <div class="title">Product designer</div>
+      <div class="org">Nigeria Inter-Bank Settlement System (NIBSS) · Direct Debit, TNS</div>
+      <ul>
+        <li>Led the redesign of <strong>NIBSS Direct Debit</strong>, the console behind Nigeria's national direct debit scheme, and designed <strong>TNS</strong>, real-time status for payments that are pending, delayed or failed.</li>
+        <li>Ran 50+ moderated sessions with operations staff in live banking environments; the design changes that followed contributed to a reported <strong>22% rise in transaction success</strong>.</li>
+        <li>Analysed data from 2 million+ daily transactions to find friction and error patterns; the improvements were linked to <strong>40% fewer support escalations</strong> and 35% faster error recovery.</li>
+        <li>Designed payment-processing interfaces for 100+ financial institutions with product and engineering, and built a design system of 50+ components supporting 10+ payment APIs.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="role">
+    <div class="when"><b>Nov 2019 – Apr 2020</b>Lagos, Nigeria</div>
+    <div>
+      <div class="title">Web designer</div>
+      <div class="org">Oando Plc</div>
+      <ul>
+        <li>Designed responsive interfaces in HTML, CSS and React; A/B tests on interaction patterns raised <strong>mobile task completion by 70%</strong> and cut bounce rate by 45%.</li>
+        <li>Built 18 core components with handoff specs for 4 engineers across 8+ pages, and met WCAG 2.1 on 20+ components, tested with screen readers and keyboard.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="role">
+    <div class="when"><b>Jul 2018 – Oct 2019</b>Lagos, Nigeria</div>
+    <div>
+      <div class="title">Service designer</div>
+      <div class="org">Josla Plc</div>
+      <ul>
+        <li>Designed end-to-end service journeys from 25+ interviews and 6 testing rounds; the changes raised <strong>user satisfaction by 40%</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>.selected work</h2>
+  <div class="work">
+    <a class="wk" href="https://maryfisher-portfolio.vercel.app/"><span class="t">NIBSS Direct Debit</span><span class="d">The console behind Nigeria's national direct debit scheme. Fintech · B2B · 2023</span><span class="u">Case study ↗</span></a>
+    <a class="wk" href="https://maryfisher-portfolio.vercel.app/"><span class="t">TNS</span><span class="d">Real-time status for payments that are pending, delayed or failed. Fintech · Mobile · 2024</span><span class="u">Case study ↗</span></a>
+    <a class="wk" href="https://maryfisher-portfolio.vercel.app/"><span class="t">Sóróyà</span><span class="d">A research-led cultural platform for African women creatives. 0 → 1 · 2026</span><span class="u">Live platform ↗</span></a>
+    <a class="wk" href="https://maryfisher-portfolio.vercel.app/work/h2ope"><span class="t">H2OPE</span><span class="d">Research and strategy to get the River Whale noticed by investors again. 2025</span><span class="u">Research project ↗</span></a>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>.skills</h2>
+      <div class="sk"><b>Product</b><span>Problem scoping, prioritisation, MVPs, end-to-end design, product decisions</span></div>
+      <div class="sk"><b>Craft</b><span>High-fidelity UI, interaction design, prototyping, design systems</span></div>
+      <div class="sk"><b>Platforms</b><span>iOS, Android, responsive web, accessibility (WCAG 2.1)</span></div>
+      <div class="sk"><b>Research</b><span>Interviews, workflow observation, surveys, synthesis, usage metrics, A/B tests</span></div>
+      <div class="sk"><b>AI</b><span>Claude and the Claude API for research, prototyping and concept validation</span></div>
+      <div class="sk"><b>Tools</b><span>Figma, Miro, Notion, Jira, Google Analytics, HTML, CSS, React</span></div>
+    </div>
+    <div>
+      <h2>.education</h2>
+      <div class="ed"><div class="t">MA Design Management</div><div class="d">University of the Arts London · 2024 – 2026</div></div>
+      <div class="ed"><div class="t">BSc Computer Science</div><div class="d">Babcock University · 2018</div></div>
+      <h2>.certification</h2>
+      <div class="ed"><div class="t">UX Design Professional Certificate</div><div class="d">Google, Coursera · 2022</div></div>
+      <h2>.community</h2>
+      <div class="ed"><div class="t">Volunteer design mentor</div><div class="d">GoodworkHQ · 2025 – now</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <svg width="150" height="29" viewBox="0 0 230 44" role="img" aria-label="Mary Fisher"><text x="0" y="36" textLength="230" lengthAdjust="spacingAndGlyphs">Mary Fisher</text></svg>
+    <p class="m" style="text-align:right">.say hello · <a href="mailto:anike.fisher@gmail.com">anike.fisher@gmail.com</a><br>Mary Fisher · CV · 2 / 2</p>
+  </div>
+</section>
+
+</body>
+</html>

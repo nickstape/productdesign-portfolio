@@ -78,3 +78,13 @@ Tailwind's stock palette is removed. Use only these, e.g. `bg-surface`, `text-mu
 - Render with `<ContentImage img={images.key} />`. It uses `next/image` with the manifest width/height, and CSS controls the display size.
 - If a file isn't in the folder yet, `ContentImage` falls back to `<ImagePlaceholder>`. Tell the user which files are missing. The real image swaps in once the file appears.
 - Never hard-code an image path, invent alt text, or create, download or generate an image.
+
+## Pack 3 rules (Dec 2026)
+- Stack: Next.js App Router, TypeScript, Tailwind v4 (@theme tokens in globals.css), MDX, Framer Motion. No new UI libraries.
+- Fonts: Space Grotesk 400 (headings, numbers), Instrument Sans 400/500/600 (body, UI), JetBrains Mono 400 (labels, captions), Fraunces 400 (footer name and the Yoruba word only). Instrument Serif appears ONLY inside Sóróya brand artwork: the Celebrate Women Everyday tile and the footer ticker.
+- Colours: bg #000000, card #1C1C1C, pager card #141414, text #E8E8E5, body #A7A7A3, label #A0A09C, accent #42F57E.
+- No borders or strokes, except the 1px lines on the case study facts row (role, timeline, scope, live on) and on the CV highlights row.
+- Content reveals as you scroll, using components/motion (built in Prompt 1). Home uses a load sequence instead.
+- Images always show at their real aspect ratio, never in padded or tinted boxes.
+- Reuse existing components. Don't fork or restyle the header, footer, sidebar or pager.
+- Every change must work at 390, 834, 1194 and 1440 px wide, and with prefers-reduced-motion on.
