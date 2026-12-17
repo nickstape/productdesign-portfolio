@@ -3,6 +3,8 @@ import { BeforeAfter } from "./BeforeAfter";
 import { BrandCanvas } from "./BrandCanvas";
 import { wraps } from "./blocks";
 import { Figure } from "./Figure";
+import { MediaRow } from "./MediaRow";
+import { UseRow } from "./soroya/UseRow";
 import { RoleFlow } from "./RoleFlow";
 import { MonogramTile } from "./soroya/MonogramTile";
 import { WordmarkSwap } from "./soroya/WordmarkSwap";
@@ -22,6 +24,12 @@ export function figureProps(numbers: Map<string, number>) {
     RoleFlow: wraps(RoleFlow, (p: ComponentProps<typeof RoleFlow>) => <RoleFlow fig={no(p.caption)} {...p} />),
     BrandCanvas: wraps(BrandCanvas, (p: ComponentProps<typeof BrandCanvas>) => <BrandCanvas fig={no(p.caption)} {...p} />),
     WordmarkSwap: wraps(WordmarkSwap, (p: ComponentProps<typeof WordmarkSwap>) => <WordmarkSwap fig={no(p.caption)} {...p} />),
+    MediaRow: wraps(MediaRow, (p: ComponentProps<typeof MediaRow>) => (
+      <MediaRow beforeFig={no(p.beforeCaption)} afterFig={no(p.afterCaption)} {...p} />
+    )),
+    UseRow: wraps(UseRow, (p: ComponentProps<typeof UseRow>) => (
+      <UseRow fig={no(p.caption)} posterFig={no(p.posterCaption)} {...p} />
+    )),
     MonogramTile: wraps(MonogramTile, (p: ComponentProps<typeof MonogramTile>) => <MonogramTile fig={no(p.caption)} {...p} />),
   };
 }

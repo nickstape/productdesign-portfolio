@@ -14,8 +14,13 @@ export function YorubaWord({ className = "" }: { className?: string }) {
   return (
     <p
       lang="yo"
-      style={{ "--o-w": "0.8em", fontVariationSettings: '"opsz" 144' } as CSSProperties}
-      className={`font-wordmark text-yoruba font-normal text-text ${className}`}
+      style={
+        {
+          "--o-w": "0.8em",
+          fontVariationSettings: '"opsz" 144',
+        } as CSSProperties
+      }
+      className={`pb-[0.24em] font-wordmark text-yoruba font-normal text-text ${className}`}
     >
       <span className="sr-only">sọ̀rọ̀</span>
       <span aria-hidden="true">

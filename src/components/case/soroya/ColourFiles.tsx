@@ -20,6 +20,8 @@ type Props = {
   title: string;
   /** Right of the title row: "Click any file to pull it out ↓". */
   hint: string;
+  /** Under the row (mono, muted). */
+  note?: string;
 };
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -48,7 +50,7 @@ function lightFill(hex: string) {
  * then stops for good. Never under reduced motion. Real buttons with aria-pressed; arrow keys
  * (and Home / End) move between files. Hover lifts a file 6px.
  */
-export function ColourFiles({ colours, title, hint }: Props) {
+export function ColourFiles({ colours, title, hint, note }: Props) {
   const [open, setOpen] = useState(0);
   const [auto, setAuto] = useState(true);
   const row = useRef<HTMLDivElement>(null);
@@ -122,7 +124,7 @@ export function ColourFiles({ colours, title, hint }: Props) {
               }}
               onKeyDown={(e) => onKeyDown(e, i)}
               style={{ backgroundColor: c.hex, flexGrow: isOpen ? 46 : 7 }}
-              className={`relative min-h-[44px] min-w-0 basis-0 overflow-hidden rounded-[8px] text-left transition-[flex-grow,translate] duration-(--duration-expand) ease-(--ease-expand) hover:-translate-y-[6px] focus-visible:outline-offset-2 ${ink}`}
+              className={`relative min-h-[44px] min-w-0 basis-auto overflow-hidden tablet:basis-0 rounded-[8px] text-left transition-[flex-grow,translate] duration-(--duration-expand) ease-(--ease-expand) hover:-translate-y-[6px] focus-visible:outline-offset-2 ${ink}`}
             >
               {isOpen ? (
                 <span className="flex h-full w-full min-w-[220px] flex-col justify-end gap-1 p-2 tablet:p-3">
@@ -143,6 +145,7 @@ export function ColourFiles({ colours, title, hint }: Props) {
           );
         })}
       </div>
+      {note && <p className="font-mono text-meta text-muted">{note}</p>}
     </Reveal>
   );
 }

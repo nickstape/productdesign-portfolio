@@ -11,8 +11,12 @@ const FALLBACK = "Saw-raw. To speak. Saw-raw-yah. She speaks.";
  * while it plays, with "Playing…" beside it (announced politely). Not rendered where the browser
  * has no speechSynthesis.
  */
-export function SpeakButton() {
-  const supported = useSyncExternalStore(noop, () => "speechSynthesis" in window, () => false);
+export function SpeakButton({ hint, playingHint = "Playing…" }: { hint?: string; playingHint?: string }) {
+  const supported = useSyncExternalStore(
+    noop,
+    () => "speechSynthesis" in window,
+    () => false,
+  );
   const [playing, setPlaying] = useState(false);
   if (!supported) return null;
 
@@ -43,11 +47,16 @@ export function SpeakButton() {
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
           <path d="M3 8v4h3l4 3.5v-11L6 8H3Z" fill="currentColor" />
-          <path d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
-      <span aria-live="polite" className="font-mono text-meta text-accent">
-        {playing ? "Playing…" : ""}
+      <span aria-live="polite" className={`font-mono text-meta ${playing ? "text-accent" : "text-muted"}`}>
+        {playing ? playingHint : hint}
       </span>
     </div>
   );

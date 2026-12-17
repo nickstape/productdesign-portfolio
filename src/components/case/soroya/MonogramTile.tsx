@@ -10,6 +10,8 @@ import { GRID_ON_BLACK, TILE_RADIUS } from "./shared";
 type Props = {
   /** images.ts key: the white monogram, shown 184px wide (120 below 834). */
   img: string;
+  /** Top-left of the tile, mono ("The S"). */
+  label?: string;
   caption?: ReactNode;
   fig?: number;
 };
@@ -20,7 +22,7 @@ const manifest: Record<string, Img> = images;
  * The S tile: #0E0E0E with the green 32px grid, a centre cross and a rounded-rect outline
  * (decorative, aria-hidden), the white monogram in the middle. Wipes in just after the wordmark.
  */
-export function MonogramTile({ img, caption, fig }: Props) {
+export function MonogramTile({ img, label, caption, fig }: Props) {
   const entry = manifest[img];
   const line = "absolute bg-accent/70";
   return (
@@ -38,6 +40,7 @@ export function MonogramTile({ img, caption, fig }: Props) {
               {entry && <ContentImage img={entry} frame={false} sizes="184px" className="block h-auto w-full" />}
             </div>
           </div>
+          {label && <p className="absolute top-2 left-2 font-mono text-meta text-copy">{label}</p>}
         </div>
       </ImageReveal>
       <FigCaption fig={fig}>{caption}</FigCaption>

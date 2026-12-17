@@ -98,8 +98,10 @@ function checkFrontmatter(slug: string, fm: Record<string, unknown> | undefined)
  * served at /work/<slug>/story. Its frontmatter is the page header (kicker, title, optional intro).
  */
 export type StoryFrontmatter = {
-  kicker: string;
-  title: string;
+  /** Optional: without a kicker and title (Sóróya), the story starts at its first section and
+   *  the page's h1 is the case study's title, visually hidden. */
+  kicker?: string;
+  title?: string;
   titleAccent?: string;
   intro?: string;
   /** Brand ticker after the pager (Sóróya): the phrases, in order, separated by red slashes. */
@@ -122,8 +124,10 @@ export async function getStory(slug: string) {
     frontmatter?: Record<string, unknown>;
   };
   const fm = mod.frontmatter ?? {};
-  const missing = (["kicker", "title"] as const).filter((k) => !fm[k]);
-  if (missing.length) throw new Error(`src/content/work/${slug}/story.mdx: frontmatter is missing ${missing.join(", ")}`);
+  // A header needs both a kicker and a title; with neither, the story starts at its first section.
+  if (Boolean(fm.kicker) !== Boolean(fm.title)) {
+    throw new Error(`src/content/work/${slug}/story.mdx: give both kicker and title, or neither`);
+  }
   return { Content: mod.default, frontmatter: fm as StoryFrontmatter };
 }
 
@@ -237,7 +241,7 @@ export function getToc(slug: string): CaseToc {
 }
 
 /** Caption props that make a figure, in the order they appear inside one element. */
-const CAPTION_PROPS = ["caption", "beforeCaption", "afterCaption"] as const;
+const CAPTION_PROPS = ["caption", "beforeCaption", "afterCaption", "posterCaption"] as const;
 
 /**
  * Figure numbers for a case study ("Fig. 01 — …"), read from the MDX source so they're fixed in

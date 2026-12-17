@@ -9,6 +9,8 @@ type Num = {
   prefix?: string;
   suffix?: string;
   accent?: boolean;
+  /** Under the caption, mono muted ("Source: BCG"). */
+  source?: string;
   children: ReactNode;
 };
 
@@ -25,6 +27,7 @@ export function BigNumbers({ items }: { items: Num[] }) {
             {n.count !== undefined ? <CountUp value={n.count} prefix={n.prefix} suffix={n.suffix} /> : n.text}
           </p>
           <p className="font-sans text-small text-copy">{n.children}</p>
+          {n.source && <p className="font-mono text-meta text-muted">{n.source}</p>}
         </RevealItem>
       ))}
     </RevealGroup>

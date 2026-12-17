@@ -7,6 +7,7 @@ export { FindingRows } from "./FindingRows";
 export { FiveWords } from "./FiveWords";
 export { HeroRow } from "./HeroRow";
 export { KitRow } from "./KitRow";
+export { Lessons } from "./Lessons";
 export { MonogramTile } from "./MonogramTile";
 export { NameEntry } from "./NameEntry";
 export { PillarsCard } from "./PillarsCard";

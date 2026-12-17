@@ -23,10 +23,10 @@ pager:
     href: "/"
 ---
 
-{/* Sóróya, short page (Pack 3 Prompt 4, the "Sóróya case study" canvas). No `hero`: the hero row
-    below is load step 4. No <Detail>: the full story is src/content/work/soroya/story.mdx at
-    /work/soroya/story, and the sidebar lists its sections as links there.
-    TODO markers: copy still to come from the canvas, word for word. */}
+{/* Sóróya, short page. Every word comes from reference/soroya-copy.md (Page 1), word for word.
+    No `hero`: the hero row below is load step 4. No <Detail>: the full story is
+    src/content/work/soroya/story.mdx at /work/soroya/story, and the sidebar lists its sections as
+    links there. */}
 
 <HeroRow>
   <CampaignTile img="soroyaProposalCover" lines={["Celebrate", "Women", "Everyday."]} italic={1} />
@@ -42,39 +42,57 @@ pager:
   />
 </HeroRow>
 
-<NavBlock id="what-i-did" nav="What I did">
+<NavBlock id="did" nav="What I did">
   <Contributions
-    team={[{ initials: "MF", me: true, name: "Mary Fisher", role: "Founder · brand & research lead (me)" }]}
-    methods={["TODO: methods (canvas)"]}
+    team={[{ initials: "MF", me: true, name: "Mary Fisher", role: "Founder, research & design (me)" }]}
+    methods={["Survey", "Expert interviews", "Thematic analysis", "Naming", "Brand guidelines"]}
   >
-    <Contribution title="Research"><Todo>canvas copy</Todo></Contribution>
-    <Contribution title="Naming"><Todo>canvas copy</Todo></Contribution>
-    <Contribution title="Identity"><Todo>canvas copy</Todo></Contribution>
-    <Contribution title="Guidelines"><Todo>canvas copy</Todo></Contribution>
+    <Contribution title="Research">Surveyed 41 women creatives in Lagos and interviewed three experts, then coded it all into six themes.</Contribution>
+    <Contribution title="Naming">Named the platform from the Yoruba sọ̀rọ̀, "to speak", so the purpose sits in the name.</Contribution>
+    <Contribution title="Identity">Drew the wordmark and S monogram, chose the type and built a black-led palette.</Contribution>
+    <Contribution title="Guidelines">Wrote 24 pages of rules and rolled them out to Instagram, Substack and a partner proposal.</Contribution>
   </Contributions>
 </NavBlock>
 
-<NavBlock id="the-kit" nav="The kit" label="the kit" title="A loud mark, a quiet serif and a lot of black">
+<NavBlock
+  id="kit"
+  nav="The kit"
+  label="the kit"
+  title="A loud mark, a quiet serif and a lot of black"
+  body="The mark does the shouting so everything around it can stay calm. Black is the ground, colour is the accent, and a serif carries the editorial voice."
+>
   <KitRow>
-    <WordmarkSwap reversed="soroyaWordmarkWhiteHd" positive="soroyaWordmarkBlackTransparent" caption="The wordmark · one mark, two grounds" />
-    <MonogramTile img="soroyaMonogramWhiteHd" caption="Avatar · favicon · stamp · min. 96 px" />
+    <WordmarkSwap
+      reversed="soroyaWordmarkWhiteHd"
+      positive="soroyaWordmarkBlackTransparent"
+      caption="The wordmark · one mark, two grounds"
+      source="Guides: cap height, baseline, clear space"
+    />
+    <MonogramTile img="soroyaMonogramWhiteHd" label="The S" caption="Avatar · favicon · stamp · min. 96 px" />
   </KitRow>
   <ColourFiles
     title="The palette · a folder of colour files"
     hint="Click any file to pull it out ↓"
+    note="The files open one by one on their own. Click one to stop and read it. Each file's width is how much of a layout that colour should take."
     colours={[
-      { name: "Black", hex: "#000000", share: 32, use: <Todo>use (canvas)</Todo> },
-      { name: "White", hex: "#FFFFFF", share: 22, use: <Todo>use (canvas)</Todo> },
-      { name: "Pure red", hex: "#E60B0B", share: 14, use: <Todo>use (canvas)</Todo> },
-      { name: "Coral", hex: "#FF6B6B", share: 8, use: <Todo>use (canvas)</Todo> },
-      { name: "Sunset yellow", hex: "#FFD93D", share: 8, use: <Todo>use (canvas)</Todo> },
-      { name: "Sky blue", hex: "#89CFF0", share: 6, use: <Todo>use (canvas)</Todo> },
-      { name: "Deep navy", hex: "#1E3A5F", share: 6, use: <Todo>use (canvas)</Todo> },
-      { name: "Sage", hex: "#C1D1C6", share: 4, use: <Todo>use (canvas)</Todo> },
+      { name: "Black", hex: "#000000", share: 32, use: "The ground. Most of every layout." },
+      { name: "White", hex: "#FFFFFF", share: 22, use: "Type on black, and quiet space." },
+      { name: "Pure red", hex: "#E60B0B", share: 14, use: "The loudest accent: campaigns and calls to action." },
+      { name: "Coral", hex: "#FF6B6B", share: 8, use: "A softer red for highlights." },
+      { name: "Sunset yellow", hex: "#FFD93D", share: 8, use: "Energy, used in small doses." },
+      { name: "Sky blue", hex: "#89CFF0", share: 6, use: "Calm support for data and tags." },
+      { name: "Deep navy", hex: "#1E3A5F", share: 6, use: "Depth behind photography." },
+      { name: "Sage", hex: "#C1D1C6", share: 4, use: "A muted note for archive pages." },
     ]}
   />
 </NavBlock>
 
-<StoryTeaser label="context" title="Where the idea came from" href="/work/soroya/story" cta="Read the story behind it ↓">
-  <p><Todo>the opening of “Where the idea came from” (canvas)</Todo></p>
+<StoryTeaser
+  label="the story behind it"
+  title="Where the idea came from"
+  href="/work/soroya/story"
+  cta="Read the story behind it ↓"
+  note="Context, research, the name, the system, the work in use and the outcome"
+>
+  <p>During my MA in Design Management at UAL, I researched how women creatives in Lagos contribute to the economy, and why so much of that contribution goes unrecorded…</p>
 </StoryTeaser>

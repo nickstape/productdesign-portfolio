@@ -4,6 +4,7 @@ import { revealDelay } from "@/lib/motion";
 import { ContentImage } from "../../ContentImage";
 import { ImageReveal } from "../../motion";
 import { PairItem } from "../BeforeAfter";
+import { FigCaption } from "../Figure";
 import { FIGURE_DELAY, Media, mediaRatio, SIZES_HALF } from "../Media";
 
 const manifest: Record<string, Img> = images;
@@ -15,6 +16,14 @@ type Props = {
   phones: [string, string];
   /** The image beside them (the manifesto, 1190 × 1684). */
   poster: string;
+  /** Captions under the phone pair and the poster, with the source on the right. Numbered by
+   *  the template (figureNumbers() reads `caption` and `posterCaption`). */
+  caption?: string;
+  source?: string;
+  posterCaption?: string;
+  posterSource?: string;
+  fig?: number;
+  posterFig?: number;
 };
 
 /**
@@ -23,20 +32,30 @@ type Props = {
  * basis) and the manifesto's flex-grow is its ratio, so all three share one height exactly,
  * uncropped. Each fades in, 0.08s after the one before.
  */
-export function UseRow({ phones, poster }: Props) {
+export function UseRow({ phones, poster, caption, source, posterCaption, posterSource, fig, posterFig }: Props) {
   const pairRatio = phones.reduce((sum, k) => sum + mediaRatio(k), 0);
   return (
     <div className="flex flex-col gap-2 tablet:flex-row tablet:items-start tablet:gap-3">
-      <div
+      <figure
         style={{ "--pair": pairRatio } as CSSProperties}
-        className="flex min-w-0 gap-[12px] tablet:shrink tablet:grow-(--pair) tablet:basis-[12px]"
+        className="flex min-w-0 flex-col gap-1 tablet:shrink tablet:grow-(--pair) tablet:basis-[12px]"
       >
-        {phones.map((key, i) => (
-          <Phone key={key} img={key} white={i === 1} delay={FIGURE_DELAY + revealDelay(i)} />
-        ))}
-      </div>
+        <div className="flex gap-[12px]">
+          {phones.map((key, i) => (
+            <Phone key={key} img={key} white={i === 1} delay={FIGURE_DELAY + revealDelay(i)} />
+          ))}
+        </div>
+        <FigCaption fig={fig} source={source}>
+          {caption}
+        </FigCaption>
+      </figure>
       <PairItem ratio={mediaRatio(poster)}>
-        <Media img={poster} sizes={SIZES_HALF} delay={FIGURE_DELAY + revealDelay(2)} />
+        <figure className="flex flex-col gap-1">
+          <Media img={poster} sizes={SIZES_HALF} delay={FIGURE_DELAY + revealDelay(2)} />
+          <FigCaption fig={posterFig} source={posterSource}>
+            {posterCaption}
+          </FigCaption>
+        </figure>
       </PairItem>
     </div>
   );
@@ -48,7 +67,10 @@ function Phone({ img, white, delay }: { img: string; white: boolean; delay: numb
     <div className="min-w-0 flex-1">
       <ImageReveal delay={delay}>
         <div
-          style={{ aspectRatio: `${entry.width} / ${entry.height}`, borderRadius: PHONE_RADIUS }}
+          style={{
+            aspectRatio: `${entry.width} / ${entry.height}`,
+            borderRadius: PHONE_RADIUS,
+          }}
           className={`relative w-full overflow-hidden ${white ? "bg-soroya-white" : ""}`}
         >
           <ContentImage

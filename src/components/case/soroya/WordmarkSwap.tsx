@@ -14,6 +14,8 @@ type Props = {
   /** images.ts key: the positive wordmark (black, shown 505px wide on white). */
   positive: string;
   caption?: ReactNode;
+  /** Right of the caption ("Guides: cap height, baseline, clear space"). */
+  source?: ReactNode;
   /** Figure number, set by the template (figureNumbers()). */
   fig?: number;
 };
@@ -26,7 +28,7 @@ const manifest: Record<string, Img> = images;
  * baseline and clear-space guides on both (decorative). The loop pauses on hover and keyboard
  * focus. Reduced motion: A only, with a button that switches to B and back (<SwapFrame>).
  */
-export function WordmarkSwap({ reversed, positive, caption, fig }: Props) {
+export function WordmarkSwap({ reversed, positive, caption, source, fig }: Props) {
   return (
     <figure className="flex min-w-0 flex-col gap-1">
       <ImageReveal>
@@ -36,7 +38,9 @@ export function WordmarkSwap({ reversed, positive, caption, fig }: Props) {
           b={<Layer img={positive} width={505} onWhite />}
         />
       </ImageReveal>
-      <FigCaption fig={fig}>{caption}</FigCaption>
+      <FigCaption fig={fig} source={source}>
+        {caption}
+      </FigCaption>
     </figure>
   );
 }
