@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { images, type Img } from "@/content/images";
 import { ContentImage } from "../ContentImage";
 import { ImagePlaceholder } from "../ImagePlaceholder";
+import { ImageReveal } from "../motion";
 import { AutoplayVideo } from "./AutoplayVideo";
-import { FadeIn } from "./FadeIn";
 
 export type MediaProps = {
   /** Key in src/content/images.ts, e.g. "nddHero" (or "images.nddHero"). src, poster and alt come from there. */
@@ -21,8 +21,16 @@ type Props = MediaProps & {
   priority?: boolean;
   /** The case study hero: 20px corners from 834 (other media 16). Below 834 all media are 12. */
   hero?: boolean;
-  /** Default true: fade in on first scroll into view. Off for the hero (above the fold, the LCP image). */
-  fade?: boolean;
+  /**
+   * Default true: <ImageReveal> (clip wipe + settle) when it scrolls into view, `delay` seconds
+   * after the section's body text. Off where something around it reveals instead (a <Figure>
+   * panel, the logo cards, a lightbox).
+   */
+  reveal?: boolean;
+  /** Seconds after it enters the viewport. Default FIGURE_DELAY: after the label, h2 and body. */
+  delay?: number;
+  /** Load-sequence step instead of a scroll reveal (the hero: 4). */
+  load?: number;
   /**
    * EXCEPTION, only for <BeforeAfter cover> (exploration 03): hold a fixed w × h frame and fill
    * it with object-fit: cover, centred. Every other media frame takes the file's own ratio.
@@ -55,7 +63,9 @@ export function Media({
   sizes,
   priority,
   hero = false,
-  fade = true,
+  reveal = true,
+  delay = FIGURE_DELAY,
+  load,
   cover = false,
   captionClassName = "font-mono text-meta",
   children,
@@ -103,14 +113,22 @@ export function Media({
     frame = isVideo ? <AutoplayVideo>{box}</AutoplayVideo> : box;
   }
 
-  // Overlays sit on the frame, so they share its box (and its fade).
-  const framed = (
+  // Overlays sit on the frame, so they share its box (and its reveal).
+  const body = (
     <div style={maxWidth ? { maxWidth } : undefined} className="relative w-full">
-      {frame}
-      {children}
+      {reveal ? (
+        <ImageReveal delay={delay} load={load} radius="var(--media-r)" className={revealRadius(hero)}>
+          {frame}
+          {children}
+        </ImageReveal>
+      ) : (
+        <>
+          {frame}
+          {children}
+        </>
+      )}
     </div>
   );
-  const body = fade ? <FadeIn>{framed}</FadeIn> : framed;
 
   if (!caption) return body;
   return (
@@ -125,6 +143,20 @@ export function Media({
 export function mediaRadius(hero = false) {
   return hero ? "rounded-media-sm tablet:rounded-media-hero" : "rounded-media-sm tablet:rounded-media";
 }
+
+/** The same corners for the reveal's clip (--media-r feeds <ImageReveal radius>). */
+function revealRadius(hero: boolean) {
+  return hero
+    ? "[--media-r:var(--radius-media-sm)] tablet:[--media-r:var(--radius-media-hero)]"
+    : "[--media-r:var(--radius-media-sm)] tablet:[--media-r:var(--radius-media)]";
+}
+
+/**
+ * Case study reveal order inside a section: label + h2 together, body text BODY_DELAY after,
+ * figures FIGURE_DELAY after (seconds, added to when each enters the viewport).
+ */
+export const BODY_DELAY = 0.1;
+export const FIGURE_DELAY = 0.2;
 
 /** Display widths of the case study column, for next/image `sizes`. */
 export const SIZES_FULL = "(min-width: 1194px) 1240px, 100vw";

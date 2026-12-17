@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ConsentBar } from "@/components/ConsentBar";
 import { FooterRow } from "@/components/Footer";
+import { Reveal } from "@/components/motion";
 import { NotFoundStyles } from "@/components/not-found/NotFoundStyles";
 import { OneScreenLayout } from "@/components/OneScreenLayout";
 import { Polaroid } from "@/components/not-found/Polaroid";
@@ -32,6 +33,10 @@ export const metadata: Metadata = {
  * (100cqh). Tablet: --ts scales the tops and the headline (the frame's content is 1080px tall with its margins).
  * Desktop: the whole 820px frame scales by --ds, centred in the content area.
  * Polaroid positions are their Figma card centres, so the card sits centred in its 150 × 196 box.
+ *
+ * Motion: load sequence ".404" (0), the headline (1), the sticky note with the way back (2). Each
+ * reveal sits inside its placed element, so the placement's own translate is untouched. The
+ * polaroids keep their drop-in.
  */
 
 const D0 = 1194;
@@ -122,7 +127,9 @@ export default function NotFound() {
           className={`${PLACED} font-mono text-meta text-muted tablet:-translate-x-1/2 tablet:text-label`}
           style={vars({ m: ["20px", 258], t: ["50%", 285], d: [lerp(597, 720), lerp(177, 188)] })}
         >
-          .404
+          <Reveal as="span" load={0} className="block">
+            .404
+          </Reveal>
         </p>
 
         <h1
@@ -139,9 +146,11 @@ export default function NotFound() {
         >
           {/* Line breaks: mobile wraps on its own (This page is / on a side / quest.);
               tablet "This page is on a / side quest."; desktop "This page is on a side / quest." */}
-          This page is on a <br className="hidden tablet:inline desktop:hidden" />
-          side <br className="hidden desktop:inline" />
-          quest.
+          <Reveal as="span" load={1} className="block">
+            This page is on a <br className="hidden tablet:inline desktop:hidden" />
+            side <br className="hidden desktop:inline" />
+            quest.
+          </Reveal>
         </h1>
 
         {shots.map((s, i) => (
@@ -155,13 +164,9 @@ export default function NotFound() {
           />
         ))}
 
-        <StickyNote
-          links={[
-            { label: "← Back home", href: "/" },
-            { label: "Read NIBSS Direct Debit →", href: "/work/ndd" },
-            { label: "Read TNS →", href: caseHref("tns"), tabletUp: true },
-          ]}
-          className={`${PLACED} [--note-tilt:-11.58deg] tablet:[--note-tilt:3deg] motion-safe:animate-drop-in`}
+        <Reveal
+          load={2}
+          className={`${PLACED} [--note-tilt:-11.58deg] tablet:[--note-tilt:3deg]`}
           style={{
             ...vars({
               m: [`calc(${mx(205.1)} - 108.5px)`, 428.4],
@@ -170,9 +175,16 @@ export default function NotFound() {
             }),
             /* Tablet: 36px under the two-line headline, as in the 834 frame. */
             "--t-t": "calc((326px + 38px) * var(--ts) + 1.9 * var(--h1-t))",
-            animationDelay: `${shots.length * STAGGER_MS}ms`,
           } as CSSProperties}
-        />
+        >
+          <StickyNote
+            links={[
+              { label: "← Back home", href: "/" },
+              { label: "Read NIBSS Direct Debit →", href: "/work/ndd" },
+              { label: "Read TNS →", href: caseHref("tns"), tabletUp: true },
+            ]}
+          />
+        </Reveal>
       </div>
       </div>
 

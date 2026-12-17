@@ -1,3 +1,6 @@
+import { ImageReveal } from "../motion";
+import { FIGURE_DELAY } from "./Media";
+
 type Colour = "amber" | "blue" | "green";
 
 /** Static class names so Tailwind sees them. Colour is never the only cue: everything is named. */
@@ -26,6 +29,7 @@ type Props = {
  * ≥ 834: three columns, who signs in → one door → same shell, with the foundation bar under them.
  * Below 834 it stacks top to bottom, the arrows pointing down. Each group and journey has a colour
  * AND its name; the role counts are worked out from the lists.
+ * A diagram: the panel wipes in like a figure (<ImageReveal>, 20px corners).
  */
 export function RoleFlow({
   groups,
@@ -45,6 +49,7 @@ export function RoleFlow({
 
   return (
     <figure className="flex flex-col gap-1.5">
+      <ImageReveal radius="20px" delay={FIGURE_DELAY}>
       <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-2 tablet:p-[28px]">
         <div className="grid grid-cols-1 gap-2 tablet:grid-cols-[minmax(0,1fr)_auto_minmax(120px,170px)_auto_minmax(0,1fr)] tablet:items-center">
           {/* Who signs in */}
@@ -109,6 +114,7 @@ export function RoleFlow({
           <p className="rounded-[12px] bg-surface-raised px-2 py-1.5 font-sans text-small text-text">{foundation}</p>
         )}
       </div>
+      </ImageReveal>
       {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
     </figure>
   );

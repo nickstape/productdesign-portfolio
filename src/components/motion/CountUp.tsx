@@ -21,8 +21,9 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
  * A number that counts up from 0 over 1.2s (easeEditorial) when it scrolls into view.
  * The server renders the final value, so it never reads 0 without JS. On the client it drops
  * to 0 only when the count starts (or while still below the fold, unseen).
- * Reduced motion: the final value, no counting. tabular-nums keeps the width steady, and
- * screen readers hear only the final value.
+ * Reduced motion: the final value, no counting. The box is the final value's own width (an
+ * invisible copy), with the counting number laid over it, so nothing around it moves while it
+ * counts and the last frame is exactly the text as set. Screen readers hear only the final value.
  */
 export function CountUp({ value, prefix = "", suffix = "", decimals, className = "", load }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -80,8 +81,13 @@ export function CountUp({ value, prefix = "", suffix = "", decimals, className =
     `${prefix}${n.toLocaleString("en-GB", { minimumFractionDigits: places, maximumFractionDigits: places })}${suffix}`;
 
   return (
-    <span ref={ref} className={`tabular-nums ${className}`}>
-      <span aria-hidden>{format(shown)}</span>
+    <span ref={ref} data-count className={`relative inline-block ${className}`}>
+      <span aria-hidden className="invisible">
+        {format(value)}
+      </span>
+      <span aria-hidden data-count-shown className="absolute top-0 left-0 whitespace-nowrap">
+        {format(shown)}
+      </span>
       <span className="sr-only">{format(value)}</span>
     </span>
   );

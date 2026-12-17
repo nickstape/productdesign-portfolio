@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
+import { RevealGroup, RevealItem } from "../motion";
 
-/** Colour swatches built in HTML (Figma 1 Dec H2OPE "Palette"): 2 columns below 834, 4 from 834. */
+/** Colour swatches built in HTML (Figma 1 Dec H2OPE "Palette"): 2 columns below 834, 4 from 834. Revealed one after another. */
 export function Swatches({ children }: { children: ReactNode }) {
-  return <ul className="grid grid-cols-2 gap-1.5 tablet:grid-cols-4">{children}</ul>;
+  return (
+    <RevealGroup as="ul" className="grid grid-cols-2 gap-1.5 tablet:grid-cols-4">
+      {children}
+    </RevealGroup>
+  );
 }
 
 type Props = {
@@ -18,7 +23,8 @@ type Props = {
 /** A filled swatch, 180px tall from 834: the name (Instrument Sans 16), then "en · #HEX" (mono 12). */
 export function Swatch({ name, en, hex, ink }: Props) {
   return (
-    <li
+    <RevealItem
+      as="li"
       style={{ background: hex, color: ink ?? contrastInk(hex) }}
       className="flex h-[140px] flex-col justify-end gap-0.5 rounded-card p-2 tablet:h-[180px] tablet:p-[20px]"
     >
@@ -26,7 +32,7 @@ export function Swatch({ name, en, hex, ink }: Props) {
       <p className="font-mono text-meta">
         {en} · {hex}
       </p>
-    </li>
+    </RevealItem>
   );
 }
 

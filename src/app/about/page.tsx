@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ContentImage } from "@/components/ContentImage";
 import { Label } from "@/components/Label";
+import { LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { loadDelay, REVEAL } from "@/lib/motion";
 import { SideQuestsGallery } from "@/components/SideQuestsGallery";
 import { bio, experience, gallery, mobileIntro } from "@/content/about";
 
@@ -23,7 +25,13 @@ export const metadata: Metadata = pageMetadata({
  * Below 1194 they stack: at 834 the bio fills the 738 column and experience is 698.
  * < 834: the mobile intro, then the gallery, then experience.
  * Words in content/about.ts.
+ * Motion: load sequence label (0), H1 lines (1), then each bio paragraph (2, 3…), the < 834 intro
+ * and the ≥ 834 bio alike; the gallery reveals as one block as it scrolls in, and each slide
+ * wipes in as it enters (<SideQuestsGallery>). Experience: its label, then the roles one after
+ * another (<RevealGroup>), as it scrolls in; EXPERIENCE_DELAY starts it with the first bio
+ * paragraph where it sits beside the bio on the first screen (≥ 834).
  */
+const EXPERIENCE_DELAY = loadDelay(2);
 const fluid = (a: number, b: number) =>
   `clamp(${Math.min(a, b)}px, calc(${a}px + ${((b - a) / 246).toFixed(5)} * (100vw - 1194px)), ${Math.max(a, b)}px)`;
 
@@ -43,37 +51,48 @@ export default function Page() {
       {/* DOM order is the desktop order (bio, experience, gallery). < 834 the gallery moves up
           between the intro and experience (Figma "Mobile — About"). */}
       <div
-        data-enter
         style={columns}
         className="flex flex-col gap-5 desktop:grid desktop:grid-cols-[minmax(0,var(--bio-w))_minmax(0,var(--exp-w))] desktop:items-start desktop:gap-x-(--about-gap) desktop:gap-y-6"
       >
         <div className="max-tablet:order-1">
           {/* ≥ 834: the bio (Instrument Sans 19). */}
           <div className="hidden max-w-[660px] flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-text tablet:flex tablet:max-w-none">
-            {bio.map((p) => (
-              <p key={p}>{p}</p>
+            {bio.map((p, i) => (
+              <Reveal as="p" key={p} load={2 + i}>
+                {p}
+              </Reveal>
             ))}
           </div>
 
           {/* < 834: label, headline and shorter bio. */}
           <div className="tablet:hidden">
-            <Label className="text-meta!">{mobileIntro.label}</Label>
-            <h1 className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text">
-              {mobileIntro.headline}
-            </h1>
+            <Reveal load={0}>
+              <Label className="text-meta!">{mobileIntro.label}</Label>
+            </Reveal>
+            <LineReveal
+              as="h1"
+              load={1}
+              text={mobileIntro.headline}
+              className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
+            />
             <div className="mt-3 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
-              {mobileIntro.bio.map((p) => (
-                <p key={p}>{p}</p>
+              {mobileIntro.bio.map((p, i) => (
+                <Reveal as="p" key={p} load={2 + i}>
+                  {p}
+                </Reveal>
               ))}
             </div>
           </div>
         </div>
 
         <section className="max-tablet:order-3 tablet:max-w-[698px] desktop:max-w-none">
-          <Label as="h2" className="mb-2">experience</Label>
-          <ul>
+          <Reveal delay={EXPERIENCE_DELAY}>
+            <Label as="h2" className="mb-2">experience</Label>
+          </Reveal>
+          <RevealGroup as="ul" delay={EXPERIENCE_DELAY + REVEAL.stagger}>
             {experience.map((item) => (
-              <li
+              <RevealItem
+                as="li"
                 key={item.name}
                 className="flex items-baseline justify-between gap-2 border-t border-line py-2"
               >
@@ -88,12 +107,12 @@ export default function Page() {
                 >
                   {item.years}
                 </p>
-              </li>
+              </RevealItem>
             ))}
-          </ul>
+          </RevealGroup>
         </section>
 
-        <section aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
+        <Reveal as="section" aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
           <div className="mb-2 flex items-baseline justify-between">
             <Label as="h2">side quests gallery</Label>
             <p aria-hidden="true" className="font-mono text-meta text-accent tablet:hidden">
@@ -114,7 +133,7 @@ export default function Page() {
               />
             ))}
           />
-        </section>
+        </Reveal>
       </div>
     </div>
   );

@@ -86,16 +86,8 @@
   --breakpoint-tablet: 52.125rem;  /* 834px */
   --breakpoint-desktop: 74.625rem; /* 1194px */
 
-  /* Page load: each block of [data-enter] fades up 8px, 40ms apart (rules at the end of this file). */
-  --animate-enter: enter 300ms ease-out backwards;
-  @keyframes enter {
-    from {
-      opacity: 0;
-      translate: 0 8px;
-    }
-  }
-
-  /* Footer wordmark: rises once from the clip edge (0.9765em = line box 1.55 × visible 0.63). */
+  /* Footer wordmark: rises once from the clip edge (0.9765em = line box 1.55 × visible 0.63).
+     About only; Home and the case studies use <Rise> (Scroll reveals, below). */
   --animate-wordmark-rise: wordmark-rise 600ms ease-out backwards;
   @keyframes wordmark-rise {
     from {
@@ -356,24 +348,6 @@
    No scroll-linked or parallax effects on touch devices (Home's tag drift is mouse-only).
    ========================================================================== */
 
-/* Page load: direct children of [data-enter] fade up 8px, 40ms apart (capped at the 9th block,
-   which is below the fold anyway). `backwards` fill: once done, the blocks keep no transform, so
-   no stacking contexts are left behind to trap the tag and reading-card popovers. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-enter] > * {
-    animation: var(--animate-enter);
-    animation-delay: calc(var(--enter-i, 8) * 40ms);
-  }
-  [data-enter] > :nth-child(1) { --enter-i: 0; }
-  [data-enter] > :nth-child(2) { --enter-i: 1; }
-  [data-enter] > :nth-child(3) { --enter-i: 2; }
-  [data-enter] > :nth-child(4) { --enter-i: 3; }
-  [data-enter] > :nth-child(5) { --enter-i: 4; }
-  [data-enter] > :nth-child(6) { --enter-i: 5; }
-  [data-enter] > :nth-child(7) { --enter-i: 6; }
-  [data-enter] > :nth-child(8) { --enter-i: 7; }
-}
-
 /* Tag → case study (Home <ViewTransition>, TAG_DISSOLVE in src/content/home-tags.ts): a 300ms
    dissolve. Home's snapshot fades out while the page underneath crossfades to the case study. */
 ::view-transition-old(.tag-dissolve) {
@@ -403,17 +377,6 @@
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
-  }
-}
-
-/* Case study images fade in as they scroll into view (<FadeIn>). Only when scripts run, so the
-   images never stay hidden without JS. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-fade] {
-    transition: opacity 400ms ease-out;
-  }
-  [data-fade]:not([data-shown]) {
-    opacity: 0;
   }
 }
 
@@ -451,16 +414,29 @@
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   /* <Reveal>, <RevealItem>: fade up 24px. Group items add 0.08s each, capped at the 6th. */
-  :is([data-reveal="fade"], [data-reveal="group"] > [data-reveal-item]) {
+  :is([data-reveal="fade"], [data-reveal="group"] > [data-reveal-item], [data-reveal="group"] > [data-reveal-pass] > [data-reveal-item]) {
     transition:
       opacity var(--duration-reveal-text) var(--ease-editorial),
       translate var(--duration-reveal-text) var(--ease-editorial);
     transition-delay: calc(var(--reveal-delay, 0s) + var(--reveal-i, 0) * var(--reveal-stagger));
   }
   html.js [data-reveal="fade"]:not([data-revealed]),
-  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item],
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-pass] > [data-reveal-item] {
     opacity: 0;
     translate: 0 var(--reveal-distance-text);
+  }
+
+  /* <Rise> (the footer wordmark): up 40px and in over 0.9s. */
+  [data-reveal="rise"] {
+    transition:
+      opacity var(--duration-reveal-image) var(--ease-editorial),
+      translate var(--duration-reveal-image) var(--ease-editorial);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  html.js [data-reveal="rise"]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 var(--reveal-distance-image);
   }
 
   /* <ImageReveal>: clip wipe up from 12%, image settles from 1.06. */
@@ -504,11 +480,12 @@
 /* Reduced motion: no movement. Things just appear (opacity, 0.2s). !important beats the
    site-wide 0.01ms rule above for these elements only. */
 @media (prefers-reduced-motion: reduce) {
-  :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="group"] > [data-reveal-item]) {
+  :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="rise"], [data-reveal="group"] > [data-reveal-item], [data-reveal="group"] > [data-reveal-pass] > [data-reveal-item]) {
     transition: opacity 0.2s linear !important;
   }
-  html.js :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"]):not([data-revealed]),
-  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+  html.js :is([data-reveal="fade"], [data-reveal="image"], [data-reveal="line"], [data-reveal="rise"]):not([data-revealed]),
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-item],
+  html.js [data-reveal="group"]:not([data-revealed]) > [data-reveal-pass] > [data-reveal-item] {
     opacity: 0;
   }
 }
@@ -526,7 +503,7 @@ html:is([data-intro="pending"], [data-intro="play"]) {
 }
 
 html:is([data-intro="pending"], [data-intro="play"])
-  :is(header:has(~ #main), #main ~ footer, [data-consent], [data-home] [data-enter] > :not([data-home-tags])) {
+  :is(header:has(~ #main), #main ~ footer, [data-consent], [data-home] [data-home-column] > :not([data-home-tags])) {
   opacity: var(--intro-fade);
 }
 
@@ -540,9 +517,18 @@ html[data-intro="pending"] [data-home-tags] {
   opacity: 0;
 }
 
-/* The intro replaces the tags' fade-up ([data-enter]). */
-html[data-intro] [data-home] [data-home-tags] {
-  animation: none;
+/* The intro replaces Home's load sequence (<Reveal load>, <LineReveal>, <ImageReveal>, the
+   wordmark's <Rise>): no reveal moves or transitions, so the --intro-fade above runs unsmeared,
+   and the tags, which fly in, show from the start. */
+html[data-intro] :is([data-reveal], [data-reveal-item], [data-line], [data-reveal-inner]) {
+  translate: none !important;
+  scale: none !important;
+  clip-path: none !important;
+  transition: none !important;
+}
+
+html[data-intro] [data-home-tags] [data-reveal] {
+  opacity: 1 !important;
 }
 
 /* Tags above everything; nothing reacts to the pointer. Window listeners still get the click

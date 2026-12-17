@@ -106,7 +106,7 @@ export default function MotionStyleguidePage() {
 
       <Spacer />
 
-      <Panel label="count up" note="<CountUp value prefix? suffix?>: 0 → value over 1.2s, tabular-nums. Final value in the server HTML.">
+      <Panel label="count up" note="<CountUp value prefix? suffix?>: 0 → value over 1.2s, in a box the final value's own width (nothing moves). Final value in the server HTML.">
         <Replay>
           <div className="flex flex-wrap gap-6">
             <p className="flex flex-col gap-0.5">

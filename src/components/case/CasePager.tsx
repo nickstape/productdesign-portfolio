@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { revealDelay } from "@/lib/motion";
+import { Reveal } from "../motion";
 
 export type PagerCard = {
   /** Mono label without the arrow, e.g. "previous · case study 01", "all work". */
@@ -21,11 +23,13 @@ const TITLE = "font-display text-pager-title text-text";
  * from 834 (16px apart), stacked below. Green mono label, Space Grotesk 24 title; the whole card is
  * the link. The cards come from the case study's frontmatter (`pager`, or built from `next`).
  * (Figma sets the right-hand card's text flush right; the site keeps text left-aligned.)
+ * Motion: each card is one <Reveal> as it scrolls in, the second 0.08s after the first. The card
+ * fills its wrapper (h-full), so the pair stays equal height.
  */
 export function CasePager({ cards }: { cards: PagerCard[] }) {
   return (
     <nav aria-label="More case studies" className="grid gap-2 tablet:grid-cols-2">
-      {cards.map((c) => {
+      {cards.map((c, i) => {
         const order = c.mobileFirst ? "order-first tablet:order-none" : "";
         const body = (
           <>
@@ -38,14 +42,18 @@ export function CasePager({ cards }: { cards: PagerCard[] }) {
             <span className={TITLE}>{c.title}</span>
           </>
         );
-        return c.href ? (
-          <Link key={c.label} href={c.href} className={`${order} ${CARD} transition-colors hover:bg-surface-raised`}>
-            {body}
-          </Link>
-        ) : (
-          <div key={c.label} aria-disabled="true" className={`${order} cursor-default ${CARD}`}>
-            {body}
-          </div>
+        return (
+          <Reveal key={c.label} delay={revealDelay(i)} className={order}>
+            {c.href ? (
+              <Link href={c.href} className={`h-full ${CARD} transition-colors hover:bg-surface-raised`}>
+                {body}
+              </Link>
+            ) : (
+              <div aria-disabled="true" className={`h-full cursor-default ${CARD}`}>
+                {body}
+              </div>
+            )}
+          </Reveal>
         );
       })}
     </nav>

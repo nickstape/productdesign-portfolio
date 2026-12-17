@@ -12,6 +12,8 @@ type Props = {
   /** Load-sequence step (the hero image is step 3). */
   load?: number;
   className?: string;
+  /** Classes for the inner (scaling) wrapper, e.g. sizing rules that target the image itself. */
+  innerClassName?: string;
 };
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  * from scale 1.06 to 1, over 0.9s. Same radius as the image. The image keeps its real aspect
  * ratio; this adds no box, padding or tint. Under reduced motion it only fades (0.2s).
  */
-export function ImageReveal({ children, radius = "var(--radius-media)", delay = 0, load, className = "" }: Props) {
+export function ImageReveal({ children, radius = "var(--radius-media)", delay = 0, load, className = "", innerClassName }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const revealed = useReveal(ref, { load });
   return (
@@ -30,7 +32,9 @@ export function ImageReveal({ children, radius = "var(--radius-media)", delay = 
       className={className}
       style={{ ...revealStyle(delay, load), "--reveal-radius": radius } as CSSProperties}
     >
-      <div data-reveal-inner>{children}</div>
+      <div data-reveal-inner className={innerClassName}>
+        {children}
+      </div>
     </div>
   );
 }

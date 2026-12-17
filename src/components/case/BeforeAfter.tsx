@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Figure } from "./Figure";
-import { SIZES_HALF } from "./Media";
+import { revealDelay } from "@/lib/motion";
+import { FIGURE_DELAY, SIZES_HALF } from "./Media";
 
 type Props = {
   /** Manifest keys (image or video). */
@@ -25,6 +26,7 @@ type Props = {
 /**
  * Figma 1 Dec before/after (explorations 2 and 3): two <Figure> panels side by side from 834
  * (16px apart), stacked below (Before first). Each panel centres its media at up to w px.
+ * Both panels wipe in, After 0.08s after Before.
  */
 export function BeforeAfter({
   before,
@@ -39,8 +41,8 @@ export function BeforeAfter({
 }: Props) {
   return (
     <div className="grid items-start gap-2 tablet:grid-cols-2">
-      <Figure img={before} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={beforeLabel} caption={beforeCaption} />
-      <Figure img={after} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={afterLabel} caption={afterCaption} />
+      <Figure img={before} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={beforeLabel} caption={beforeCaption} delay={FIGURE_DELAY} />
+      <Figure img={after} w={w} h={h} maxWidth={w} cover={cover} sizes={SIZES_HALF} label={afterLabel} caption={afterCaption} delay={FIGURE_DELAY + revealDelay(1)} />
     </div>
   );
 }

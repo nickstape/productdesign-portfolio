@@ -29,6 +29,9 @@ const PILL =
  * the region only grows downwards.
  * Expanded: "Show less ↑" and "↑ Back to top" after the last section.
  * Without JavaScript the detail is simply open (the collapse rules need `scripting: enabled`).
+ * Fully open (height auto), it stops clipping, so a section's last block, which sits 24px low
+ * until it reveals, isn't held under the clip edge where it could never reach its 20% trigger.
+ * Each section reveals as it scrolls in, not the whole region at once.
  */
 export function Detail({ nav, inside, headlines, children }: Props) {
   const { expanded, instant, setExpanded } = useCaseNav();
@@ -42,15 +45,21 @@ export function Detail({ nav, inside, headlines, children }: Props) {
     if (!el) return;
     if (first.current) {
       first.current = false;
-      if (expanded) el.style.height = "auto"; // opened before hydration finished (hash link)
+      if (expanded) {
+        // opened before hydration finished (hash link)
+        el.style.height = "auto";
+        el.style.overflow = "visible";
+      }
       return;
     }
+    el.style.overflow = ""; // clip again while the height animates (back to the class)
     const teaser = parseFloat(getComputedStyle(el).getPropertyValue("--teaser-h")) || 480;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = el.getBoundingClientRect().height;
     const to = expanded ? el.scrollHeight : teaser;
     const done = () => {
       el.style.height = expanded ? "auto" : ""; // collapsed: back to the --teaser-h class
+      el.style.overflow = expanded ? "visible" : "";
     };
     if (instant || reduce || from === to) {
       el.style.transition = "none";

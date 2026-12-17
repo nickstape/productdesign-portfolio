@@ -20,6 +20,9 @@ import { pageMetadata } from "@/lib/seo";
  *    blocks before <Detail> (e.g. <SummaryCards>, <KeyDecision>).
  * 3. <Detail>: every remaining section, collapsed to a teaser behind "Read the full case study".
  * 4. <CasePager> nav cards, then the site footer.
+ * Motion (src/components/motion): the first screen is a load sequence (kicker 0, H1 lines 1,
+ * lede 2, facts row 3, hero 4); everything after it reveals as it scrolls in (<Section>, the
+ * summary blocks, <CasePager>, the footer). The sidebar and jump bar never animate in.
  * Navigation: ≥ 1194 <CaseSidebar> (fixed at x 38); below, <JumpBar> + bottom sheet. Both read the
  * MDX through getToc() and share state through <CaseNavProvider>.
  * Content column: x 270 at 1194, 294 at 1440 (1098 wide), 340 at 1920 (--case-left), 48px from
@@ -47,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
  */
 export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   return (
-    <div data-case data-enter className="relative pb-4">
+    <div data-case className="relative pb-4">
       <Suspense>
         <CaseStudy params={params} />
       </Suspense>

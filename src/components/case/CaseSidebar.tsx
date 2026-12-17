@@ -1,6 +1,8 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { useId, useState, type MouseEvent } from "react";
+import { REVEAL } from "@/lib/motion";
 import type { TocItem } from "@/lib/case-toc";
 import { footerFadeClass, useFooterInView } from "../useFooterInView";
 import { useCaseNav } from "./CaseNav";
@@ -15,12 +17,31 @@ const ROW =
 const IDLE = "text-copy hover:bg-surface-raised hover:text-text";
 
 /**
+ * The 2px green marker at the left edge of the current row. One shared layoutId, so when the
+ * scroll-spy moves on it slides to the new row (0.3s, easeEditorial); instant with reduced
+ * motion. Decorative: aria-current already names the current row.
+ */
+function Marker() {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      layoutId="case-nav-marker"
+      aria-hidden="true"
+      transition={{ duration: reduce ? 0 : 0.3, ease: REVEAL.ease }}
+      className="pointer-events-none absolute top-[8px] bottom-[8px] left-0 w-[2px] rounded-full bg-accent"
+    />
+  );
+}
+
+/**
  * Desktop (≥ 1194) case study sidebar, Figma "Sidebar · case study" (3826:2361): fixed at x 38,
  * y 114, 200 wide. The summary items, then ONE expandable parent (<Detail nav>, e.g. "The
  * solution", Figma "Case study nav / Parent (expandable)") whose children are the detail sections,
  * indented 16px in Instrument Sans 14. The parent opens by itself when one of its sections is in
  * view. Choosing a detail section while the detail is collapsed opens it first, then scrolls.
  * It never moves; it fades out (200ms, inert) while the footer wordmark is in view.
+ * The current row carries the sliding <Marker> (the collapsed parent does, while the current
+ * section is hidden inside it).
  */
 export function CaseSidebar() {
   const { toc, active, goTo } = useCaseNav();
@@ -49,6 +70,7 @@ export function CaseSidebar() {
           aria-current={current ? "location" : undefined}
           className={`${ROW} font-sans ${nested ? "text-toc-sub" : "text-toc"} ${current ? "text-accent" : IDLE}`}
         >
+          {current && <Marker />}
           {it.label}
         </a>
       </li>
@@ -56,7 +78,9 @@ export function CaseSidebar() {
   };
 
   return (
-    <nav
+    <motion.nav
+      layoutRoot
+      layoutScroll
       aria-label="On this page"
       inert={hidden}
       className={`fixed top-[114px] left-[38px] z-20 hidden max-h-[calc(100dvh-140px)] w-[200px] overflow-y-auto [scrollbar-width:none] desktop:block ${footerFadeClass(hidden)}`}
@@ -71,6 +95,7 @@ export function CaseSidebar() {
             onClick={() => setOpen((o) => !o)}
             className={`${ROW} justify-between font-sans text-toc ${inDetail && !open ? "text-accent" : IDLE}`}
           >
+            {inDetail && !open && <Marker />}
             {toc.detailNav}
             <Chevron open={open} />
           </button>
@@ -79,7 +104,7 @@ export function CaseSidebar() {
           </ul>
         </li>
       </ul>
-    </nav>
+    </motion.nav>
   );
 }
 

@@ -23,7 +23,7 @@ export function Popup({ label, title, img, w = 1152, h = 720 }: Props) {
   if (!entry || !hasFile(entry)) return null;
   return (
     <PopupDialog label={label} title={title}>
-      <Media img={img} w={w} h={h} sizes={SIZES_FULL} />
+      <Media img={img} w={w} h={h} sizes={SIZES_FULL} reveal={false} />
     </PopupDialog>
   );
 }

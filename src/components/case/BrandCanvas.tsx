@@ -1,9 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { images, type Img } from "@/content/images";
+import { REVEAL, revealDelay } from "@/lib/motion";
 import { ContentImage } from "../ContentImage";
+import { ImageReveal, Reveal, RevealGroup, RevealItem } from "../motion";
 import { ImagePlaceholder } from "../ImagePlaceholder";
 import { SectionLabel } from "../SectionLabel";
 import { AutoplayVideo } from "./AutoplayVideo";
+import { BODY_DELAY } from "./Media";
 
 /** Every tile is 269 wide in Figma; `h` is its Figma height, so the masonry keeps its rhythm. */
 type Tile =
@@ -35,13 +38,18 @@ const VIDEO = /\.(mp4|webm|mov)$/i;
  * scroller instead, running to the screen's right edge, tiles 78% wide so the next one's edge shows, 12px apart, snapping one tile at
  * a time; the scroll doesn't chain to the page. Same DOM at every size: the column wrappers are
  * `display: contents` in the scroller.
+ * Motion: the label reveals, then the tiles one after another (<RevealGroup>, in Figma order,
+ * column by column; the column wrappers are [data-reveal-pass]), and each image tile also wipes
+ * in (<ImageReveal>) when it enters, so tiles scrolled in sideways below 1194 wipe in then.
  */
 export function BrandCanvas({ id, label = "brand canvas", columns, caption }: Props) {
   return (
     <section id={id} tabIndex={id ? -1 : undefined} aria-label="Brand canvas" className="flex scroll-mt-(--case-scroll-offset) flex-col gap-2.5 focus:outline-none">
-      <SectionLabel>{label}</SectionLabel>
+      <Reveal>
+        <SectionLabel>{label}</SectionLabel>
+      </Reveal>
       <figure className="flex flex-col gap-2">
-        <div
+        <RevealGroup
           // Below 1194 it scrolls sideways: keyboard users can focus and arrow through it.
           tabIndex={0}
           role="group"
@@ -49,40 +57,48 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption }: Pr
           className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-[12px] overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
         >
           {columns.map((col, c) => (
-            <div key={c} className="contents desktop:flex desktop:flex-col desktop:gap-1">
+            <div key={c} data-reveal-pass className="contents desktop:flex desktop:flex-col desktop:gap-1">
               {col.map((tile, t) => (
-                <TileView key={t} tile={tile} />
+                <TileView key={t} tile={tile} index={columns.slice(0, c).reduce((n, cc) => n + cc.length, 0) + t} />
               ))}
             </div>
           ))}
-        </div>
-        {caption && <figcaption className="font-mono text-meta text-muted">{caption}</figcaption>}
+        </RevealGroup>
+        {caption && (
+          <Reveal as="figcaption" delay={BODY_DELAY} className="font-mono text-meta text-muted">
+            {caption}
+          </Reveal>
+        )}
       </figure>
     </section>
   );
 }
 
-function TileView({ tile }: { tile: Tile }) {
+/** `index`: the tile's place in Figma order, for its stagger (capped at the 6th, as in a group). */
+function TileView({ tile, index }: { tile: Tile; index: number }) {
   // Scroller: 78% wide, one shared height. Masonry (≥ 1194): full column width at the Figma ratio.
-  const style = { "--tile-ratio": `${TILE_W} / ${tile.h}` } as CSSProperties;
+  const style = {
+    "--tile-ratio": `${TILE_W} / ${tile.h}`,
+    "--reveal-i": Math.min(index, REVEAL.staggerCap - 1),
+  } as CSSProperties;
   const box =
     "relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[6px] h-[360px] tablet:h-[440px] desktop:h-auto desktop:w-full desktop:aspect-(--tile-ratio)";
 
   if ("palette" in tile) {
     return (
-      <div style={style} className={`${box} flex`} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
+      <RevealItem style={style} className={`${box} flex`} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
         {tile.palette.map((c) => (
           <span key={c} style={{ background: c }} className="h-full flex-1" />
         ))}
-      </div>
+      </RevealItem>
     );
   }
 
   if ("tagline" in tile) {
     return (
-      <div style={{ ...style, background: tile.colour }} className={`${box} flex items-center p-3`}>
+      <RevealItem style={{ ...style, background: tile.colour }} className={`${box} flex items-center p-3`}>
         <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
-      </div>
+      </RevealItem>
     );
   }
 
@@ -109,8 +125,10 @@ function TileView({ tile }: { tile: Tile }) {
     );
   }
   return (
-    <div style={style} className={box}>
-      {media}
-    </div>
+    <RevealItem style={style} className={box}>
+      <ImageReveal radius="6px" delay={revealDelay(index)} className="absolute inset-0" innerClassName="relative size-full">
+        {media}
+      </ImageReveal>
+    </RevealItem>
   );
 }

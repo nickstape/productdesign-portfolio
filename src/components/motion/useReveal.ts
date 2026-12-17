@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type RefObject } from "react";
+import { createContext, useEffect, useState, type CSSProperties, type RefObject } from "react";
 import { loadDelay, REVEAL } from "@/lib/motion";
+
+/**
+ * True inside a <Reveal> or <RevealGroup>. A text reveal nested in another then renders as a
+ * plain element, so nothing fades up twice (e.g. a markdown list inside a card that is itself a
+ * group item). <ImageReveal> and <Rise> ignore it: a wipe inside a fading card is intended.
+ */
+export const InsideReveal = createContext(false);
 
 type Options = {
   /** Step in the first-screen load sequence (0 = label, 1 = h1, 2 = lede, 3 = hero). Set it
