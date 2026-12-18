@@ -52,13 +52,18 @@ const FINE_HOVER = "(hover: hover) and (pointer: fine)";
 
 /* ---- Living tags: after the intro, ≥ 834px, motion allowed ---- */
 
-/** Drift: the largest offset in px (the two sines below add up to at most this). */
-const DRIFT_PX = 4;
+/** Drift: the largest offset in px on each axis (one sine per axis). */
+const DRIFT_AXIS = 2.8;
 /** Drift loop length in ms, picked per tag in this range so no two move in step. */
 const DRIFT_PERIOD: [number, number] = [6000, 9000];
 /** Lean away from the cursor: the largest offset in px, and the cursor distance where it fades to 0. */
 const LEAN_PX = 6;
 const LEAN_RADIUS = 320;
+/** Drift and lean together never take a tag further than this from its resting place: the lean
+    gives way, the drift doesn't. */
+const LIVING_MAX_PX = 6;
+/** A tag whose card closes eases from where it held back onto its living path over this. */
+const RESUME_MS = 300;
 /** Lean spring (mass 1), settling in about 300ms with a hint of overshoot. */
 const SPRING_K = 170;
 const SPRING_C = 22;
@@ -70,13 +75,28 @@ const LIVING_QUERY = "(min-width: 52.125rem) and (prefers-reduced-motion: no-pre
 const LEAN_QUERY = "(hover: hover) and (pointer: fine)";
 
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/**
+ * How much of the lean (lx, ly) fits on top of the drift (dx, dy) inside LIVING_MAX_PX: 1 when it
+ * all fits, less when it would pass the cap. The drift alone never does (at most 2.8 × √2 ≈ 4).
+ */
+function leanShare(dx: number, dy: number, lx: number, ly: number): number {
+  const max2 = LIVING_MAX_PX * LIVING_MAX_PX;
+  const ll = lx * lx + ly * ly;
+  if (ll === 0 || (dx + lx) ** 2 + (dy + ly) ** 2 <= max2) return 1;
+  // |d + s·l| = max, solved for s.
+  const dl = dx * lx + dy * ly;
+  const dd = dx * dx + dy * dy;
+  return Math.max(0, (-dl + Math.sqrt(Math.max(0, dl * dl - ll * (dd - max2)))) / ll);
+}
 
 type Live = {
   li: HTMLElement;
   /** The wrapper that moves (transform only); the <li> keeps its place for measuring. */
   body: HTMLElement;
   square: HTMLElement | null;
-  /** Drift clock in ms: stands still while the tag is hovered, so it resumes without a jump. */
+  /** Drift clock in ms: stands still while the tag holds, so it resumes without a jump. */
   t: number;
   px: number;
   py: number;
@@ -87,16 +107,23 @@ type Live = {
   vx: number;
   vy: number;
   hovered: boolean;
+  /** Last offset written, the pose it holds while its card is open, and when it let go. */
+  x: number;
+  y: number;
+  held: { x: number; y: number } | null;
+  resumeAt: number;
   blink?: ReturnType<typeof setTimeout>;
 };
 
 /**
- * The tags' "living" state: a slow 6–9s drift of up to 4px each, out of step, the corner squares
- * blinking now and then, and, with a mouse, a spring lean of up to 6px away from the cursor. A
- * hovered tag holds still (its card opens steadily). Starts once <HomeIntro> is over, pauses
+ * The tags' "living" state: a slow 6–9s drift of ±2.8px per axis, out of step, the corner squares
+ * blinking now and then, and, with a mouse, a spring lean away from the cursor. Drift and lean
+ * together stay within 6px of the resting place. A tag whose card is open (`openRef`, however it
+ * opened) or that is under the mouse holds still, so the card never moves under the reader; when
+ * it closes the tag eases back onto its path over 300ms. Starts once <HomeIntro> is over, pauses
  * while the tab is hidden, never runs with reduced motion or below 834px. Transform and opacity only.
  */
-function useLivingTags(ref: RefObject<HTMLElement | null>) {
+function useLivingTags(ref: RefObject<HTMLElement | null>, openRef: RefObject<number | null>) {
   useEffect(() => {
     const field = ref.current;
     if (!field) return;
@@ -121,6 +148,10 @@ function useLivingTags(ref: RefObject<HTMLElement | null>) {
           vx: 0,
           vy: 0,
           hovered: false,
+          x: 0,
+          y: 0,
+          held: null,
+          resumeAt: -Infinity,
         },
       ];
     });
@@ -135,14 +166,19 @@ function useLivingTags(ref: RefObject<HTMLElement | null>) {
       const dt = Math.min(now - (last || now), 50);
       last = now;
       const s = dt / 1000;
-      for (const tag of tags) {
-        // Lean target: away from the cursor, stronger the nearer it is. A hovered tag holds.
-        let tx = tag.lx;
-        let ty = tag.ly;
-        if (!tag.hovered) {
+      tags.forEach((tag, i) => {
+        const holding = tag.hovered || openRef.current === i;
+        if (holding && !tag.held) {
+          tag.held = { x: tag.x, y: tag.y };
+          tag.vx = tag.vy = 0; // no fling when it lets go
+        }
+        if (!holding && tag.held && tag.resumeAt < 0) tag.resumeAt = now;
+        if (holding) tag.resumeAt = -Infinity;
+        if (!holding) {
           tag.t += dt;
-          tx = 0;
-          ty = 0;
+          // Lean target: away from the cursor, stronger the nearer it is.
+          let tx = 0;
+          let ty = 0;
           if (cursor && leanMq.matches) {
             const r = tag.li.getBoundingClientRect();
             const dx = r.left + r.width / 2 - cursor.x;
@@ -159,25 +195,41 @@ function useLivingTags(ref: RefObject<HTMLElement | null>) {
           tag.lx += tag.vx * s;
           tag.ly += tag.vy * s;
         }
-        // Two sines on their own periods: a loose loop, never more than DRIFT_PX from home.
-        const half = DRIFT_PX / Math.SQRT2;
-        const dx = half * Math.sin((tag.t / tag.px) * Math.PI * 2 + tag.phase[0]);
-        const dy = half * Math.sin((tag.t / tag.py) * Math.PI * 2 + tag.phase[1]);
-        tag.body.style.transform = `translate3d(${(dx + tag.lx).toFixed(2)}px, ${(dy + tag.ly).toFixed(2)}px, 0)`;
-      }
+        // One sine per axis on its own period: a loose loop, ±2.8px each way.
+        const dx = DRIFT_AXIS * Math.sin((tag.t / tag.px) * Math.PI * 2 + tag.phase[0]);
+        const dy = DRIFT_AXIS * Math.sin((tag.t / tag.py) * Math.PI * 2 + tag.phase[1]);
+        const share = leanShare(dx, dy, tag.lx, tag.ly);
+        let x = dx + tag.lx * share;
+        let y = dy + tag.ly * share;
+        if (tag.held) {
+          // Holding: stay put. Let go: ease from the held pose onto the path (both within the cap,
+          // so every step between them is too).
+          const p = holding ? 0 : Math.min((now - tag.resumeAt) / RESUME_MS, 1);
+          const e = easeInOut(p);
+          x = tag.held.x + (x - tag.held.x) * e;
+          y = tag.held.y + (y - tag.held.y) * e;
+          if (p >= 1) {
+            tag.held = null;
+            tag.resumeAt = -Infinity;
+          }
+        }
+        tag.x = x;
+        tag.y = y;
+        tag.body.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      });
       frame = requestAnimationFrame(tick);
     };
 
-    const blink = (tag: Live) => {
+    const blink = (tag: Live, i: number) => {
       tag.blink = setTimeout(() => {
         // Not while the tag is open (its square is the light "open" square then).
-        if (!tag.hovered && !tag.li.matches(":focus-within")) {
+        if (!tag.hovered && openRef.current !== i && !tag.li.matches(":focus-within")) {
           tag.square?.animate([{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], {
             duration: BLINK_MS,
             easing: "ease-in-out",
           });
         }
-        blink(tag);
+        blink(tag, i);
       }, between(BLINK_EVERY));
     };
 
@@ -201,7 +253,9 @@ function useLivingTags(ref: RefObject<HTMLElement | null>) {
     const reset = () => {
       for (const tag of tags) {
         tag.body.style.transform = "";
-        tag.lx = tag.ly = tag.vx = tag.vy = 0;
+        tag.lx = tag.ly = tag.vx = tag.vy = tag.x = tag.y = 0;
+        tag.held = null;
+        tag.resumeAt = -Infinity;
       }
     };
 
@@ -257,7 +311,7 @@ function useLivingTags(ref: RefObject<HTMLElement | null>) {
       html.removeEventListener("pointerleave", onOut);
       hover.forEach((off) => off());
     };
-  }, [ref]);
+  }, [ref, openRef]);
 }
 
 type Props = {
@@ -283,7 +337,12 @@ type Props = {
 export function ProjectTags({ tags, previews, load }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const field = useRef<HTMLUListElement>(null);
-  useLivingTags(field);
+  // The open card's index, for useLivingTags' frame loop (read there, never rendered from).
+  const openRef = useRef<number | null>(null);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  useLivingTags(field, openRef);
 
   // A card opened by hover has no focused control to take the key, so listen on the document.
   useEffect(() => {
