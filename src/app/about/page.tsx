@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ContentImage } from "@/components/ContentImage";
 import { Label } from "@/components/Label";
-import { LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { ImageReveal, LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { loadDelay, REVEAL } from "@/lib/motion";
 import { SideQuestsGallery } from "@/components/SideQuestsGallery";
+import { CardStack } from "@/components/CardStack";
 import { bio, experience, gallery, mobileIntro } from "@/content/about";
 
 import { pageMetadata } from "@/lib/seo";
@@ -120,20 +121,39 @@ export default function Page() {
               Swipe →
             </p>
           </Reveal>
-          <SideQuestsGallery
-            captions={gallery.map((g) => g.caption)}
-            heights={gallery.map((g) => g.height)}
-            ratios={gallery.map((g) => g.img.width / g.img.height)}
-            slides={gallery.map((g) => (
-              <ContentImage
-                key={g.caption}
-                img={g.img}
-                frame={false}
-                sizes={`(min-width: 834px) ${Math.round((g.height * g.img.width) / g.img.height)}px, 295px`}
-                className="rounded-media"
-              />
-            ))}
-          />
+          {/* < 834: a swipeable card stack. ≥ 834: the filmstrip. */}
+          <ImageReveal className="tablet:hidden">
+            <CardStack
+              label="About photos"
+              items={gallery.map((g) => ({
+                caption: g.caption,
+                node: (
+                  <ContentImage
+                    img={g.img}
+                    frame={false}
+                    sizes="min(72vw, 300px)"
+                    className="absolute inset-0 size-full object-cover object-[center_30%]"
+                  />
+                ),
+              }))}
+            />
+          </ImageReveal>
+          <div className="max-tablet:hidden">
+            <SideQuestsGallery
+              captions={gallery.map((g) => g.caption)}
+              heights={gallery.map((g) => g.height)}
+              ratios={gallery.map((g) => g.img.width / g.img.height)}
+              slides={gallery.map((g) => (
+                <ContentImage
+                  key={g.caption}
+                  img={g.img}
+                  frame={false}
+                  sizes={`(min-width: 834px) ${Math.round((g.height * g.img.width) / g.img.height)}px, 295px`}
+                  className="rounded-media"
+                />
+              ))}
+            />
+          </div>
         </section>
       </div>
     </div>

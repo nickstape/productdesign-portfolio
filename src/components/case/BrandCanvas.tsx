@@ -8,6 +8,7 @@ import { FIGCAPTION_CLASS, FigCaptionText } from "./Figure";
 import { SectionLabel } from "../SectionLabel";
 import { AutoplayVideo } from "./AutoplayVideo";
 import { BODY_DELAY } from "./Media";
+import { CardStack } from "../CardStack";
 
 /** Every tile is 269 wide in Figma; `h` is its Figma height, so the masonry keeps its rhythm. */
 type Tile =
@@ -57,7 +58,7 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
           tabIndex={0}
           role="group"
           aria-label="Brand canvas tiles (scrolls sideways on smaller screens)"
-          className="-mr-(--page-right) flex items-start snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-(--page-right) [scrollbar-width:none] focus-visible:outline-offset-2 desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
+          className="-mr-(--page-right) flex items-start max-tablet:hidden snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-(--page-right) [scrollbar-width:none] focus-visible:outline-offset-2 desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
         >
           {columns.map((col, c) => (
             <div key={c} className="contents desktop:flex desktop:flex-col desktop:gap-1">
@@ -67,6 +68,10 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
             </div>
           ))}
         </div>
+        {/* < 834: the same tiles, in the same order, as a swipeable card stack. */}
+        <ImageReveal className="tablet:hidden">
+          <CardStack label="H2OPE brand canvas" fit="contain" captionsAreAlt items={columns.flat().map(cardItem)} />
+        </ImageReveal>
         {caption && (
           <Reveal as="figcaption" delay={BODY_DELAY} className={FIGCAPTION_CLASS}>
             <FigCaptionText fig={fig}>{caption}</FigCaptionText>
@@ -75,6 +80,54 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
       </figure>
     </section>
   );
+}
+
+const PALETTE_LABEL = "Brand palette: pearl white, navy blue, light blue and hope lime";
+
+/** One tile as a <CardStack> card (< 834): media shown whole (contain) on the surface card. Its
+    caption is the tile's own alt text (or palette label, or tagline), so screen readers skip it. */
+function cardItem(tile: Tile) {
+  if ("palette" in tile) {
+    return {
+      caption: PALETTE_LABEL,
+      node: (
+        <div role="img" aria-label={PALETTE_LABEL} className="absolute inset-0 flex">
+          {tile.palette.map((c) => (
+            <span key={c} style={{ background: c }} className="h-full flex-1" />
+          ))}
+        </div>
+      ),
+    };
+  }
+  if ("tagline" in tile) {
+    return {
+      caption: tile.tagline,
+      node: (
+        <div style={{ background: tile.colour }} className="absolute inset-0 flex items-center p-3">
+          <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
+        </div>
+      ),
+    };
+  }
+  const key = tile.img.replace(/^images\./, "");
+  const entry = manifest[key];
+  const fill = "absolute inset-0 size-full object-contain";
+  if (!entry) {
+    return {
+      caption: key,
+      node: <ImagePlaceholder name={`${key} · not in images.ts`} width={TILE_W} height={tile.h} className={`${fill} rounded-none!`} />,
+    };
+  }
+  return {
+    caption: entry.alt,
+    node: VIDEO.test(entry.src) ? (
+      <AutoplayVideo>
+        <ContentImage img={entry} frame={false} autoPlay className={fill} />
+      </AutoplayVideo>
+    ) : (
+      <ContentImage img={entry} frame={false} sizes="min(72vw, 300px)" className={fill} />
+    ),
+  };
 }
 
 /** `index`: the tile's place in Figma order, for its stagger (capped at the 6th, as in a group). */
@@ -89,7 +142,7 @@ function TileView({ tile, index }: { tile: Tile; index: number }) {
 
   if ("palette" in tile) {
     return (
-      <div style={style} className={box} role="img" aria-label="Brand palette: pearl white, navy blue, light blue and hope lime">
+      <div style={style} className={box} role="img" aria-label={PALETTE_LABEL}>
         <ImageReveal delay={delay} className="absolute inset-0" innerClassName="flex size-full">
           {tile.palette.map((c) => (
             <span key={c} style={{ background: c }} className="h-full flex-1" />

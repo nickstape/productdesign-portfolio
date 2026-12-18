@@ -843,3 +843,129 @@ html:not(.js) [data-reading-details] {
     scale: 0 1;
   }
 }
+
+/* ==========================================================================
+   Card stack (<CardStack>, phones only: About photos, H2OPE brand canvas). Reference: Blossom's
+   "cards" example. The scroller is three cards wide, padded by one card each side, so every
+   grid column is one card; it's centred in a full-width frame that clips it (no sideways page
+   scroll). Cards stick just past each edge, so the ones further out wait there in a pile.
+   Each card's inner layer tilts, scales and slides in by its view() timeline (inline axis):
+   0% is the card two steps to the right, 50% centred, 100% two steps to the left. Without
+   scroll-driven animations, <CardStack> sets the same transforms from requestAnimationFrame.
+   Reduced motion: a plain snapping row, no tilt or scale.
+   ========================================================================== */
+[data-card-stack] {
+  --card: min(72vw, 300px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  width: calc(var(--card) * 3);
+  margin-inline: calc((100% - var(--card) * 3) / 2);
+  padding-inline: var(--card);
+  padding-block: 16px; /* room for the tilted corners */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+[data-card-stack]::-webkit-scrollbar {
+  display: none;
+}
+
+/* The scroller runs past the screen, so its focus ring is drawn on the frame. */
+[data-card-stack]:focus-visible {
+  outline: none;
+}
+
+[data-card-stack-frame]:has(> [data-card-stack]:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+[data-card-stack] > [data-card] {
+  position: sticky;
+  /* Past the padding, or Safari measures the contain range wrong. */
+  left: calc(var(--card) * -1 - 1px);
+  right: calc(var(--card) * -1 - 1px);
+  width: var(--card);
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  z-index: calc(100 - var(--i, 0));
+}
+
+[data-card-stack] [data-card-inner] {
+  transform-origin: center 70%;
+  will-change: transform;
+}
+
+@keyframes card-stack-z {
+  0% {
+    z-index: calc(100 - var(--i, 0));
+  }
+  50% {
+    z-index: 1000;
+  }
+  100% {
+    z-index: var(--i, 0);
+  }
+}
+
+@keyframes card-stack-tilt {
+  0% {
+    transform: translateX(-80%) rotate(10deg) scale(0.8);
+  }
+  25% {
+    transform: translateX(-90%) rotate(5deg) scale(0.9);
+  }
+  50% {
+    transform: translateX(0) rotate(0) scale(1);
+  }
+  75% {
+    transform: translateX(90%) rotate(-5deg) scale(0.9);
+  }
+  100% {
+    transform: translateX(80%) rotate(-10deg) scale(0.8);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-card-stack] > [data-card] {
+      view-timeline: --card-stack inline;
+      animation: card-stack-z linear both;
+      animation-timeline: --card-stack;
+      animation-range: contain;
+    }
+
+    [data-card-stack] [data-card-inner] {
+      animation: card-stack-tilt linear both;
+      animation-timeline: --card-stack;
+      animation-range: contain -50% contain 150%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-card-stack] {
+    grid-auto-columns: var(--card);
+    column-gap: 16px;
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: calc((100% - var(--card)) / 2);
+  }
+
+  [data-card-stack] > [data-card] {
+    position: relative;
+    left: auto;
+    right: auto;
+    z-index: auto;
+  }
+
+  [data-card-stack] [data-card-inner] {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
