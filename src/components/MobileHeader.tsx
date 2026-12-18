@@ -16,7 +16,7 @@ const items: NavItem[] = [...primaryNav, { ...cvLink, className: "tablet:hidden"
  */
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-line bg-bg px-2 tablet:border-transparent tablet:px-[38px] desktop:hidden">
+    <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-line bg-bg px-2.5 tablet:border-transparent tablet:px-5 desktop:hidden">
       <Link
         href="/"
           className="relative touch-target flex items-center"

@@ -1,9 +1,9 @@
 /**
  * Horizontal padding for site chrome (footer). Anchored to the viewport at every width:
- * mobile 16 · tablet 48 · desktop: x=145, 40px right edge (Figma keeps ".say hello" at x=144
+ * mobile 20 · tablet 40 · desktop: x=145, 40px right edge (Figma keeps ".say hello" at x=144
  * even at 1920).
  */
-export const gutter = "px-2 tablet:px-6 desktop:pr-5 desktop:pl-[var(--content-left)]";
+export const gutter = "px-2.5 tablet:px-5 desktop:pr-5 desktop:pl-[var(--content-left)]";
 
 /**
  * Horizontal padding for page content (main), from --page-left / --page-right in globals.css:

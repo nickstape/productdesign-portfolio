@@ -193,11 +193,11 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
                 <span aria-hidden="true">• </span>
                 {captions[i]}
               </p>
-              {/* Explicit size on the image (or its placeholder), cropped to fill:
-                  mobile 295 × 371 (narrower on very small screens, so the next one still peeks);
-                  ≥ 834 the display height × the manifest's width/height ratio. */}
+              {/* Explicit size on the image (or its placeholder), never cropped: mobile, the
+                  photo at its own ratio, fitted inside 295 × 371 (narrower on very small screens,
+                  so the next one still peeks); ≥ 834 the display height × the manifest's ratio. */}
               <ImageReveal
-                innerClassName="[--sw:min(295px,calc(100vw-80px))] [&>*]:h-[calc(var(--sw)*371/295)] [&>*]:w-[var(--sw)] [&>*]:object-cover [&_img]:pointer-events-none tablet:[&>*]:h-[var(--h)] tablet:[&>*]:w-[calc(var(--h)*var(--ar))]"
+                innerClassName="[--sw:min(295px,calc(100vw-80px))] [&>*]:aspect-(--ar) [&>*]:h-auto [&>*]:w-[min(var(--sw),calc(var(--sw)*371/295*var(--ar)))] [&>*]:object-cover [&_img]:pointer-events-none tablet:[&>*]:h-[var(--h)] tablet:[&>*]:w-[calc(var(--h)*var(--ar))]"
               >
                 {slide}
               </ImageReveal>

@@ -43,8 +43,8 @@ const columns = {
 
 export default function Page() {
   return (
-    // < 834: main's 16px gutter + 4px here = Figma's 20px side padding.
-    <div className="px-0.5 pt-4 tablet:px-0 tablet:pt-9 desktop:pt-18">
+    // Side padding is main's gutter (20 below 834, 40 at 834–1193).
+    <div className="pt-4 tablet:px-0 tablet:pt-9 desktop:pt-18">
       {/* < 834 the visible H1 is the mobile headline. */}
       <h1 className="sr-only max-tablet:hidden">About</h1>
 
@@ -73,9 +73,9 @@ export default function Page() {
               as="h1"
               load={1}
               text={mobileIntro.headline}
-              className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
+              className="mt-1.5 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
             />
-            <div className="mt-3 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
+            <div className="mt-[20px] flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
               {mobileIntro.bio.map((p, i) => (
                 <Reveal as="p" key={p} load={2 + i}>
                   {p}

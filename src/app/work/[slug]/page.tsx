@@ -28,7 +28,7 @@ import { pageMetadata } from "@/lib/seo";
  * Navigation: ≥ 1194 <CaseSidebar> (fixed at x 38); below, <JumpBar> + bottom sheet. Both read the
  * MDX through getToc() and share state through <CaseNavProvider>.
  * Content column: x 270 at 1194, 294 at 1440 (1098 wide), 340 at 1920 (--case-left), 48px from
- * the right, max 1240. Below 1194, main's gutters minus 8 at 834 (x 40) plus 4 at 390 (x 20).
+ * the right, max 1240. Below 1194, main's gutters: x 40 at 834, x 20 below.
  */
 export function generateStaticParams() {
   return listSlugs().map((slug) => ({ slug }));

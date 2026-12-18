@@ -8,13 +8,13 @@ import { WorkRow } from "./WorkRow";
 
 /**
  * Home below 834px — Figma "Mobile — Home" (3294:633, updated 24 Nov). A plain text page: no
- * tags, no cards, no dividers. Order: hero, currently reading, 2026 highlights, selected work. main's 16px gutter + 4px here = the 20px side padding in Figma.
+ * tags, no cards, no dividers. Order: hero, currently reading, 2026 highlights, selected work. main's 20px gutter is the side padding.
  * Motion: Home has a load sequence only. Kicker (0), headline lines (1), intro (2), then each
  * block below in order (3–5); the footer wordmark rises last (HOME_LOAD.wordmark).
  */
 export function MobileHome() {
   return (
-    <div className="px-0.5 pt-4 tablet:hidden">
+    <div className="pt-4 tablet:hidden">
       {/* Hero */}
       <Reveal load={0}>
         <SectionLabel className="text-meta!">hello, i’m a designer based in London</SectionLabel>
@@ -23,9 +23,9 @@ export function MobileHome() {
         as="h1"
         load={1}
         text="I design products people can trust."
-        className="mt-2 font-display text-[32px] leading-[1.15] font-normal text-text"
+        className="mt-1.5 font-display text-[32px] leading-[1.15] font-normal text-text"
       />
-      <Reveal as="p" load={2} className="mt-2 font-sans text-[17px] leading-[1.4] text-subtle">
+      <Reveal as="p" load={2} className="mt-[20px] font-sans text-[17px] leading-[1.4] text-subtle">
         I turn complex, high-stakes systems into products that feel simple.
       </Reveal>
 

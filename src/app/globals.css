@@ -231,7 +231,8 @@
   --fs-callout: calc(clamp(18px, calc(18px + 4 * (100vw - 390px) / 444), 22px) * var(--text-scale));
   --fs-stat-md: calc(clamp(28px, calc(28px + 8 * (100vw - 390px) / 444), 36px) * var(--text-scale));
   --fs-case-body: calc(clamp(15px, calc(15px + 2 * (100vw - 390px) / 444), 17px) * var(--text-scale));
-  --fs-small: calc(clamp(14px, calc(14px + 1 * (100vw - 390px) / 444), 15px) * var(--text-scale));
+  /* 15 at every width: no reading text below 15px on phones. */
+  --fs-small: calc(15px * var(--text-scale));
   --fs-card-title: calc(clamp(15px, calc(15px + 7 * (100vw - 390px) / 444), 22px) * var(--text-scale));
   --fs-next-title: calc(clamp(21px, calc(21px + 5 * (100vw - 390px) / 444), 26px) * var(--text-scale));
   --fs-result-title: calc(clamp(22px, calc(22px + 4 * (100vw - 390px) / 444), 26px) * var(--text-scale));
@@ -252,15 +253,17 @@
      (100vw counts a classic scrollbar, so on those systems it's a few px wider; never overflows.) */
   --frame-offset: 0px;
   /* Page content padding (main). Full-bleed elements pull out by exactly these.
-     Mobile 16 · tablet 48 (one 738px column at 834) · desktop: x=145, 40px right, + frame offset. */
-  --page-left: 16px;
-  --page-right: 16px;
+     The same on every page: phones (< 834) 20 · tablet (834–1193) 40 · desktop: x=145, 40px
+     right, + frame offset. */
+  --page-left: 20px;
+  --page-right: 20px;
   /* Case study pages (Figma 1 Dec, "one page"): the content column starts at x 270 at 1194,
      294 at 1440 and 340 at 1920 (one straight line), 48px from the right, max 1240 wide.
      The case study sidebar sits at x 38, 200 wide. */
   --case-left: calc(270px + (100vw - 1194px) * 0.09756);
-  /* Jump-link offset: below the 60px top bar + 56px jump bar (< 1194), from the top (≥ 1194). */
-  --case-scroll-offset: 156px;
+  /* Jump-link offset (< 1194): the 60px top bar + the 56px jump bar + 16, so a section never
+     lands under the bar. ≥ 1194: from the top (below). */
+  --case-scroll-offset: calc(60px + 56px + 16px);
 
   /* Motion (Figma 1 Dec). Mirrored for JS in src/lib/motion.ts; change both together.
      Reduced motion makes all of them instant (end of the Motion section below). */
@@ -282,10 +285,20 @@
   }
 }
 
+/* Phones (< 834): no sans reading text below 15px. Mono labels, meta and captions keep their
+   11–13px sizes (the [data-case] rule below). Desktop and tablet sizes are unchanged. */
+@media (width < 52.125rem) {
+  :root {
+    --text-note: calc(15px * var(--text-scale, 1));
+    --text-fine: calc(15px * var(--text-scale, 1));
+    --text-nav: calc(15px * var(--text-scale, 1));
+  }
+}
+
 @media (min-width: 52.125rem) {
   :root {
-    --page-left: 48px;
-    --page-right: 48px;
+    --page-left: 40px;
+    --page-right: 40px;
   }
 }
 
@@ -379,6 +392,11 @@
   figcaption,
   blockquote {
     text-wrap: pretty;
+  }
+
+  /* Long words, numbers and URLs (₦1.4 trillion, links) break instead of running off the screen. */
+  :is(p, li, dd, dt, td, th, figcaption, blockquote, a) {
+    overflow-wrap: anywhere;
   }
 
   ::selection {
@@ -601,6 +619,20 @@ html:is([data-intro="pending"], [data-intro="play"])
 /* The Chatbase bubble animates its own opacity, which would override the rule above. */
 html:is([data-intro="pending"], [data-intro="play"]) [id^="chatbase-"] {
   opacity: var(--intro-fade) !important;
+}
+
+/* The Chatbase "Close notifications" ✕ is 22px: on touch, pad its hit area to 44 × 44 (it is
+   absolutely positioned, so the pseudo-element centres on it without moving it). */
+@media (pointer: coarse) {
+  #chatbase-message-bubbles button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+  }
 }
 
 /* Until <HomeIntro> has put the tags at GATHER (no flash of them in their Home places). */

@@ -57,7 +57,7 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
           tabIndex={0}
           role="group"
           aria-label="Brand canvas tiles (scrolls sideways on smaller screens)"
-          className="-mr-[calc(var(--page-right)+4px)] flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-[calc(var(--page-right)+4px)] [scrollbar-width:none] focus-visible:outline-offset-2 tablet:-mr-[calc(var(--page-right)-8px)] tablet:pr-[calc(var(--page-right)-8px)] desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
+          className="-mr-(--page-right) flex items-start snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pr-(--page-right) [scrollbar-width:none] focus-visible:outline-offset-2 desktop:mr-0 desktop:grid desktop:grid-cols-4 desktop:items-start desktop:gap-1 desktop:overflow-visible desktop:pr-0"
         >
           {columns.map((col, c) => (
             <div key={c} className="contents desktop:flex desktop:flex-col desktop:gap-1">
@@ -79,11 +79,13 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
 
 /** `index`: the tile's place in Figma order, for its stagger (capped at the 6th, as in a group). */
 function TileView({ tile, index }: { tile: Tile; index: number }) {
-  // Scroller: 78% wide, one shared height. Masonry (≥ 1194): full column width at the Figma ratio.
-  const style = { "--tile-ratio": `${TILE_W} / ${tile.h}` } as CSSProperties;
+  // Scroller: every tile at its own ratio (never cropped), one shared height (360, 440 from 834),
+  // narrower than the screen so the next tile's edge shows; a wide tile is capped at 78vw and
+  // shortens instead. Masonry (≥ 1194): full column width at the Figma ratio.
+  const style = { "--tile-ratio": `${TILE_W} / ${tile.h}`, "--tile-r": TILE_W / tile.h } as CSSProperties;
   const delay = revealDelay(index);
   const box =
-    "relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[6px] h-[360px] tablet:h-[440px] desktop:h-auto desktop:w-full desktop:aspect-(--tile-ratio)";
+    "relative shrink-0 snap-start overflow-hidden rounded-[6px] aspect-(--tile-ratio) w-[min(calc(360px*var(--tile-r)),78vw)] tablet:w-[min(calc(440px*var(--tile-r)),78vw)] desktop:h-auto desktop:w-full";
 
   if ("palette" in tile) {
     return (
