@@ -923,3 +923,90 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Phone logo halo (<HaloLogo>, < 834 only). Idle: a soft accent glow and a 1px bob on a 4s
+   loop. Three quick taps: [data-halo-fly] sends it up and away, spinning once, and back onto
+   the portrait with a small bounce (900ms). The first time each session a toast shows for 2.5s.
+   Reduced motion: the glow stays; nothing bobs, flies or fades.
+   ========================================================================== */
+[data-halo-idle] {
+  filter: drop-shadow(0 0 1px var(--color-accent))
+    drop-shadow(0 0 3px color-mix(in srgb, var(--color-accent) 50%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-halo-idle] {
+    animation: halo-bob 4s ease-in-out infinite;
+  }
+
+  [data-halo-idle][data-halo-fly] {
+    animation: halo-fly 900ms linear both;
+  }
+
+  [data-halo-toast] {
+    animation: halo-toast 2.5s ease-out both;
+  }
+}
+
+@keyframes halo-bob {
+  50% {
+    translate: 0 -1px;
+  }
+}
+
+@keyframes halo-fly {
+  0% {
+    translate: 0 0;
+    rotate: 0turn;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  35% {
+    translate: 4px -40px;
+    rotate: 0.5turn;
+    scale: 1.5;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  72% {
+    translate: 0 0;
+    rotate: 1turn;
+    scale: 1;
+    animation-timing-function: ease-out;
+  }
+  84% {
+    translate: 0 -4px;
+    rotate: 1turn;
+    animation-timing-function: ease-in;
+  }
+  94% {
+    translate: 0 0;
+    rotate: 1turn;
+    animation-timing-function: ease-out;
+  }
+  97% {
+    translate: 0 -1px;
+    rotate: 1turn;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 1turn;
+    scale: 1;
+  }
+}
+
+@keyframes halo-toast {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  6%,
+  92% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}

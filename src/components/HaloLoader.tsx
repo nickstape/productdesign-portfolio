@@ -71,12 +71,13 @@ export function HaloLoader() {
   );
 }
 
-/* The logo's halo, measured from the file: centre (290, 147), outer 170 × 30, inner 142 × 13. */
-const CX = 290;
-const CY = 147;
-const RX = 170;
-const RY = 30;
+/* The logo's halo, measured from the file: centre (290, 147), outer 170 × 30, inner 142 × 13.
+   Shared with <HaloLogo> (the phone header logo). */
+export const CX = 290;
+export const CY = 147;
+export const RX = 170;
+export const RY = 30;
 const ellipse = (rx: number, ry: number) =>
   `M${CX - rx} ${CY}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
 // 1px wider all round, so no yellow shows at the antialiased edges.
-const RING = `${ellipse(RX + 1, RY + 1)}${ellipse(141, 12)}`;
+export const RING = `${ellipse(RX + 1, RY + 1)}${ellipse(141, 12)}`;
