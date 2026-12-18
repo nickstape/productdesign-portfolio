@@ -6,7 +6,7 @@ import { images, type Img } from "./images";
 export const highlights2026: string[] = [
   "Graduated MA, Design Management",
   "Founder member, LCC Accelerate 2026",
-  "Grew Sóróyà to 10,000 monthly visits.",
+  "Reached 10,000+ Instagram views in 30 days with Sóróyà.",
 ];
 
 export type SelectedWork = {
