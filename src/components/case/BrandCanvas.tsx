@@ -68,9 +68,10 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
             </div>
           ))}
         </div>
-        {/* < 834: the same tiles, in the same order, as a swipeable card stack. */}
-        <ImageReveal className="tablet:hidden">
-          <CardStack label="H2OPE brand canvas" fit="contain" captionsAreAlt items={columns.flat().map(cardItem)} />
+        {/* < 834: the same tiles, in the same order, as a swipeable card stack: 16px under the
+            label (the section's 24px gap less 8), 24px above the figure caption (16 + the 8px gap). */}
+        <ImageReveal className="-mt-1 mb-2 tablet:hidden">
+          <CardStack label="H2OPE brand canvas" fit="contain" items={columns.flat().map(cardItem)} />
         </ImageReveal>
         {caption && (
           <Reveal as="figcaption" delay={BODY_DELAY} className={FIGCAPTION_CLASS}>
@@ -84,12 +85,13 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
 
 const PALETTE_LABEL = "Brand palette: pearl white, navy blue, light blue and hope lime";
 
-/** One tile as a <CardStack> card (< 834): media shown whole (contain) on the surface card. Its
-    caption is the tile's own alt text (or palette label, or tagline), so screen readers skip it. */
+/** One tile as a <CardStack> card (< 834): media shown whole (contain) on its manifest `bg` (the
+    colour of its own edges, so no bars show). Caption: the manifest's short `label`; the alt
+    text stays on the image for screen readers. */
 function cardItem(tile: Tile) {
   if ("palette" in tile) {
     return {
-      caption: PALETTE_LABEL,
+      caption: "palette",
       node: (
         <div role="img" aria-label={PALETTE_LABEL} className="absolute inset-0 flex">
           {tile.palette.map((c) => (
@@ -101,7 +103,7 @@ function cardItem(tile: Tile) {
   }
   if ("tagline" in tile) {
     return {
-      caption: tile.tagline,
+      caption: "tagline",
       node: (
         <div style={{ background: tile.colour }} className="absolute inset-0 flex items-center p-3">
           <p className="font-display text-pager-title text-accent">{tile.tagline}</p>
@@ -119,13 +121,14 @@ function cardItem(tile: Tile) {
     };
   }
   return {
-    caption: entry.alt,
+    caption: entry.label ?? key,
+    bg: entry.bg,
     node: VIDEO.test(entry.src) ? (
       <AutoplayVideo>
         <ContentImage img={entry} frame={false} autoPlay className={fill} />
       </AutoplayVideo>
     ) : (
-      <ContentImage img={entry} frame={false} sizes="192px" className={fill} />
+      <ContentImage img={entry} frame={false} sizes="240px" className={fill} />
     ),
   };
 }

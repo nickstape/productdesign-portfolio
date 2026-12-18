@@ -128,7 +128,7 @@ export default function Page() {
                   <ContentImage
                     img={g.img}
                     frame={false}
-                    sizes="192px"
+                    sizes="240px"
                     className="absolute inset-0 size-full object-cover object-[center_30%]"
                   />
                 ),
