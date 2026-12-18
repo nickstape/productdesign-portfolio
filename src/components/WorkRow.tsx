@@ -14,83 +14,83 @@ type Props = {
 /** Matches the mobile CurrentlyReading row (Figma 17/25). */
 const ROW_TEXT = "font-sans text-[17px] leading-[25px]";
 
+/** Real hover only: a mouse or trackpad, never a touch screen (no hover-as-first-tap on iOS). */
+const FINE_HOVER = "(hover: hover) and (pointer: fine)";
+
 /**
  * Figma "Mobile / Project row — …" (Default / Pressed). One selected-work row on the mobile home.
- * The inline link's ::after covers the whole row (stretched link), so the row is one tap target
- * without nesting links.
+ * The whole row is one link (min 44px tall), so a tap anywhere on it opens the case study; only
+ * the name is styled as a link. A row without an href is plain text and not tappable.
  *
- * Peek shows on hover (hover-capable devices only), keyboard focus, or while pressed.
+ * Peek shows on hover (mouse / trackpad only) and keyboard focus, never on touch, so one tap
+ * opens the case study straight away. On touch the row has a pressed state instead
+ * ([data-press] in globals.css).
  */
 export function WorkRow({ work, n, peek }: Props) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const shown = hovered || focused || pressed;
+  const shown = hovered || focused;
 
   const onPointerEnter = (e: PointerEvent) => {
-    if (e.pointerType === "mouse" && window.matchMedia("(hover: hover)").matches) setHovered(true);
-  };
-  const onPointerLeave = () => {
-    setHovered(false);
-    setPressed(false);
+    if (e.pointerType === "mouse" && window.matchMedia(FINE_HOVER).matches) setHovered(true);
   };
   // Keyboard focus only: a tap can also focus the link, which would leave the peek stuck open.
   const onFocus = (e: FocusEvent) => setFocused(e.target.matches(":focus-visible"));
 
   const { link } = work;
-  const linkClass = "text-accent underline after:absolute after:inset-0 after:content-['']";
+  const rowClass = "relative flex min-h-11 items-baseline gap-2 py-1.5";
 
-  let name: ReactNode;
-  if (!link.href) {
-    name = (
-      <span aria-disabled="true" className="cursor-default text-accent underline">
-        {link.label}
-      </span>
-    );
-  } else if (link.external) {
-    name = (
-      <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-        {link.label}
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
-    );
-  } else {
-    name = (
-      <Link href={link.href} className={linkClass}>
-        {link.label}
-      </Link>
-    );
-  }
-
-  return (
-    <li
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
-      // Held from touch/press down until the tap completes; a scroll gesture cancels it.
-      onPointerDown={() => setPressed(true)}
-      onPointerUp={() => setPressed(false)}
-      onPointerCancel={() => setPressed(false)}
-      onFocus={onFocus}
-      onBlur={() => setFocused(false)}
-      className="relative flex min-h-11 items-baseline gap-2 py-1.5"
-    >
+  const content = (
+    <>
       <span aria-hidden="true" className="shrink-0 font-mono text-meta text-muted">
         {String(n).padStart(2, "0")}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className={`${ROW_TEXT} text-text`}>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={`block ${ROW_TEXT} text-text`}>
           {work.before}
-          {name}
+          <span className={`text-accent underline ${link.href ? "" : "cursor-default"}`}>{link.label}</span>
           {work.after}
-        </p>
-        <p className="font-mono text-[11px] leading-[15px] text-muted">{work.meta}</p>
-      </div>
+        </span>
+        <span className="block font-mono text-[11px] leading-[15px] text-muted">{work.meta}</span>
+      </span>
       <span aria-hidden="true" className="shrink-0 font-sans text-[18px] leading-[25px] text-accent">
         →
       </span>
-      <Peek shown={shown} pressed={pressed}>
-        {peek}
-      </Peek>
+      <Peek shown={shown}>{peek}</Peek>
+    </>
+  );
+
+  if (!link.href) {
+    return (
+      <li>
+        <div aria-disabled="true" className={rowClass}>
+          {content}
+        </div>
+      </li>
+    );
+  }
+
+  const linkProps = {
+    onPointerEnter,
+    onPointerLeave: () => setHovered(false),
+    onFocus,
+    onBlur: () => setFocused(false),
+    "data-press": "row",
+    className: rowClass,
+  };
+
+  return (
+    <li>
+      {link.external ? (
+        <a href={link.href} target="_blank" rel="noopener noreferrer" {...linkProps}>
+          {content}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : (
+        <Link href={link.href} {...linkProps}>
+          {content}
+        </Link>
+      )}
     </li>
   );
 }
@@ -105,8 +105,8 @@ export function WorkRow({ work, n, peek }: Props) {
  * - Video WITH a poster (a real peek video, later: give the manifest entry src + poster):
  *   plays only while the peek is visible; reduced motion keeps the poster.
  */
-function Peek({ shown, pressed, children }: { shown: boolean; pressed: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+function Peek({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
 
   // Stills: nudge a poster-less video onto its first frame (Safari leaves it blank otherwise).
   useEffect(() => {
@@ -132,14 +132,12 @@ function Peek({ shown, pressed, children }: { shown: boolean; pressed: boolean; 
   }, [shown]);
 
   return (
-    <div
+    <span
       ref={ref}
       aria-hidden="true"
-      className={`pointer-events-none absolute top-[-51px] right-0.5 z-10 h-[65px] w-[92px] rounded-[8px] border border-[#333] bg-surface p-[3px] shadow-[0_10px_20px_rgb(0_0_0/0.55)] transition-[opacity,translate,rotate] ease-out motion-reduce:transition-opacity ${
-        pressed ? "duration-[220ms]" : "duration-200"
-      } ${shown ? "opacity-100 motion-safe:-translate-y-3 motion-safe:rotate-4" : "opacity-0"}`}
+      className={`pointer-events-none absolute top-[-51px] block right-0.5 z-10 h-[65px] w-[92px] rounded-[8px] border border-[#333] bg-surface p-[3px] shadow-[0_10px_20px_rgb(0_0_0/0.55)] transition-[opacity,translate,rotate] duration-200 ease-out motion-reduce:transition-opacity ${shown ? "opacity-100 motion-safe:-translate-y-3 motion-safe:rotate-4" : "opacity-0"}`}
     >
-      <div className="h-[57px] w-[84px] overflow-hidden rounded-[5px] bg-[#e8edeb]">{children}</div>
-    </div>
+      <span className="block h-[57px] w-[84px] overflow-hidden rounded-[5px] bg-[#e8edeb]">{children}</span>
+    </span>
   );
 }

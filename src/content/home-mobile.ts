@@ -20,7 +20,7 @@ export type SelectedWork = {
   };
   after: string;
   meta: string;
-  /** Peek thumbnail shown on hover/focus/press (84 × 57, cropped to fill). */
+  /** Peek thumbnail shown on mouse hover and keyboard focus, never on touch (84 × 57, cropped to fill). */
   peek: Img;
 };
 

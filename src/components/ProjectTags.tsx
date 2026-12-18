@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -45,6 +46,9 @@ function placement({ tablet: p, desktop }: HomeTag): CSSProperties {
     "--t-desk": `${desktop.top}%`,
   } as CSSProperties;
 }
+
+/** Real hover only: a mouse or trackpad, never a touch screen (no hover-as-first-tap on iOS). */
+const FINE_HOVER = "(hover: hover) and (pointer: fine)";
 
 /** Parallax: tags drift up to this many px against the pointer; alternate tags sit "deeper". */
 const DRIFT = [3, 2] as const;
@@ -176,7 +180,7 @@ const CARD_W = 280;
 const CARD_TURN = 6;
 
 /**
- * Default: outlined chip with a green corner square. Open (hover or focus): green chip, dark
+ * Default: outlined chip with a green corner square. Open (mouse hover or keyboard focus): green chip, dark
  * label, light square; the preview card rises 14px into place under it.
  */
 function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
@@ -201,7 +205,10 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
   }, []);
 
   const controlProps = {
-    onFocus: onOpen,
+    // Keyboard focus only: a tap can focus the link too, and must not open the card first.
+    onFocus: (e: FocusEvent) => {
+      if (e.currentTarget.matches(":focus-visible")) onOpen();
+    },
     onBlur: onClose,
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -212,6 +219,7 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
 
   const chip = (
     <span
+      data-chip
       style={duration}
       className={`relative block border px-[13px] py-[7px] font-sans text-nav whitespace-nowrap transition-colors ease-out ${
         open ? "border-accent bg-accent text-bg" : "border-text bg-bg text-text"
@@ -242,8 +250,11 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
     <li
       ref={item}
       data-tag={tag.label}
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
+      // The card opens on real hover only. On touch one tap opens the case study straight away.
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && window.matchMedia(FINE_HOVER).matches) onOpen();
+      }}
+      onPointerLeave={onClose}
       className={`pointer-events-auto absolute [translate:calc(var(--drift-x,0)*var(--depth))_calc(var(--drift-y,0)*var(--depth))] transition-[translate] duration-[600ms] ease-out left-(--l-tablet) top-(--t-tablet) desktop:left-(--l-desk) desktop:top-(--t-desk) ${
         open ? "z-20" : "z-10"
       }`}
@@ -251,7 +262,7 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
     >
       <Reveal load={load}>
         {tag.href ? (
-          <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} {...controlProps}>
+          <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} data-press="tag" {...controlProps}>
             {chip}
             {card}
           </Link>

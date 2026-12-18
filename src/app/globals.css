@@ -269,6 +269,7 @@
      Reduced motion makes all of them instant (end of the Motion section below). */
   --duration-hover: 150ms;
   --duration-press: 90ms;    /* touch pressed state */
+  --duration-tap: 120ms;     /* touch pressed state of Home's work rows and tags ([data-press]) */
   --duration-expand: 450ms;  /* expand / collapse ("Read the full case study", "Show less") */
   --ease-expand: ease-in-out;
   --duration-sheet: 250ms;   /* bottom sheet (jump menu) sliding up */
@@ -434,6 +435,46 @@
   }
 }
 
+/* Home's work rows (<WorkRow>) and tags (<ProjectTags>), touch only: pressed is 98% and a
+   slightly lighter background (surface) over 120ms, in place of the global 97% / darker press.
+   Rows have no background of their own, so theirs reaches 8px past the row (box-shadow, no
+   layout change). Reduced motion: no scale, the background still shows. */
+@media (hover: none) {
+  [data-press] {
+    transition:
+      scale var(--duration-tap) ease-out,
+      background-color var(--duration-tap) ease-out,
+      box-shadow var(--duration-tap) ease-out;
+  }
+
+  [data-press]:active {
+    scale: 0.98;
+    filter: none;
+  }
+
+  [data-press="row"]:active {
+    border-radius: 8px;
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 8px var(--color-surface);
+  }
+
+  [data-press="tag"]:active [data-chip] {
+    background-color: var(--color-surface);
+  }
+
+  /* The chip's own colour transition is set inline (280–300ms, for hover); on touch only the
+     press changes it. */
+  [data-press="tag"] [data-chip] {
+    transition-duration: var(--duration-tap) !important;
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: reduce) {
+  [data-press]:active {
+    scale: none;
+  }
+}
+
 /* ==========================================================================
    Motion. Subtle and one-shot; all of it switches off with reduced motion.
    Durations and easings are the --duration-* / --ease-* variables in :root (JS: src/lib/motion.ts).
@@ -489,6 +530,7 @@
   :root {
     --duration-hover: 0ms;
     --duration-press: 0ms;
+    --duration-tap: 0ms;
     --duration-expand: 0ms;
     --duration-sheet: 0ms;
   }

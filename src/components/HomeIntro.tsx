@@ -1,7 +1,7 @@
 "use client";
 
 import { animate } from "motion/react";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { INTRO_DESKTOP, INTRO_FLAG, INTRO_MIN_WIDTH, REDUCED_MOTION } from "./home-intro";
 
 /** A tag's centre as % of the viewport (left, top) and its rotation in degrees (+ = clockwise). */
@@ -68,18 +68,26 @@ let leaving: ReturnType<typeof setTimeout> | undefined;
 export function HomeIntro({ children }: { children: ReactNode }) {
   const counter = useRef<HTMLParagraphElement>(null);
   const percent = useRef<HTMLSpanElement>(null);
+  // The counter leaves the DOM once the intro is over (or not playing), so nothing stays on top.
+  const [counterOn, setCounterOn] = useState(true);
 
   useLayoutEffect(() => {
     clearTimeout(leaving);
     const html = document.documentElement;
-    if (!html.dataset.intro) return;
+    if (!html.dataset.intro) {
+      queueMicrotask(() => setCounterOn(false));
+      return;
+    }
     // Off Home, nothing may stay hidden: clear the attribute once this has really unmounted.
     const leave = () => {
       leaving = setTimeout(() => {
         delete html.dataset.intro;
       });
     };
-    if (html.dataset.intro === "done") return leave;
+    if (html.dataset.intro === "done") {
+      queueMicrotask(() => setCounterOn(false));
+      return leave;
+    }
 
     const main = document.getElementById("main");
     const tags = Array.from(
@@ -112,6 +120,7 @@ export function HomeIntro({ children }: { children: ReactNode }) {
       if (done) return;
       done = true;
       stop();
+      setCounterOn(false);
       html.dataset.intro = "done";
       main?.removeAttribute("aria-busy");
       try {
@@ -187,6 +196,7 @@ export function HomeIntro({ children }: { children: ReactNode }) {
     <>
       {children}
       {/* Decorative; shown only while <html data-intro> is pending or playing (globals.css). */}
+      {counterOn && (
       <p
         ref={counter}
         aria-hidden="true"
@@ -196,6 +206,7 @@ export function HomeIntro({ children }: { children: ReactNode }) {
         {".loading side quests  "}
         <span ref={percent}>00%</span>
       </p>
+      )}
     </>
   );
 }
