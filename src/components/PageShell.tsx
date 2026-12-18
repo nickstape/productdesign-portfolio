@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Footer } from "./Footer";
 import { MobileHeader } from "./MobileHeader";
+import { NavLoader } from "./NavLoader";
 import { Sidebar } from "./Sidebar";
 import { SiteLogo } from "./SiteLogo";
 import { pageGutter } from "./gutter";
@@ -20,7 +21,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       </a>
       {/* Banner landmark ≥ 1194px. Both children are position: fixed, so this box is empty and
           takes no space. Below 1194 <MobileHeader> is the banner. */}
-      <header className="hidden desktop:block">
+      <header data-site-header className="hidden desktop:block">
         <SiteLogo />
         <Sidebar />
       </header>
@@ -28,6 +29,9 @@ export function PageShell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${pageGutter}`}>
         {children}
       </main>
+      {/* The halo loader on slow navigations, over the content area only. After <main>, so a
+          loading.tsx fallback registers before it on hydration. */}
+      <NavLoader />
       <Footer />
     </div>
   );

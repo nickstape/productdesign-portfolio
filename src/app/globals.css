@@ -843,3 +843,83 @@ html:not(.js) [data-reading-details] {
     scale: 0 1;
   }
 }
+
+/* ==========================================================================
+   Halo loader (<HaloLoader>, timing in <NavLoader>): only when a navigation is slow.
+   ========================================================================== */
+
+/* The halo's glow: accent, soft blur. Kept under reduced motion. */
+[data-halo] {
+  filter: drop-shadow(0 0 2px var(--color-accent))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--color-accent) 60%, transparent));
+}
+
+/* The highlight travels round the ring: one turn in 1.2s. Not under reduced motion. */
+[data-halo-spin] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-halo-spin] {
+    animation: halo-spin 1.2s linear infinite;
+  }
+}
+
+@keyframes halo-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* loading.tsx fallback before hydration: invisible for 400ms, then a 200ms fade in. Once
+   <NavLoader> runs (html[data-halo-js]) the overlay is the loader and this only holds the space. */
+[data-halo-route] {
+  animation: halo-appear 200ms ease-out 400ms both;
+}
+
+html[data-halo-js] [data-halo-route] {
+  visibility: hidden;
+}
+
+@keyframes halo-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no fade, but still nothing for 400ms. !important and the attribute selector
+   beat the site-wide "animation-delay: 0" rule. */
+@media (prefers-reduced-motion: reduce) {
+  [data-halo-route] {
+    animation: halo-appear-instant 400ms step-end both !important;
+  }
+}
+
+@keyframes halo-appear-instant {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* While the overlay exists, the site header (logo, nav) sits above it (z 25). */
+html[data-halo-loading] [data-site-header] {
+  position: relative;
+  z-index: 26;
+}
+
+/* The page arrived under the loader: its load sequence waits at the start until the fade-out.
+   !important: the reveal rules' `animation` shorthand resets play-state, at higher specificity. */
+html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-item]) {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-halo-hold] [data-reveal="line"] [data-line] {
+    translate: 0 100%;
+    transition: none;
+  }
+}
