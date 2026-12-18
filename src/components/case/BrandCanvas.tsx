@@ -38,10 +38,10 @@ const VIDEO = /\.(mp4|webm|mov)$/i;
 
 /**
  * Figma 1 Dec H2OPE ".brand canvas" (3957:2379). From 1194: a masonry of four columns (269 wide
- * at 1440, 8px gaps), each tile at its Figma height, 6px corners. Below 1194: one horizontal
+ * at 1440, 8px gaps), each tile at its Figma height, 6px corners. 834–1193: one horizontal
  * scroller instead, running to the screen's right edge, tiles 78% wide so the next one's edge shows, 12px apart, snapping one tile at
  * a time; the scroll doesn't chain to the page. Same DOM at every size: the column wrappers are
- * `display: contents` in the scroller.
+ * `display: contents` in the scroller. Below 834: <CardStack> instead (same tiles, same order).
  * Motion: the label reveals, then each tile only fades in (<ImageReveal>, 0.08s apart in Figma
  * order, column by column) when it enters, so tiles scrolled in sideways below 1194 fade in then.
  * The row is a plain div, not a <RevealGroup>: no tile moves.
@@ -125,20 +125,20 @@ function cardItem(tile: Tile) {
         <ContentImage img={entry} frame={false} autoPlay className={fill} />
       </AutoplayVideo>
     ) : (
-      <ContentImage img={entry} frame={false} sizes="min(72vw, 300px)" className={fill} />
+      <ContentImage img={entry} frame={false} sizes="192px" className={fill} />
     ),
   };
 }
 
 /** `index`: the tile's place in Figma order, for its stagger (capped at the 6th, as in a group). */
 function TileView({ tile, index }: { tile: Tile; index: number }) {
-  // Scroller: every tile at its own ratio (never cropped), one shared height (360, 440 from 834),
+  // Scroller: every tile at its own ratio (never cropped), one shared height (440),
   // narrower than the screen so the next tile's edge shows; a wide tile is capped at 78vw and
   // shortens instead. Masonry (≥ 1194): full column width at the Figma ratio.
   const style = { "--tile-ratio": `${TILE_W} / ${tile.h}`, "--tile-r": TILE_W / tile.h } as CSSProperties;
   const delay = revealDelay(index);
   const box =
-    "relative shrink-0 snap-start overflow-hidden rounded-[6px] aspect-(--tile-ratio) w-[min(calc(360px*var(--tile-r)),78vw)] tablet:w-[min(calc(440px*var(--tile-r)),78vw)] desktop:h-auto desktop:w-full";
+    "relative shrink-0 snap-start overflow-hidden rounded-[6px] aspect-(--tile-ratio) w-[min(calc(440px*var(--tile-r)),78vw)] desktop:h-auto desktop:w-full";
 
   if ("palette" in tile) {
     return (
@@ -181,7 +181,7 @@ function TileView({ tile, index }: { tile: Tile; index: number }) {
       <ContentImage
         img={entry}
         frame={false}
-        sizes="(min-width: 1194px) 310px, (min-width: 834px) 78vw, 78vw"
+        sizes="(min-width: 1194px) 310px, 78vw"
         className={fill}
       />
     );

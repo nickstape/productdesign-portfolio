@@ -30,18 +30,15 @@ const FADE_RIGHT = "160px";
 const DRAG_THRESHOLD = 4;
 
 /**
- * ".side quests gallery" on /about.
- * ≥ 834px — Figma "About — 1194" (3407:1788): a filmstrip from the content column to the right
+ * ".side quests gallery" on /about, ≥ 834px only (phones get <CardStack>).
+ * Figma "About — 1194" (3407:1788): a filmstrip from the content column to the right
  *   edge of the viewport. Mixed heights on one baseline, no snap. Trackpad, shift+wheel (native),
  *   mouse drag and arrow keys. Edge fades only where more content is hidden.
- * < 834px — Figma "Mobile — About" (24 Nov): one 295 × 371 slide per view, mandatory snap,
- *   the next slide peeking in, "01 / 10" counter. "Swipe →" sits in the page's heading row.
  * Motion: each slide fades in (<ImageReveal>) when it enters, including slides
  * scrolled in sideways. The sizing rules sit on its inner wrapper, so they still reach the image.
  */
 export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
   const [edges, setEdges] = useState({ left: false, right: false });
   const drag = useRef<{ id: number; x: number; scroll: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -62,17 +59,7 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
     const x = el.scrollLeft;
     const max = el.scrollWidth - el.clientWidth;
     setEdges({ left: x > 1, right: x < max - 1 });
-
-    const t = targets();
-    // At the far end the last items can't reach their start, so the last one wins there.
-    let nearest = x >= max - 1 ? t.length - 1 : 0;
-    if (x < max - 1) {
-      t.forEach((pos, i) => {
-        if (Math.abs(pos - x) < Math.abs(t[nearest] - x)) nearest = i;
-      });
-    }
-    setActive(nearest);
-  }, [targets]);
+  }, []);
 
   useEffect(() => {
     const el = scroller.current;
@@ -125,7 +112,7 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
     if (next !== undefined) scrollToX(Math.max(0, next));
   };
 
-  // Mouse drag only: touch and pen already scroll natively (and snap on mobile).
+  // Mouse drag only: touch and pen already scroll natively.
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !scroller.current) return;
     drag.current = { id: e.pointerId, x: e.clientX, scroll: scroller.current.scrollLeft, moved: false };
@@ -158,12 +145,10 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
     "--fade-r": edges.right ? FADE_RIGHT : "0px",
   } as CSSProperties;
 
-  const count = String(slides.length).padStart(2, "0");
-
   return (
     <div>
-      {/* Bleeds out of main: full width below 834; to the viewport's right edge above
-          (including the empty band beside the centred layout ≥ 1440, as in "About — 1920"). */}
+      {/* Bleeds out of main to the viewport's right edge (including the empty band beside the
+          centred layout ≥ 1440, as in "About — 1920"). */}
       <div
         ref={scroller}
         role="region"
@@ -176,29 +161,24 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
         onPointerCancel={endDrag}
         onDragStart={(e) => e.preventDefault()}
         style={fades}
-        className={`relative -mx-2.5 snap-x snap-mandatory scroll-px-2.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-[-2px] tablet:-mr-(--page-right) tablet:ml-0 tablet:snap-none tablet:scroll-px-0 tablet:[mask-image:linear-gradient(to_right,transparent,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent)] [&::-webkit-scrollbar]:hidden ${
-          dragging ? "cursor-grabbing select-none" : "tablet:cursor-grab"
+        className={`relative -mr-(--page-right) overflow-x-auto overscroll-x-contain [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-l),black_calc(100%-var(--fade-r)),transparent)] focus-visible:outline-offset-[-2px] [&::-webkit-scrollbar]:hidden ${
+          dragging ? "cursor-grabbing select-none" : "cursor-grab"
         }`}
       >
-        <ul className="flex w-max items-end gap-1.5 px-2.5 tablet:gap-2 tablet:pr-(--page-right) tablet:pl-0">
+        <ul className="flex w-max items-end gap-2 pr-(--page-right)">
           {slides.map((slide, i) => (
             <li
               key={captions[i]}
               style={{ "--h": `${heights[i]}px`, "--ar": ratios[i] } as CSSProperties}
-              className={`flex shrink-0 snap-start flex-col gap-1 transition-opacity duration-[280ms] ease-out motion-reduce:transition-none tablet:opacity-100 ${
-                i === active ? "" : "opacity-40"
-              }`}
+              className="flex shrink-0 flex-col gap-1"
             >
-              <p className="font-sans text-nav whitespace-nowrap text-text tablet:text-label">
+              <p className="font-sans text-label whitespace-nowrap text-text">
                 <span aria-hidden="true">• </span>
                 {captions[i]}
               </p>
-              {/* Explicit size on the image (or its placeholder), never cropped: mobile, the
-                  photo at its own ratio, fitted inside 295 × 371 (narrower on very small screens,
-                  so the next one still peeks); ≥ 834 the display height × the manifest's ratio. */}
-              <ImageReveal
-                innerClassName="[--sw:min(295px,calc(100vw-80px))] [&>*]:aspect-(--ar) [&>*]:h-auto [&>*]:w-[min(var(--sw),calc(var(--sw)*371/295*var(--ar)))] [&>*]:object-cover [&_img]:pointer-events-none tablet:[&>*]:h-[var(--h)] tablet:[&>*]:w-[calc(var(--h)*var(--ar))]"
-              >
+              {/* Explicit size on the image (or its placeholder), never cropped: the display
+                  height × the manifest's ratio. */}
+              <ImageReveal innerClassName="[&>*]:aspect-(--ar) [&>*]:h-[var(--h)] [&>*]:w-[calc(var(--h)*var(--ar))] [&>*]:object-cover [&_img]:pointer-events-none">
                 {slide}
               </ImageReveal>
             </li>
@@ -206,11 +186,7 @@ export function SideQuestsGallery({ captions, slides, heights, ratios }: Props) 
         </ul>
       </div>
 
-      <p className="mt-2 font-mono text-label text-muted tablet:hidden">
-        <span className="sr-only">Image </span>
-        {String(active + 1).padStart(2, "0")} / {count}
-      </p>
-      <p aria-hidden="true" className="mt-3 hidden font-mono text-[calc(11px*var(--text-scale))] text-muted tablet:block">
+      <p aria-hidden="true" className="mt-3 font-mono text-[calc(11px*var(--text-scale))] text-muted">
         Drag or scroll →
       </p>
     </div>

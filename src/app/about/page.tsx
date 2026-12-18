@@ -117,9 +117,6 @@ export default function Page() {
         <section aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
           <Reveal className="mb-2 flex items-baseline justify-between">
             <Label as="h2">side quests gallery</Label>
-            <p aria-hidden="true" className="font-mono text-meta text-accent tablet:hidden">
-              Swipe →
-            </p>
           </Reveal>
           {/* < 834: a swipeable card stack. ≥ 834: the filmstrip. */}
           <ImageReveal className="tablet:hidden">
@@ -131,7 +128,7 @@ export default function Page() {
                   <ContentImage
                     img={g.img}
                     frame={false}
-                    sizes="min(72vw, 300px)"
+                    sizes="192px"
                     className="absolute inset-0 size-full object-cover object-[center_30%]"
                   />
                 ),
@@ -148,7 +145,7 @@ export default function Page() {
                   key={g.caption}
                   img={g.img}
                   frame={false}
-                  sizes={`(min-width: 834px) ${Math.round((g.height * g.img.width) / g.img.height)}px, 295px`}
+                  sizes={`${Math.round((g.height * g.img.width) / g.img.height)}px`}
                   className="rounded-media"
                 />
               ))}

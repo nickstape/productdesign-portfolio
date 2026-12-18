@@ -21,50 +21,55 @@ type Props = {
   className?: string;
 };
 
-/* Transforms of the inner card along its view timeline: the same keyframes as `card-stack-tilt`
-   in globals.css (used where the browser has no scroll-driven animations). p 0 = the card two
-   steps to the right, 0.5 = centred, 1 = two steps to the left. */
-const KEYS = [
-  { p: 0, x: -80, r: 10, s: 0.8 },
-  { p: 0.25, x: -90, r: 5, s: 0.9 },
-  { p: 0.5, x: 0, r: 0, s: 1 },
-  { p: 0.75, x: 90, r: -5, s: 0.9 },
-  { p: 1, x: 80, r: -10, s: 0.8 },
+/* Fallback copies of the keyframes in globals.css ("Card stack"): change both together. */
+const ROTATE = [
+  { at: 0, x: -80, r: 10, s: 0.8 },
+  { at: 0.25, x: -90, r: 5, s: 0.9 },
+  { at: 0.5, x: 0, r: 0, s: 1 },
+  { at: 0.6, x: -20, r: -15, s: 0.6 },
+  { at: 0.75, x: 90, r: -5, s: 0.9 },
+  { at: 1, x: 80, r: -10, s: 0.8 },
 ];
 
-function tilt(p: number) {
-  const q = Math.min(1, Math.max(0, p));
-  let i = 0;
-  while (i < KEYS.length - 2 && q > KEYS[i + 1].p) i++;
-  const a = KEYS[i];
-  const b = KEYS[i + 1];
-  const t = (q - a.p) / (b.p - a.p);
-  const mix = (u: number, v: number) => u + (v - u) * t;
-  return `translateX(${mix(a.x, b.x)}%) rotate(${mix(a.r, b.r)}deg) scale(${mix(a.s, b.s)})`;
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function rotateAt(p: number) {
+  const q = clamp01(p);
+  let k = 0;
+  while (k < ROTATE.length - 2 && q > ROTATE[k + 1].at) k++;
+  const a = ROTATE[k];
+  const b = ROTATE[k + 1];
+  const t = (q - a.at) / (b.at - a.at);
+  return `translateX(${lerp(a.x, b.x, t)}%) rotate(${lerp(a.r, b.r, t)}deg) scale(${lerp(a.s, b.s, t)})`;
+}
+
+/** stack-cards: 0% 100 − i, 40% 1000, 100% i. */
+function zAt(p: number, i: number) {
+  const q = clamp01(p);
+  return Math.round(q <= 0.4 ? lerp(100 - i, 1000, q / 0.4) : lerp(1000, i, (q - 0.4) / 0.6));
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Phones (< 834): a swipeable stack of 3/4 cards (About photos, H2OPE brand canvas).
- * The scroller is three cards wide with one card of padding each side (so the first and last cards
- * can reach the centre), centred in a full-width frame that clips it: the page never scrolls
- * sideways. One swipe = one card (mandatory snap, snap-stop always). Each card's tilt, scale and
- * stacking follow its scroll position: CSS view() timelines where supported, else a
- * requestAnimationFrame fallback that sets the same transforms. Reduced motion: a plain snapping
- * row, no tilt or scale. Styles: "Card stack" in globals.css.
+ * Phones (< 834): a swipeable card stack, after Blossom's "cards" example (see "Card stack" in
+ * globals.css). One swipe = one card. Scroll-driven: CSS view() timelines where supported, else a
+ * requestAnimationFrame fallback that applies the same keyframes from each slide's offset from the
+ * centre. Under it, centred: the centre card's caption, a counter and dots (buttons). Arrow keys
+ * move one card when the stack is focused. Reduced motion: a flat snapping row.
  */
 export function CardStack({ label, items, fit = "cover", captionsAreAlt = false, className = "" }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const n = items.length;
 
-  /** Distance between two snapped positions: one card plus the column gap. */
+  /** Distance between two snapped positions: one column plus the gap (reduced motion only). */
   const step = useCallback(() => {
     const el = scroller.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    if (!el || !card) return 0;
-    return card.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
+    const slide = el?.firstElementChild as HTMLElement | null;
+    if (!el || !slide) return 0;
+    return slide.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
   }, []);
 
   useEffect(() => {
@@ -79,27 +84,26 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
       const s = step();
       if (!s) return; // hidden (≥ 834)
       setActive(Math.min(n - 1, Math.max(0, Math.round(el.scrollLeft / s))));
-
-      const cards = Array.from(el.children) as HTMLElement[];
       if (native) return;
+
+      const slides = Array.from(el.children) as HTMLElement[];
       if (reduced.matches) {
-        cards.forEach((c) => {
-          c.style.zIndex = "";
-          (c.firstElementChild as HTMLElement | null)?.style.removeProperty("transform");
+        slides.forEach((slide) => {
+          slide.style.zIndex = "";
+          (slide.firstElementChild as HTMLElement | null)?.style.removeProperty("transform");
         });
         return;
       }
-      // Fallback: each card's distance from the centre, in cards (positive = to the right).
-      const box = el.getBoundingClientRect();
-      const mid = box.left + box.width / 2;
-      cards.forEach((c, i) => {
-        const r = c.getBoundingClientRect();
-        const d = (r.left + r.width / 2 - mid) / r.width;
-        // Nearest the centre on top. Cards piled at an edge tie on distance: as in the CSS
-        // keyframes, lower indexes win on the right, higher ones on the left.
-        const tie = d > 0 ? 99 - (i % 100) : i % 100;
-        c.style.zIndex = String((1000 - Math.round(Math.abs(d) * 100)) * 100 + tie);
-        (c.firstElementChild as HTMLElement | null)?.style.setProperty("transform", tilt(0.5 - d / 4));
+      // Each slide's offset from the scroller's centre, as progress along the same ranges the CSS
+      // uses: the card's tilt over `contain -50% → contain 150%`, the slide's z-index over `cover`.
+      const port = el.getBoundingClientRect();
+      const mid = port.left + el.clientLeft + el.clientWidth / 2;
+      const S = el.clientWidth;
+      slides.forEach((slide, i) => {
+        const r = slide.getBoundingClientRect();
+        const d = r.left + r.width / 2 - mid; // > 0: right of centre
+        slide.style.zIndex = String(zAt(0.5 - d / (S + r.width), i));
+        (slide.firstElementChild as HTMLElement | null)?.style.setProperty("transform", rotateAt(0.5 - d / (2 * (S - r.width))));
       });
     };
 
@@ -123,6 +127,17 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
     const el = scroller.current;
     if (!el) return;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Snapping is off for the jump (data-jumping, globals.css): with the sticky slides, Chromium
+    // would stop a scripted scroll short of the card.
+    el.dataset.jumping = "";
+    let timer = 0;
+    const done = () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("scrollend", done);
+      delete el.dataset.jumping;
+    };
+    el.addEventListener("scrollend", done);
+    timer = window.setTimeout(done, 1500); // no scrollend (older Safari), or no scroll at all
     el.scrollTo({ left: Math.min(n - 1, Math.max(0, i)) * step(), behavior: smooth ? "smooth" : "auto" });
   };
 
@@ -136,6 +151,7 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
 
   return (
     <div className={className}>
+      {/* Full width (out of the 20px page padding), clipping the three-card-wide scroller. */}
       <div data-card-stack-frame className="-mx-2.5 overflow-x-clip">
         <div
           ref={scroller}
@@ -155,7 +171,7 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
               aria-label={`${i + 1} of ${n}${captionsAreAlt ? "" : `: ${item.caption}`}`}
               style={{ "--i": i } as CSSProperties}
             >
-              <div data-card-inner className={`relative size-full overflow-hidden rounded-[16px] ${fit === "contain" ? "bg-surface" : ""}`}>
+              <div data-card-inner className={`relative ${fit === "contain" ? "bg-surface" : ""}`}>
                 {item.node}
               </div>
             </div>
@@ -163,17 +179,17 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
         </div>
       </div>
 
-      {/* Caption of the centre card and the counter. Every caption sits in one grid cell, so the
-          row is as tall as the longest one and nothing below moves when the card changes. */}
-      <div aria-hidden="true" className="mt-2 flex items-start justify-between gap-2 font-mono text-[calc(11px*var(--text-scale))] leading-[1.4] text-muted">
-        <div className="grid min-w-0">
+      {/* Centred: caption of the centre card, counter, dots. Every caption sits in one grid cell,
+          so the row is as tall as the longest and nothing below moves when the card changes. */}
+      <div aria-hidden="true" className="mt-2 flex flex-col items-center gap-0.5 font-mono text-[calc(11px*var(--text-scale))] leading-[1.4] text-muted">
+        <div className="grid max-w-[300px] text-center">
           {items.map((item, i) => (
             <p key={i} className={`[grid-area:1/1] ${i === active ? "" : "invisible"}`}>
               {item.caption}
             </p>
           ))}
         </div>
-        <p className="shrink-0 tabular-nums">
+        <p className="tabular-nums">
           {pad(active + 1)} / {pad(n)}
         </p>
       </div>
@@ -181,8 +197,8 @@ export function CardStack({ label, items, fit = "cover", captionsAreAlt = false,
         {`${active + 1} of ${n}${captionsAreAlt ? "" : `: ${items[active]?.caption ?? ""}`}`}
       </p>
 
-      {/* Dots: 8px each; the buttons are 44 tall and as wide as the row allows (12 fit at 390). */}
-      <div className="mt-1 flex justify-center">
+      {/* Dots: 8px; each button is 28 × 44 (twelve fit across 360). */}
+      <div className="flex justify-center">
         {items.map((_, i) => (
           <button
             key={i}

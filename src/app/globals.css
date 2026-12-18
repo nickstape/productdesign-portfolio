@@ -845,28 +845,30 @@ html:not(.js) [data-reading-details] {
 }
 
 /* ==========================================================================
-   Card stack (<CardStack>, phones only: About photos, H2OPE brand canvas). Reference: Blossom's
-   "cards" example. The scroller is three cards wide, padded by one card each side, so every
-   grid column is one card; it's centred in a full-width frame that clips it (no sideways page
-   scroll). Cards stick just past each edge, so the ones further out wait there in a pile.
-   Each card's inner layer tilts, scales and slides in by its view() timeline (inline axis):
-   0% is the card two steps to the right, 50% centred, 100% two steps to the left. Without
-   scroll-driven animations, <CardStack> sets the same transforms from requestAnimationFrame.
-   Reduced motion: a plain snapping row, no tilt or scale.
+   Card stack (<CardStack>, phones only: About photos, H2OPE brand canvas). The technique of
+   Blossom's "cards" example (blossom-carousel.com/docs/examples/advanced/cards): the scroller is
+   three cards wide, padded by one card each side, so every 100% grid column is one card. Slides
+   stick just past each edge (the offset must exceed the padding, or Safari gets the range wrong)
+   and each slide's view() timeline drives its card's tilt and its own z-index.
+   One change: no max-width: 100%. On a phone that squeezes the content box to 0 (every column
+   collapses and nothing scrolls); the reference sets max-w-none too. The scroller keeps its
+   576px and is centred in a full-width frame that clips it, so the page never scrolls sideways.
+   No scroll-driven animations: <CardStack> applies the same keyframes from requestAnimationFrame.
+   Reduced motion: no rotate or scale, a flat snapping row.
    ========================================================================== */
 [data-card-stack] {
-  --card: min(72vw, 300px);
+  --card-width: 12rem;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
-  width: calc(var(--card) * 3);
-  margin-inline: calc((100% - var(--card) * 3) / 2);
-  padding-inline: var(--card);
-  padding-block: 16px; /* room for the tilted corners */
+  width: calc(var(--card-width) * 3);
+  margin-inline: calc((100% - var(--card-width) * 3) / 2);
+  padding-inline: var(--card-width);
   overflow-x: auto;
-  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+  timeline-scope: --cards;
 }
 
 [data-card-stack]::-webkit-scrollbar {
@@ -885,82 +887,76 @@ html:not(.js) [data-reading-details] {
 
 [data-card-stack] > [data-card] {
   position: sticky;
-  /* Past the padding, or Safari measures the contain range wrong. */
-  left: calc(var(--card) * -1 - 1px);
-  right: calc(var(--card) * -1 - 1px);
-  width: var(--card);
+  left: calc(var(--card-width) * -1 - 1px);
+  right: calc(var(--card-width) * -1 - 1px);
+  width: var(--card-width);
   aspect-ratio: 3 / 4;
+  justify-self: center;
   scroll-snap-align: center;
   scroll-snap-stop: always;
-  z-index: calc(100 - var(--i, 0));
+  view-timeline: --cards inline;
+  animation: stack-cards linear both;
+  animation-timeline: --cards;
 }
 
 [data-card-stack] [data-card-inner] {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
   transform-origin: center 70%;
   will-change: transform;
+  animation: rotate-cards linear both;
+  animation-timeline: --cards;
+  animation-range: contain -50% contain 150%;
 }
 
-@keyframes card-stack-z {
-  0% {
-    z-index: calc(100 - var(--i, 0));
-  }
-  50% {
-    z-index: 1000;
-  }
-  100% {
-    z-index: var(--i, 0);
-  }
+/* While a dot or arrow key scrolls the stack (<CardStack> go()), snapping is off: slides
+   waiting at an edge are stuck there (sticky), so Chromium reads their snap positions from the
+   pile and stops a scripted scroll short. The scroll ends exactly on a card, so snapping comes
+   back with nothing to correct. Swipes keep mandatory snap and snap-stop: always. */
+[data-card-stack][data-jumping] {
+  scroll-snap-type: none;
 }
 
-@keyframes card-stack-tilt {
-  0% {
-    transform: translateX(-80%) rotate(10deg) scale(0.8);
-  }
-  25% {
-    transform: translateX(-90%) rotate(5deg) scale(0.9);
-  }
-  50% {
-    transform: translateX(0) rotate(0) scale(1);
-  }
-  75% {
-    transform: translateX(90%) rotate(-5deg) scale(0.9);
-  }
-  100% {
-    transform: translateX(80%) rotate(-10deg) scale(0.8);
-  }
+/* Keyframes mirrored in CardStack.tsx (ROTATE, Z) for the fallback: change both together. */
+@keyframes rotate-cards {
+  0% { transform: translateX(-80%) rotate(10deg) scale(0.8); }
+  25% { transform: translateX(-90%) rotate(5deg) scale(0.9); }
+  50% { transform: translateX(0) rotate(0) scale(1); }
+  60% { transform: translateX(-20%) rotate(-15deg) scale(0.6); }
+  75% { transform: translateX(90%) rotate(-5deg) scale(0.9); }
+  100% { transform: translateX(80%) rotate(-10deg) scale(0.8); }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-card-stack] > [data-card] {
-      view-timeline: --card-stack inline;
-      animation: card-stack-z linear both;
-      animation-timeline: --card-stack;
-      animation-range: contain;
-    }
+@keyframes stack-cards {
+  0% { z-index: calc(100 - var(--i)); }
+  40% { z-index: 1000; }
+  100% { z-index: var(--i); }
+}
 
-    [data-card-stack] [data-card-inner] {
-      animation: card-stack-tilt linear both;
-      animation-timeline: --card-stack;
-      animation-range: contain -50% contain 150%;
-    }
+/* Without scroll-driven animations the keyframes would play once on a time line: off. */
+@supports not (animation-timeline: view()) {
+  [data-card-stack] > [data-card],
+  [data-card-stack] [data-card-inner] {
+    animation: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-card-stack] {
-    grid-auto-columns: var(--card);
+    grid-auto-columns: var(--card-width);
     column-gap: 16px;
     width: 100%;
     margin-inline: 0;
-    padding-inline: calc((100% - var(--card)) / 2);
+    padding-inline: calc((100% - var(--card-width)) / 2);
   }
 
   [data-card-stack] > [data-card] {
     position: relative;
     left: auto;
     right: auto;
-    z-index: auto;
+    animation: none;
   }
 
   [data-card-stack] [data-card-inner] {
