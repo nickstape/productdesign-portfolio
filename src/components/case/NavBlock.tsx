@@ -34,11 +34,11 @@ export function NavBlock({ id, label, title, body, children }: Props) {
         <LineReveal
           as="h2"
           text={title}
-          className="mt-[20px] font-display text-case-headline font-normal text-text"
+          className="mt-1.5 font-display text-case-headline font-normal text-text tablet:mt-[20px]"
         />
       )}
       {body && (
-        <Reveal as="p" delay={BODY_DELAY} className="mt-2 font-sans text-case-body text-copy">
+        <Reveal as="p" delay={BODY_DELAY} className="mt-[20px] font-sans text-case-body text-copy tablet:mt-2">
           {body}
         </Reveal>
       )}

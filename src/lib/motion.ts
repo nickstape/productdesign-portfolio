@@ -45,7 +45,8 @@ export function toMotion({ ms, ease }: Timing) {
  *   ignored. Scrolling back up never hides anything again.
  * - Siblings stagger 0.08s apart, capped at the 6th (the 7th onwards uses the 6th's delay).
  * - Above the fold on first load: no scroll reveals. Use the load sequence instead
- *   (label → h1 lines → lede → hero, 0.08s apart, 0.1s after document.fonts.ready).
+ *   (label → h1 lines → lede → hero, 0.08s apart, 0.1s after first paint; the h1 lines after
+ *   document.fonts.ready, since they need measuring).
  * - Never inside the sticky sidebar or header.
  * - prefers-reduced-motion: no movement; things fade in over 0.2s and CountUp shows its value.
  */
@@ -66,7 +67,7 @@ export function revealDelay(i: number) {
   return Math.min(i, REVEAL.staggerCap - 1) * REVEAL.stagger;
 }
 
-/** Delay (s) of step n of the first-screen load sequence, counted from document.fonts.ready. */
+/** Delay (s) of step n of the first-screen load sequence (CSS animation-delay from first paint). */
 export function loadDelay(step: number) {
   return REVEAL.load.start + step * REVEAL.load.step;
 }

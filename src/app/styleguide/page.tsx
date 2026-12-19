@@ -30,7 +30,8 @@ const colours = [
   { name: "subtle", hex: "#b8b8b4", use: "Mobile top bar links, mobile “← Home”, Home hero line", swatch: "bg-subtle" },
   { name: "annotate", hex: "#ff6b6b", use: "Case studies only: before/after annotation labels", swatch: "bg-annotate" },
   // Sóróya brand artwork only (/work/soroya)
-  { name: "soroya-red", hex: "#e60b0b", use: "Sóróya only: quote block, ticker slashes, Active text", swatch: "bg-soroya-red" },
+  { name: "soroya-red", hex: "#e60b0b", use: "Sóróya only: quote block, ticker slashes", swatch: "bg-soroya-red" },
+  { name: "soroya-red-deep", hex: "#bf0909", use: "Sóróya only: Active text on the blush pill (4.9:1)", swatch: "bg-soroya-red-deep" },
   { name: "soroya-blush", hex: "#ffd6d6", use: "Sóróya only: the Active pill", swatch: "bg-soroya-blush" },
   { name: "soroya-ink", hex: "#0e0e0e", use: "Sóróya only: wordmark and S tiles", swatch: "bg-soroya-ink" },
   { name: "soroya-white", hex: "#ffffff", use: "Sóróya only: pillars card, positive wordmark tile", swatch: "bg-soroya-white" },

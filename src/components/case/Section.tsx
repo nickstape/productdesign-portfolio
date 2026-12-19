@@ -94,7 +94,7 @@ const SELF_REVEALING = new Set<unknown>([
 /**
  * A detail section (inside <Detail>), Figma 1 Dec "04 design process" etc.: mono label, the
  * Space Grotesk 28 headline 20px below it (40 inside <Detail headlines="lg">), then the body, 16px
- * under it (body → figure 32). Between sections: 72 below 834, 96 from 834, 120 from 1194 (none
+ * under it (body → figure 32). Below 834: label → headline 12, headline → body 20. Between sections: 72 below 834, 96 from 834, 120 from 1194 (none
  * above the first). A nav target: tabIndex -1 so goTo() can move focus here; lands --case-scroll-offset
  * below the top. The headline is the h2; without one, the label is.
  *
@@ -105,7 +105,8 @@ const SELF_REVEALING = new Set<unknown>([
  * clipped, so they only reveal once the detail is open and they scroll in.
  */
 export function Section({ id, label, title, lead = false, children }: Props) {
-  const h2Class = `mt-[20px] font-display font-normal text-text ${
+  // Below 834: label → headline 12, headline → body 20. From 834: 20 and 16 (Figma).
+  const h2Class = `mt-1.5 tablet:mt-[20px] font-display font-normal text-text ${
     lead
       ? "text-case-lead tracking-[-0.01em]"
       : "text-case-headline in-data-[headlines=lg]:text-case-headline-lg in-data-[headlines=lg]:tracking-[-0.01em]"
@@ -141,7 +142,7 @@ export function Section({ id, label, title, lead = false, children }: Props) {
           </Reveal>
         ))}
       {children && (
-        <div className={`flex flex-col gap-2 ${title ? "mt-2" : "mt-[20px]"}`}>
+        <div className={`flex flex-col gap-2 ${title ? "mt-[20px] tablet:mt-2" : "mt-[20px]"}`}>
           {id === "outcome" ? <CountScope>{body}</CountScope> : body}
         </div>
       )}

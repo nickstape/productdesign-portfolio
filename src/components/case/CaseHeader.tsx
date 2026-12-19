@@ -19,6 +19,7 @@ type Props = {
  * Figma 1 Dec "Title row" (3951:1244): the "Overview" anchor. Kicker (JetBrains Mono 13,
  * #A0A09C), H1 (Space Grotesk 48, #E8E8E5, optional green phrase) 24px below, intro (Instrument
  * Sans 17–19, #A7A7A3, optional green links) 16px below, then the <MetaRow> 24px below.
+ * Below 834: kicker → H1 12, H1 → intro 20.
  * Starts 24px under the header band (y 114 at 1440); below 1194, 24px under the jump bar.
  * Load sequence: kicker (step 0), H1 lines (1), intro (2), the meta row's cells (3, staggered);
  * the hero is step 4 (<Hero>).
@@ -38,9 +39,9 @@ export function CaseHeader({ kicker, title, titleAccent, intro, introLinks = {},
         load={1}
         text={title}
         accent={titleAccent}
-        className="mt-3 font-display text-case-title font-normal tracking-[-0.01em] text-text"
+        className="mt-1.5 tablet:mt-3 font-display text-case-title font-normal tracking-[-0.01em] text-text"
       />
-      <Reveal as="p" load={2} className="mt-2 font-sans text-case-intro text-copy">
+      <Reveal as="p" load={2} className="mt-[20px] font-sans text-case-intro text-copy tablet:mt-2">
         {linkify(intro, introLinks)}
       </Reveal>
 

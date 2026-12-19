@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -46,61 +47,271 @@ function placement({ tablet: p, desktop }: HomeTag): CSSProperties {
   } as CSSProperties;
 }
 
-/** Parallax: tags drift up to this many px against the pointer; alternate tags sit "deeper". */
-const DRIFT = [3, 2] as const;
-/** Desktop, mouse, motion allowed. */
-const PARALLAX_QUERY =
-  "(min-width: 74.625rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+/** Real hover only: a mouse or trackpad, never a touch screen (no hover-as-first-tap on iOS). */
+const FINE_HOVER = "(hover: hover) and (pointer: fine)";
+
+/* ---- Living tags: after the intro, ≥ 834px, motion allowed ---- */
+
+/** Drift: the largest offset in px on each axis (one sine per axis). */
+const DRIFT_AXIS = 2.8;
+/** Drift loop length in ms, picked per tag in this range so no two move in step. */
+const DRIFT_PERIOD: [number, number] = [6000, 9000];
+/** Lean away from the cursor: the largest offset in px, and the cursor distance where it fades to 0. */
+const LEAN_PX = 6;
+const LEAN_RADIUS = 320;
+/** Drift and lean together never take a tag further than this from its resting place: the lean
+    gives way, the drift doesn't. */
+const LIVING_MAX_PX = 6;
+/** A tag whose card closes eases from where it held back onto its living path over this. */
+const RESUME_MS = 300;
+/** Lean spring (mass 1), settling in about 300ms with a hint of overshoot. */
+const SPRING_K = 170;
+const SPRING_C = 22;
+/** Corner square blink: 1 → 0.4 → 1, at a random moment every 4–8s per tag. */
+const BLINK_EVERY: [number, number] = [4000, 8000];
+const BLINK_MS = 1200;
+
+const LIVING_QUERY = "(min-width: 52.125rem) and (prefers-reduced-motion: no-preference)";
+const LEAN_QUERY = "(hover: hover) and (pointer: fine)";
+
+const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Sets --drift-x / --drift-y (−1…1, the pointer's position from the viewport centre) on the
- * field, once per frame at most. Each tag turns them into a 2–3px translate, eased by CSS.
+ * How much of the lean (lx, ly) fits on top of the drift (dx, dy) inside LIVING_MAX_PX: 1 when it
+ * all fits, less when it would pass the cap. The drift alone never does (at most 2.8 × √2 ≈ 4).
  */
-function useParallax(ref: RefObject<HTMLElement | null>) {
+function leanShare(dx: number, dy: number, lx: number, ly: number): number {
+  const max2 = LIVING_MAX_PX * LIVING_MAX_PX;
+  const ll = lx * lx + ly * ly;
+  if (ll === 0 || (dx + lx) ** 2 + (dy + ly) ** 2 <= max2) return 1;
+  // |d + s·l| = max, solved for s.
+  const dl = dx * lx + dy * ly;
+  const dd = dx * dx + dy * dy;
+  return Math.max(0, (-dl + Math.sqrt(Math.max(0, dl * dl - ll * (dd - max2)))) / ll);
+}
+
+type Live = {
+  li: HTMLElement;
+  /** The wrapper that moves (transform only); the <li> keeps its place for measuring. */
+  body: HTMLElement;
+  square: HTMLElement | null;
+  /** Drift clock in ms: stands still while the tag holds, so it resumes without a jump. */
+  t: number;
+  px: number;
+  py: number;
+  phase: [number, number];
+  /** Lean spring position and velocity. */
+  lx: number;
+  ly: number;
+  vx: number;
+  vy: number;
+  hovered: boolean;
+  /** Last offset written, the pose it holds while its card is open, and when it let go. */
+  x: number;
+  y: number;
+  held: { x: number; y: number } | null;
+  resumeAt: number;
+  blink?: ReturnType<typeof setTimeout>;
+};
+
+/**
+ * The tags' "living" state: a slow 6–9s drift of ±2.8px per axis, out of step, the corner squares
+ * blinking now and then, and, with a mouse, a spring lean away from the cursor. Drift and lean
+ * together stay within 6px of the resting place. A tag whose card is open (`openRef`, however it
+ * opened) or that is under the mouse holds still, so the card never moves under the reader; when
+ * it closes the tag eases back onto its path over 300ms. Starts once <HomeIntro> is over, pauses
+ * while the tab is hidden, never runs with reduced motion or below 834px. Transform and opacity only.
+ */
+function useLivingTags(ref: RefObject<HTMLElement | null>, openRef: RefObject<number | null>) {
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const mq = window.matchMedia(PARALLAX_QUERY);
+    const field = ref.current;
+    if (!field) return;
+    const html = document.documentElement;
+    const living = window.matchMedia(LIVING_QUERY);
+    const leanMq = window.matchMedia(LEAN_QUERY);
+
+    const tags: Live[] = Array.from(field.querySelectorAll<HTMLElement>(":scope > li")).flatMap((li) => {
+      const body = li.querySelector<HTMLElement>("[data-tag-live]");
+      if (!body) return [];
+      return [
+        {
+          li,
+          body,
+          square: li.querySelector<HTMLElement>("[data-tag-square]"),
+          t: 0,
+          px: between(DRIFT_PERIOD),
+          py: between(DRIFT_PERIOD),
+          phase: [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2],
+          lx: 0,
+          ly: 0,
+          vx: 0,
+          vy: 0,
+          hovered: false,
+          x: 0,
+          y: 0,
+          held: null,
+          resumeAt: -Infinity,
+        },
+      ];
+    });
+
+    let running = false;
     let frame = 0;
-    let x = 0;
-    let y = 0;
-    const write = () => {
-      frame = 0;
-      el.style.setProperty("--drift-x", x.toFixed(3));
-      el.style.setProperty("--drift-y", y.toFixed(3));
+    let last = 0;
+    let cursor: { x: number; y: number } | null = null;
+
+    const tick = (now: number) => {
+      // Capped so a long frame (or a resume) never throws the spring.
+      const dt = Math.min(now - (last || now), 50);
+      last = now;
+      const s = dt / 1000;
+      tags.forEach((tag, i) => {
+        const holding = tag.hovered || openRef.current === i;
+        if (holding && !tag.held) {
+          tag.held = { x: tag.x, y: tag.y };
+          tag.vx = tag.vy = 0; // no fling when it lets go
+        }
+        if (!holding && tag.held && tag.resumeAt < 0) tag.resumeAt = now;
+        if (holding) tag.resumeAt = -Infinity;
+        if (!holding) {
+          tag.t += dt;
+          // Lean target: away from the cursor, stronger the nearer it is.
+          let tx = 0;
+          let ty = 0;
+          if (cursor && leanMq.matches) {
+            const r = tag.li.getBoundingClientRect();
+            const dx = r.left + r.width / 2 - cursor.x;
+            const dy = r.top + r.height / 2 - cursor.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 0 && d < LEAN_RADIUS) {
+              const k = (LEAN_PX * (1 - d / LEAN_RADIUS)) / d;
+              tx = dx * k;
+              ty = dy * k;
+            }
+          }
+          tag.vx += (SPRING_K * (tx - tag.lx) - SPRING_C * tag.vx) * s;
+          tag.vy += (SPRING_K * (ty - tag.ly) - SPRING_C * tag.vy) * s;
+          tag.lx += tag.vx * s;
+          tag.ly += tag.vy * s;
+        }
+        // One sine per axis on its own period: a loose loop, ±2.8px each way.
+        const dx = DRIFT_AXIS * Math.sin((tag.t / tag.px) * Math.PI * 2 + tag.phase[0]);
+        const dy = DRIFT_AXIS * Math.sin((tag.t / tag.py) * Math.PI * 2 + tag.phase[1]);
+        const share = leanShare(dx, dy, tag.lx, tag.ly);
+        let x = dx + tag.lx * share;
+        let y = dy + tag.ly * share;
+        if (tag.held) {
+          // Holding: stay put. Let go: ease from the held pose onto the path (both within the cap,
+          // so every step between them is too).
+          const p = holding ? 0 : Math.min((now - tag.resumeAt) / RESUME_MS, 1);
+          const e = easeInOut(p);
+          x = tag.held.x + (x - tag.held.x) * e;
+          y = tag.held.y + (y - tag.held.y) * e;
+          if (p >= 1) {
+            tag.held = null;
+            tag.resumeAt = -Infinity;
+          }
+        }
+        tag.x = x;
+        tag.y = y;
+        tag.body.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      });
+      frame = requestAnimationFrame(tick);
     };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(write);
+
+    const blink = (tag: Live, i: number) => {
+      tag.blink = setTimeout(() => {
+        // Not while the tag is open (its square is the light "open" square then).
+        if (!tag.hovered && openRef.current !== i && !tag.li.matches(":focus-within")) {
+          tag.square?.animate([{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], {
+            duration: BLINK_MS,
+            easing: "ease-in-out",
+          });
+        }
+        blink(tag, i);
+      }, between(BLINK_EVERY));
     };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      x = (e.clientX / window.innerWidth) * 2 - 1;
-      y = (e.clientY / window.innerHeight) * 2 - 1;
-      queue();
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = 0;
+      frame = requestAnimationFrame(tick);
+      tags.forEach(blink);
     };
-    const recentre = () => {
-      x = 0;
-      y = 0;
-      queue();
-    };
-    const sync = () => {
-      if (mq.matches) {
-        window.addEventListener("pointermove", onMove, { passive: true });
-      } else {
-        window.removeEventListener("pointermove", onMove);
-        recentre();
+
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      for (const tag of tags) {
+        clearTimeout(tag.blink);
+        tag.square?.getAnimations().forEach((a) => a.cancel());
       }
     };
-    sync();
-    mq.addEventListener("change", sync);
-    document.documentElement.addEventListener("pointerleave", recentre);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-      mq.removeEventListener("change", sync);
-      document.documentElement.removeEventListener("pointerleave", recentre);
+
+    const reset = () => {
+      for (const tag of tags) {
+        tag.body.style.transform = "";
+        tag.lx = tag.ly = tag.vx = tag.vy = tag.x = tag.y = 0;
+        tag.held = null;
+        tag.resumeAt = -Infinity;
+      }
     };
-  }, [ref]);
+
+    /** Runs only when every condition holds; pausing (tab hidden) keeps the pose, the rest reset it. */
+    const sync = () => {
+      const introOver = html.dataset.intro !== "pending" && html.dataset.intro !== "play";
+      if (!living.matches || !introOver) {
+        stop();
+        reset();
+      } else if (document.visibilityState === "hidden") {
+        stop();
+      } else {
+        start();
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      cursor = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
+    };
+    const onOut = () => {
+      cursor = null;
+    };
+    const hover = tags.map((tag) => {
+      const enter = (e: PointerEvent) => {
+        if (e.pointerType === "mouse") tag.hovered = true;
+      };
+      const leave = () => {
+        tag.hovered = false;
+      };
+      tag.li.addEventListener("pointerenter", enter);
+      tag.li.addEventListener("pointerleave", leave);
+      return () => {
+        tag.li.removeEventListener("pointerenter", enter);
+        tag.li.removeEventListener("pointerleave", leave);
+      };
+    });
+
+    const intro = new MutationObserver(sync);
+    intro.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
+    living.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    html.addEventListener("pointerleave", onOut);
+    sync();
+
+    return () => {
+      stop();
+      reset();
+      intro.disconnect();
+      living.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pointermove", onMove);
+      html.removeEventListener("pointerleave", onOut);
+      hover.forEach((off) => off());
+    };
+  }, [ref, openRef]);
 }
 
 type Props = {
@@ -114,18 +325,24 @@ type Props = {
 /**
  * Home page project tags, ≥ 834px (below that the home page is <MobileHome>, without tags):
  * positioned around the centre column with a hover/focus preview card, one open at a time.
- * Esc closes the open card however it was opened (WCAG 1.4.13). On desktop with a mouse the
- * tags drift 2–3px with the pointer.
+ * Esc closes the open card however it was opened (WCAG 1.4.13). After the intro the tags drift,
+ * blink and lean away from a mouse cursor (useLivingTags).
  * The field is absolute over the whole content area (above the wordmark); open cards may hang
  * over the wordmark and stay on top of it.
  * Load sequence: the tags fade up one by one, steps `load`, `load` + 1 … The reveal sits on an
- * inner wrapper, so the <li>'s placement, parallax translate and the intro's transform are
- * untouched; it takes no space of its own (the <li> is already sized by the chip).
+ * inner wrapper, so the <li>'s placement and the intro's transform are untouched; it takes no
+ * space of its own (the <li> is already sized by the chip). The living state moves a wrapper
+ * between the two ([data-tag-live]).
  */
 export function ProjectTags({ tags, previews, load }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const field = useRef<HTMLUListElement>(null);
-  useParallax(field);
+  // The open card's index, for useLivingTags' frame loop (read there, never rendered from).
+  const openRef = useRef<number | null>(null);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  useLivingTags(field, openRef);
 
   // A card opened by hover has no focused control to take the key, so listen on the document.
   useEffect(() => {
@@ -146,7 +363,6 @@ export function ProjectTags({ tags, previews, load }: Props) {
           key={tag.label}
           tag={tag}
           load={load + i}
-          depth={DRIFT[i % DRIFT.length]}
           preview={previews[i]}
           open={open === i}
           onOpen={() => setOpen(i)}
@@ -161,8 +377,6 @@ type TagProps = {
   tag: HomeTag;
   /** Load-sequence step. */
   load: number;
-  /** Parallax drift in px at the viewport edge. */
-  depth: number;
   preview: ReactNode;
   open: boolean;
   onOpen: () => void;
@@ -176,10 +390,10 @@ const CARD_W = 280;
 const CARD_TURN = 6;
 
 /**
- * Default: outlined chip with a green corner square. Open (hover or focus): green chip, dark
+ * Default: outlined chip with a green corner square. Open (mouse hover or keyboard focus): green chip, dark
  * label, light square; the preview card rises 14px into place under it.
  */
-function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
+function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
   const captionId = useId();
   const item = useRef<HTMLLIElement>(null);
   const duration = { transitionDuration: `${tag.durationMs}ms` };
@@ -201,7 +415,10 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
   }, []);
 
   const controlProps = {
-    onFocus: onOpen,
+    // Keyboard focus only: a tap can focus the link too, and must not open the card first.
+    onFocus: (e: FocusEvent) => {
+      if (e.currentTarget.matches(":focus-visible")) onOpen();
+    },
     onBlur: onClose,
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -212,6 +429,7 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
 
   const chip = (
     <span
+      data-chip
       style={duration}
       className={`relative block border px-[13px] py-[7px] font-sans text-nav whitespace-nowrap transition-colors ease-out ${
         open ? "border-accent bg-accent text-bg" : "border-text bg-bg text-text"
@@ -219,6 +437,7 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
     >
       <span
         aria-hidden="true"
+        data-tag-square
         style={duration}
         className={`absolute -top-[5px] -left-[5px] size-[9px] transition-colors ease-out ${open ? "bg-text" : "bg-accent"}`}
       />
@@ -242,16 +461,21 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
     <li
       ref={item}
       data-tag={tag.label}
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
-      className={`pointer-events-auto absolute [translate:calc(var(--drift-x,0)*var(--depth))_calc(var(--drift-y,0)*var(--depth))] transition-[translate] duration-[600ms] ease-out left-(--l-tablet) top-(--t-tablet) desktop:left-(--l-desk) desktop:top-(--t-desk) ${
+      // The card opens on real hover only. On touch one tap opens the case study straight away.
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && window.matchMedia(FINE_HOVER).matches) onOpen();
+      }}
+      onPointerLeave={onClose}
+      className={`pointer-events-auto absolute left-(--l-tablet) top-(--t-tablet) desktop:left-(--l-desk) desktop:top-(--t-desk) ${
         open ? "z-20" : "z-10"
       }`}
-      style={{ ...placement(tag), "--depth": `${-depth}px` } as CSSProperties}
+      style={placement(tag)}
     >
+      {/* Moved by useLivingTags (transform only); never set anything else on it. */}
+      <div data-tag-live>
       <Reveal load={load}>
         {tag.href ? (
-          <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} {...controlProps}>
+          <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} data-press="tag" {...controlProps}>
             {chip}
             {card}
           </Link>
@@ -270,6 +494,7 @@ function Tag({ tag, load, depth, preview, open, onOpen, onClose }: TagProps) {
           </>
         )}
       </Reveal>
+      </div>
     </li>
   );
 }

@@ -32,13 +32,35 @@ function rgb(hex: string) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** True when black text reads better than light text on this fill (WCAG relative luminance). */
-function lightFill(hex: string) {
-  const [r, g, b] = rgb(hex).map((v) => {
+/** WCAG relative luminance of an [r, g, b] colour. */
+function luminance([r, g, b]: number[]) {
+  const [lr, lg, lb] = [r, g, b].map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+function contrast(a: number[], b: number[]) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Text on a file: the site's off-white or black, whichever reads better, or pure white when
+ *  neither reaches 4.5:1 (Pure red). Secondary lines fade to 80% only if they still pass. */
+const INKS = [
+  { rgb: [0xe8, 0xe8, 0xe5], cls: "text-text" },
+  { rgb: [0, 0, 0], cls: "text-on-pill" },
+  { rgb: [255, 255, 255], cls: "text-soroya-white" },
+];
+
+function inkFor(hex: string) {
+  const fill = rgb(hex);
+  const [light, dark, white] = INKS;
+  const best = contrast(light.rgb, fill) >= contrast(dark.rgb, fill) ? light : dark;
+  const ink = contrast(best.rgb, fill) >= 4.5 || contrast(white.rgb, fill) < 4.5 ? best : white;
+  const soft = ink.rgb.map((v, i) => v * 0.8 + fill[i] * 0.2);
+  return { ink: ink.cls, soft: contrast(soft, fill) >= 4.5 ? "opacity-80" : "" };
 }
 
 /**
@@ -46,20 +68,24 @@ function lightFill(hex: string) {
  * Closed files show the name and hex, set vertically; the open one grows (flex 46 vs 7) to show
  * its share, name (Space Grotesk 40), hex and RGB, and its use. Below 834 the files stack as
  * rows instead (no vertical text at that width).
- * It opens the next file every 2.6s while in view, until the reader hovers, focuses or clicks,
- * then stops for good. Never under reduced motion. Real buttons with aria-pressed; arrow keys
+ * It opens the next file every 2.6s while in view. Hover or keyboard focus pauses it (it carries
+ * on when the pointer or focus leaves); a click or an arrow key stops it for good. Never under
+ * reduced motion. Real buttons with aria-pressed; arrow keys
  * (and Home / End) move between files. Hover lifts a file 6px.
  */
 export function ColourFiles({ colours, title, hint, note }: Props) {
   const [open, setOpen] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const row = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const count = colours.length;
 
   useEffect(() => {
     const el = row.current;
-    if (!auto || !el || matchMedia(REDUCED).matches) return;
+    if (!auto || paused || !el || matchMedia(REDUCED).matches) return;
     let timer = 0;
     const io = new IntersectionObserver(([entry]) => {
       clearInterval(timer);
@@ -70,7 +96,7 @@ export function ColourFiles({ colours, title, hint, note }: Props) {
       io.disconnect();
       clearInterval(timer);
     };
-  }, [auto, count]);
+  }, [auto, paused, count]);
 
   const stop = () => setAuto(false);
 
@@ -102,13 +128,17 @@ export function ColourFiles({ colours, title, hint, note }: Props) {
         ref={row}
         role="group"
         aria-label="Colour palette"
-        onPointerEnter={stop}
-        onFocus={stop}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
         className={`flex flex-col gap-[6px] bg-surface p-1 tablet:h-[320px] tablet:flex-row ${TILE_RADIUS}`}
       >
         {colours.map((c, i) => {
           const isOpen = i === open;
-          const ink = lightFill(c.hex) ? "text-on-pill" : "text-text";
+          const { ink, soft } = inkFor(c.hex);
           const [r, g, b] = rgb(c.hex);
           return (
             <button
@@ -128,9 +158,9 @@ export function ColourFiles({ colours, title, hint, note }: Props) {
             >
               {isOpen ? (
                 <span className="flex h-full w-full min-w-[220px] flex-col justify-end gap-1 p-2 tablet:p-3">
-                  <span className="font-mono text-meta opacity-80">{c.share}% of a layout</span>
+                  <span className={`font-mono text-meta ${soft}`}>{c.share}% of a layout</span>
                   <span className="font-display text-case-headline-lg leading-none">{c.name}</span>
-                  <span className="font-mono text-meta opacity-80">
+                  <span className={`font-mono text-meta ${soft}`}>
                     {c.hex.toUpperCase()} · RGB {r} {g} {b}
                   </span>
                   <span className="max-w-[44ch] font-sans text-small">{c.use}</span>
@@ -138,7 +168,7 @@ export function ColourFiles({ colours, title, hint, note }: Props) {
               ) : (
                 <span className="flex items-center justify-between gap-2 px-1.5 py-1 font-mono text-meta tablet:absolute tablet:bottom-1.5 tablet:left-1/2 tablet:-translate-x-1/2 tablet:rotate-180 tablet:justify-start tablet:p-0 tablet:whitespace-nowrap tablet:[writing-mode:vertical-rl]">
                   <span>{c.name}</span>
-                  <span className="opacity-80">{c.hex.toUpperCase()}</span>
+                  <span className={soft}>{c.hex.toUpperCase()}</span>
                 </span>
               )}
             </button>

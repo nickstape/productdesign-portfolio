@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { RevealGroup, RevealItem } from "../motion";
 
-/** Colour swatches built in HTML (Figma 1 Dec H2OPE "Palette"): 2 columns below 834, 4 from 834. Revealed one after another. */
+/** Colour swatches built in HTML (Figma 1 Dec H2OPE "Palette"): 2 columns below 834 (1 below 390, so no column is narrower than 160px), 4 from 834. Revealed one after another. */
 export function Swatches({ children }: { children: ReactNode }) {
   return (
-    <RevealGroup as="ul" className="grid grid-cols-2 gap-2 tablet:grid-cols-4 tablet:gap-3">
+    <RevealGroup as="ul" className="grid grid-cols-2 gap-2 max-[24.375rem]:grid-cols-1 tablet:grid-cols-4 tablet:gap-3">
       {children}
     </RevealGroup>
   );

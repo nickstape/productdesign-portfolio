@@ -15,12 +15,13 @@ type Num = {
 };
 
 /**
- * Two big numbers side by side (both short, so they stay side by side on mobile too), Space
+ * Two big numbers side by side (both short, so they stay side by side on mobile too, except
+ * below 390, where the captions would get narrower than 160px and they stack), Space
  * Grotesk 48, each with its caption. Plain, no cards. `count` counts up; `text` stays as written.
  */
 export function BigNumbers({ items }: { items: Num[] }) {
   return (
-    <RevealGroup as="ul" className="grid grid-cols-2 gap-3">
+    <RevealGroup as="ul" className="grid grid-cols-2 gap-3 max-[24.375rem]:grid-cols-1">
       {items.map((n, i) => (
         <RevealItem as="li" key={i} className="flex flex-col gap-1">
           <p className={`font-display text-outcome tabular-nums ${n.accent ? "text-accent" : "text-text"}`}>

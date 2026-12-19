@@ -36,4 +36,4 @@ export function figureProps(numbers: Map<string, number>) {
 
 /** The case study content column (x 294 at 1440, 1098 wide; see the template's notes). */
 export const CASE_COLUMN =
-  "mx-[4px] tablet:-mx-1 desktop:mr-1 desktop:ml-[calc(var(--case-left)-var(--page-left))] desktop:max-w-[1240px]";
+  "desktop:mr-1 desktop:ml-[calc(var(--case-left)-var(--page-left))] desktop:max-w-[1240px]";

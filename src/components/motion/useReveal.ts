@@ -22,8 +22,9 @@ type Options = {
  * True once the element has been revealed; never goes back to false, so scrolling up never
  * hides anything again.
  * - Scroll: when 20% of it is visible, ignoring the bottom 10% of the viewport (REVEAL.viewport).
- * - Load (`load` set): as soon as document.fonts.ready resolves. The step's delay is CSS
- *   (revealStyle), so the sequence is timed from that moment.
+ * - Load (`load` set): as soon as document.fonts.ready resolves. Fade and image load items
+ *   don't wait for it: they run as a CSS animation from first paint ([data-reveal-load] in
+ *   globals.css), so the first screen never waits for JS. Only <LineReveal> needs this state.
  */
 export function useReveal(ref: RefObject<Element | null>, { load, enabled = true }: Options = {}) {
   const [revealed, setRevealed] = useState(false);

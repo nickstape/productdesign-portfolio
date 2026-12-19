@@ -109,7 +109,7 @@ export default function NotFound() {
 
       {/* Content area. A size container ≥ 834px, so the layout can fit its height. */}
       <div
-        className="relative min-h-[580px] flex-1 tablet:min-h-0 tablet:[container-type:size]"
+        className="relative min-h-[640px] flex-1 tablet:min-h-0 tablet:[container-type:size]"
         style={
           {
             /* Tablet height scale, and the headline size (it also places the sticky note). */
@@ -169,7 +169,7 @@ export default function NotFound() {
           className={`${PLACED} [--note-tilt:-11.58deg] tablet:[--note-tilt:3deg]`}
           style={{
             ...vars({
-              m: [`calc(${mx(205.1)} - 108.5px)`, 428.4],
+              m: [`calc(${mx(205.1)} - 108.5px)`, 476],
               t: [`calc(${tx(412.8)} - 115px)`, 0],
               d: [lerp(484.9, 673.9), lerp(455.9, 464.9)],
             }),
@@ -191,11 +191,11 @@ export default function NotFound() {
       {/* Consent line and footer row (the shell footer is hidden on this page), in the flow
           under the content area. Right insets keep the links clear of the Chatbase bubble
           (55px, 16px from the edge), as in the shell footer. */}
-      <ConsentBar className="pr-9 pl-[20px] tablet:pr-[88px] tablet:pl-6 desktop:pr-[144px] desktop:pl-(--content-left)" />
+      <ConsentBar className="pr-9 pl-[20px] tablet:pr-[88px] tablet:pl-5 desktop:pr-[144px] desktop:pl-(--content-left)" />
       <FooterRow
         compact
         location="404"
-        className="flex items-baseline justify-between gap-x-3 pt-1 pr-9 pb-[36px] pl-[20px] tablet:pr-[88px] tablet:pb-5 tablet:pl-6 desktop:pr-[144px] desktop:pl-(--content-left)"
+        className="flex flex-col gap-y-2 pt-1 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:gap-x-3 pr-9 pb-[36px] pl-[20px] tablet:pr-[88px] tablet:pb-5 tablet:pl-5 desktop:pr-[144px] desktop:pl-(--content-left)"
       />
     </OneScreenLayout>
   );

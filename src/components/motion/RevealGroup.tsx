@@ -34,6 +34,7 @@ export function RevealGroup({ as: Tag = "div", delay = 0, load, style, children,
     <Tag
       ref={ref}
       data-reveal="group"
+      data-reveal-load={load === undefined ? undefined : ""}
       data-revealed={revealed || undefined}
       style={{ ...revealStyle(delay, load), ...style }}
       {...rest}

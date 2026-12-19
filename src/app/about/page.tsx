@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ContentImage } from "@/components/ContentImage";
 import { Label } from "@/components/Label";
-import { LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { ImageReveal, LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { loadDelay, REVEAL } from "@/lib/motion";
 import { SideQuestsGallery } from "@/components/SideQuestsGallery";
+import { CardStack } from "@/components/CardStack";
 import { bio, experience, gallery, mobileIntro } from "@/content/about";
 
 import { pageMetadata } from "@/lib/seo";
@@ -43,8 +44,8 @@ const columns = {
 
 export default function Page() {
   return (
-    // < 834: main's 16px gutter + 4px here = Figma's 20px side padding.
-    <div className="px-0.5 pt-4 tablet:px-0 tablet:pt-9 desktop:pt-18">
+    // Side padding is main's gutter (20 below 834, 40 at 834–1193).
+    <div className="pt-4 tablet:px-0 tablet:pt-9 desktop:pt-18">
       {/* < 834 the visible H1 is the mobile headline. */}
       <h1 className="sr-only max-tablet:hidden">About</h1>
 
@@ -73,9 +74,9 @@ export default function Page() {
               as="h1"
               load={1}
               text={mobileIntro.headline}
-              className="mt-1 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
+              className="mt-1.5 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
             />
-            <div className="mt-3 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
+            <div className="mt-[20px] flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
               {mobileIntro.bio.map((p, i) => (
                 <Reveal as="p" key={p} load={2 + i}>
                   {p}
@@ -116,24 +117,40 @@ export default function Page() {
         <section aria-label="Side quests" className="max-tablet:order-2 tablet:mt-1 desktop:col-span-2 desktop:mt-0">
           <Reveal className="mb-2 flex items-baseline justify-between">
             <Label as="h2">side quests gallery</Label>
-            <p aria-hidden="true" className="font-mono text-meta text-accent tablet:hidden">
-              Swipe →
-            </p>
           </Reveal>
-          <SideQuestsGallery
-            captions={gallery.map((g) => g.caption)}
-            heights={gallery.map((g) => g.height)}
-            ratios={gallery.map((g) => g.img.width / g.img.height)}
-            slides={gallery.map((g) => (
-              <ContentImage
-                key={g.caption}
-                img={g.img}
-                frame={false}
-                sizes={`(min-width: 834px) ${Math.round((g.height * g.img.width) / g.img.height)}px, 295px`}
-                className="rounded-media"
-              />
-            ))}
-          />
+          {/* < 834: a swipeable card stack. ≥ 834: the filmstrip. */}
+          <ImageReveal className="tablet:hidden">
+            <CardStack
+              label="About photos"
+              items={gallery.map((g) => ({
+                caption: g.caption,
+                node: (
+                  <ContentImage
+                    img={g.img}
+                    frame={false}
+                    sizes="240px"
+                    className="absolute inset-0 size-full object-cover object-[center_30%]"
+                  />
+                ),
+              }))}
+            />
+          </ImageReveal>
+          <div className="max-tablet:hidden">
+            <SideQuestsGallery
+              captions={gallery.map((g) => g.caption)}
+              heights={gallery.map((g) => g.height)}
+              ratios={gallery.map((g) => g.img.width / g.img.height)}
+              slides={gallery.map((g) => (
+                <ContentImage
+                  key={g.caption}
+                  img={g.img}
+                  frame={false}
+                  sizes={`${Math.round((g.height * g.img.width) / g.img.height)}px`}
+                  className="rounded-media"
+                />
+              ))}
+            />
+          </div>
         </section>
       </div>
     </div>

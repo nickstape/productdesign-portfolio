@@ -6,7 +6,7 @@ import { images, type Img } from "./images";
 export const highlights2026: string[] = [
   "Graduated MA, Design Management",
   "Founder member, LCC Accelerate 2026",
-  "Grew Sóróyà to 10,000 monthly visits.",
+  "Reached 10,000+ Instagram views in 30 days with Sóróyà.",
 ];
 
 export type SelectedWork = {
@@ -20,7 +20,7 @@ export type SelectedWork = {
   };
   after: string;
   meta: string;
-  /** Peek thumbnail shown on hover/focus/press (84 × 57, cropped to fill). */
+  /** Peek thumbnail shown on mouse hover and keyboard focus, never on touch (84 × 57, cropped to fill). */
   peek: Img;
 };
 

@@ -33,6 +33,7 @@ export function Reveal({ as: Tag = "div", delay = 0, load, style, children, ...r
     <Tag
       ref={ref}
       data-reveal="fade"
+      data-reveal-load={load === undefined ? undefined : ""}
       data-revealed={revealed || undefined}
       style={{ ...revealStyle(delay, load), ...style }}
       {...rest}

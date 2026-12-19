@@ -17,7 +17,7 @@ const only = (it: TocItem) => (it.only === "desktop" ? "hidden tablet:block" : i
  * dimmed backdrop, "On this page" + "Close ✕", the summary items, then "In the full case study ↓"
  * and the detail items, indented (no divider once the detail is open). Current section in green.
  * Native modal <dialog>: focus stays inside, Esc / backdrop / Close close it, and focus returns
- * to the pill. Choosing an item: haptic, close, open the detail if needed, scroll (156px offset).
+ * to the pill. Choosing an item: haptic, close, open the detail if needed, scroll (--case-scroll-offset: bar + 16px).
  */
 export function JumpBar() {
   const { toc, active, expanded, goTo } = useCaseNav();

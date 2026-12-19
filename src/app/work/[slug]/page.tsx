@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CaseHeader, CasePager, Desktop, Hero, Mobile, Todo } from "@/components/case";
+import { CaseHeader, CasePager, Desktop, Hero, Mobile } from "@/components/case";
 import type { PagerCard } from "@/components/case/CasePager";
 import type { MetaCell } from "@/components/case/MetaRow";
 import { CaseNavProvider } from "@/components/case/CaseNav";
 import { CaseSidebar } from "@/components/case/CaseSidebar";
 import { JumpBar } from "@/components/case/JumpBar";
-import { caseHref } from "@/content/case-status";
+import { caseHref, isCaseLive } from "@/content/case-status";
 import { CASE_COLUMN, figureProps } from "@/components/case/figure-props";
 import { SerifTicker } from "@/components/case/soroya/SerifTicker";
 import { figureNumbers, getCase, getToc, listSlugs, type CaseFrontmatter } from "@/lib/case-studies";
@@ -28,15 +28,21 @@ import { pageMetadata } from "@/lib/seo";
  * Navigation: ≥ 1194 <CaseSidebar> (fixed at x 38); below, <JumpBar> + bottom sheet. Both read the
  * MDX through getToc() and share state through <CaseNavProvider>.
  * Content column: x 270 at 1194, 294 at 1440 (1098 wide), 340 at 1920 (--case-left), 48px from
- * the right, max 1240. Below 1194, main's gutters minus 8 at 834 (x 40) plus 4 at 390 (x 20).
+ * the right, max 1240. Below 1194, main's gutters: x 40 at 834, x 20 below.
  */
+/** Case studies that can be opened: every slug in development (to preview a draft such as TNS);
+    in production only the live ones (case-status.ts), so a draft's TODOs are never public. */
+function openSlugs(): string[] {
+  return process.env.NODE_ENV === "production" ? listSlugs().filter(isCaseLive) : listSlugs();
+}
+
 export function generateStaticParams() {
-  return listSlugs().map((slug) => ({ slug }));
+  return openSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  if (!listSlugs().includes(slug)) return {};
+  if (!openSlugs().includes(slug)) return {};
   const { frontmatter } = await getCase(slug);
   // Title and description come from the MDX frontmatter.
   return pageMetadata({
@@ -62,15 +68,15 @@ export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
 
 async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // Unknown slugs 404 (dynamicParams isn't available with cacheComponents).
-  if (!listSlugs().includes(slug)) notFound();
+  // Unknown slugs, and drafts in production, 404 (dynamicParams isn't available with cacheComponents).
+  if (!openSlugs().includes(slug)) notFound();
   const { Content, frontmatter: fm } = await getCase(slug);
   const toc = getToc(slug);
   const figures = figureProps(figureNumbers(slug));
   const pager = fm.pager ?? (await defaultPager(fm));
   const meta: MetaCell[] = fm.meta ?? [
     { label: "role", value: fm.role },
-    { label: "timeline", value: fm.timeline ?? <Todo>timeline</Todo> },
+    ...(fm.timeline ? [{ label: "timeline", value: fm.timeline }] : []),
     {
       label: "platform",
       value: fm.platformMobile ? (
