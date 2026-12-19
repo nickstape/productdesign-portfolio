@@ -1010,3 +1010,64 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
     translate: 0 0;
   }
 }
+
+/* ==========================================================================
+   Photo band (<PhotoBand>, Home only, below the footer). Each track holds the photo set twice
+   and moves 0 → -50% (row 2 the other way), so the loop is seamless. transform only. It runs
+   only while the band is on screen ([data-playing], set by <PhotoBandFrame>); hovering a row
+   pauses it (mouse only). The rows rise 40px and fade in once ([data-revealed]); the start
+   state exists only under html.js, so nothing hides when JS fails.
+   Reduced motion: no drift, no fade; one row, the copy removed, scrolled sideways by hand.
+   ========================================================================== */
+@keyframes band-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes band-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-band-track] {
+    animation: band-left 36s linear infinite paused;
+  }
+  @media (min-width: 52.125rem) {
+    [data-band-track] { animation-duration: 40s; }
+    [data-band-track="right"] { animation-name: band-right; animation-duration: 48s; }
+  }
+  [data-photo-band][data-playing] [data-band-track] {
+    animation-play-state: running;
+  }
+  @media (hover: hover) {
+    [data-photo-band] [data-band-row]:hover [data-band-track] {
+      animation-play-state: paused;
+    }
+  }
+
+  [data-band-rows] {
+    transition:
+      opacity var(--duration-reveal-text) var(--ease-editorial),
+      translate var(--duration-reveal-text) var(--ease-editorial);
+  }
+  html.js [data-photo-band]:not([data-revealed]) [data-band-rows] {
+    opacity: 0;
+    translate: 0 var(--reveal-distance-rise);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-band-copy],
+  [data-band-row] + [data-band-row] {
+    display: none;
+  }
+  [data-band-row] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-left: 20px;
+    @media (min-width: 52.125rem) { padding-left: 40px; }
+    @media (min-width: 74.625rem) { padding-left: var(--content-left); }
+  }
+}

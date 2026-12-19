@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Footer } from "./Footer";
 import { MobileHeader } from "./MobileHeader";
 import { NavLoader } from "./NavLoader";
+import { PhotoBand } from "./PhotoBand";
 import { Sidebar } from "./Sidebar";
 import { SiteLogo } from "./SiteLogo";
 import { pageGutter } from "./gutter";
@@ -12,6 +13,7 @@ import { pageGutter } from "./gutter";
  */
 export function PageShell({ children }: { children: ReactNode }) {
   return (
+    <>
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
@@ -34,5 +36,10 @@ export function PageShell({ children }: { children: ReactNode }) {
       <NavLoader />
       <Footer />
     </div>
+    {/* Home only: the photo band, directly below the footer. Outside the box above so Home's
+        one-screen rule (100dvh, overflow hidden; <OneScreenLayout>) keeps the first screen as
+        it is, and the page scrolls on past it to the band. */}
+    <PhotoBand />
+    </>
   );
 }
