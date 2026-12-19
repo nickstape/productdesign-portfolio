@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { images, type Img } from "@/content/images";
 import { ContentImage } from "./ContentImage";
 import { PhotoBandFrame } from "./PhotoBandFrame";
@@ -24,17 +25,18 @@ const ROW_2 = [...PHOTOS.slice(5), ...PHOTOS.slice(0, 5)];
  * side-quest photos that drifts sideways. ".outside the work" sits on the footer's left edge.
  * < 834: one row, 140 tall, left over 36s. ≥ 834: two rows, 200 tall, left over 40s and right
  * over 48s. Each row holds the set twice (the copy aria-hidden) and moves 0 → -50%, so it loops
- * seamlessly. CSS only (globals.css, "Photo band"); <PhotoBandFrame> pauses it off-screen and
- * reveals the rows once. Reduced motion: one still row that scrolls sideways.
+ * seamlessly. CSS only (globals.css, "Photo band"); <PhotoBandFrame> pauses it off-screen, while a
+ * finger is on it, and reveals the rows once. The rows are one link: a tap opens About.
+ * Reduced motion: one still row that scrolls sideways.
  */
 export function PhotoBand() {
   return (
     <PhotoBandFrame>
       <SectionLabel className="px-2.5 text-meta! tablet:pl-5 desktop:pl-(--content-left)">outside the work</SectionLabel>
-      <div data-band-rows className="mt-2 flex flex-col gap-2 tablet:mt-3">
+      <Link href="/about" aria-label="About" data-band-rows className="mt-2 flex flex-col gap-2 tablet:mt-3">
         <Row photos={PHOTOS} dir="left" />
         <Row photos={ROW_2} dir="right" className="max-tablet:hidden" />
-      </div>
+      </Link>
     </PhotoBandFrame>
   );
 }

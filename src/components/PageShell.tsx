@@ -17,7 +17,7 @@ export function PageShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only z-50 rounded-image bg-surface px-2 py-1 font-sans text-ui text-text focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-50 rounded-image bg-surface px-2 py-1 font-sans text-ui text-text focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:inline-flex focus:min-h-11 focus:items-center"
       >
         Skip to content
       </a>

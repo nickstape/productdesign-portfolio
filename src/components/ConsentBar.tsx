@@ -13,7 +13,7 @@ import {
 
 /** Same look for both: neither choice is the default or the "nice" one. 44px tap height. */
 const BUTTON =
-  "flex h-[44px] items-center font-mono text-meta text-text underline underline-offset-2 transition-colors hover:text-accent";
+  "flex h-[44px] min-w-11 items-center justify-center font-mono text-meta text-text underline underline-offset-2 transition-colors hover:text-accent";
 
 /**
  * Analytics consent line, shown until the reader accepts or declines (stored in localStorage,

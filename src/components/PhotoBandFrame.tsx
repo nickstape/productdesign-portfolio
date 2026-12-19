@@ -7,6 +7,7 @@ import { Suspense, useEffect, useRef, type ReactNode } from "react";
  * <PhotoBand>'s client shell: renders it on Home only, and watches it with one
  * IntersectionObserver. [data-playing] while any of it is on screen (the drift runs only then);
  * [data-revealed] the first time it appears (the rows rise 40px and fade in once, then stay).
+ * [data-held] while a finger is on it (touch has no hover), so the drift pauses under it.
  * z-30 on the page background: ≥ 1194 the fixed logo and sidebar (z-20) pass under the band
  * instead of over the photos. usePathname sits in a Suspense boundary, as in <NavLinks>.
  */
@@ -38,7 +39,15 @@ function Band({ children }: { children: ReactNode }) {
       { threshold: [0, 0.1] },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    const hold = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") el.toggleAttribute("data-held", e.type === "pointerdown");
+    };
+    const events = ["pointerdown", "pointerup", "pointercancel"] as const;
+    events.forEach((t) => el.addEventListener(t, hold, { passive: true }));
+    return () => {
+      observer.disconnect();
+      events.forEach((t) => el.removeEventListener(t, hold));
+    };
   }, []);
 
   return (

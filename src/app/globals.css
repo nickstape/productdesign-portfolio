@@ -604,6 +604,17 @@
   html.js [data-reveal="line"]:not([data-revealed]) [data-line] {
     translate: 0 100%;
   }
+  /* Load-sequence headings: the unsplit text fades up from first paint instead of waiting for
+     JS (it is often the LCP element). Split late ([data-late]): the same animation keeps
+     running on the heading and the lines sit in place. */
+  html.js [data-reveal="line"][data-reveal-load]:is(:not([data-split]), [data-late]) {
+    opacity: 1;
+    animation: reveal-load-up var(--duration-reveal-text) var(--ease-editorial) var(--reveal-delay, 0s) both;
+  }
+  html.js [data-reveal="line"][data-late] [data-line] {
+    translate: none;
+    transition: none;
+  }
 }
 
 @keyframes reveal-load-up {
@@ -1015,7 +1026,7 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
    Photo band (<PhotoBand>, Home only, below the footer). Each track holds the photo set twice
    and moves 0 → -50% (row 2 the other way), so the loop is seamless. transform only. It runs
    only while the band is on screen ([data-playing], set by <PhotoBandFrame>); hovering a row
-   pauses it (mouse only). The rows rise 40px and fade in once ([data-revealed]); the start
+   (mouse) or a finger on the band ([data-held]) pauses it. The rows are a link to About. The rows rise 40px and fade in once ([data-revealed]); the start
    state exists only under html.js, so nothing hides when JS fails.
    Reduced motion: no drift, no fade; one row, the copy removed, scrolled sideways by hand.
    ========================================================================== */
@@ -1044,6 +1055,9 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
     [data-photo-band] [data-band-row]:hover [data-band-track] {
       animation-play-state: paused;
     }
+  }
+  [data-photo-band][data-held] [data-band-track] {
+    animation-play-state: paused;
   }
 
   [data-band-rows] {
