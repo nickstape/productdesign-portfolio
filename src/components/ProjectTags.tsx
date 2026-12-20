@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -405,9 +406,24 @@ const CARD_TURN = 6;
  * Default: outlined chip with a green corner square, the project name under it (same control). Open (mouse hover or keyboard focus): green chip, dark
  * label, light square; the preview card rises 14px into place under it.
  */
+/** The card's full height below (or above) the tag: 18px bridge + the 236px card + its 3° turn. */
+const CARD_DROP = 18 + 236 + 12;
+
 function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
   const captionId = useId();
   const item = useRef<HTMLLIElement>(null);
+  // Open upward when the card wouldn't fit below the tag: above the bottom of the window, and on
+  // Home above the photo band once it has slid up over the footer (the poster's one-screen box
+  // clips at the band's top edge, so a card hanging below would be cut off). Measured before
+  // paint each time it opens.
+  const [up, setUp] = useState(false);
+  useLayoutEffect(() => {
+    const li = item.current;
+    if (!open || !li) return;
+    const band = document.querySelector("[data-photo-band]")?.getBoundingClientRect().top ?? Infinity;
+    const floor = Math.min(window.innerHeight, band);
+    setUp(li.getBoundingClientRect().bottom + CARD_DROP > floor);
+  }, [open]);
   const duration = { transitionDuration: `${tag.durationMs}ms` };
 
   // Where the card would run past the right edge of the field (narrower screens), pull it left
@@ -482,6 +498,7 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
       captionId={captionId}
       live={Boolean(tag.href)}
       open={open}
+      up={up}
       durationMs={tag.durationMs}
     />
   );
@@ -545,18 +562,20 @@ type PreviewProps = {
   live: boolean;
   open: boolean;
   durationMs: number;
+  /** Open above the tag instead of below (no room below). */
+  up: boolean;
 };
 
 /**
  * 280-wide card under the tag, 6px in from its left edge, turned 3° clockwise: the image, the
  * project name, role · outcome (from the case study's facts row), then "Read case study →" (or
- * a muted "Case study in progress" for a project that isn't published). The 18px top padding is a hover bridge so the
+ * a muted "Case study in progress" for a project that isn't published). The 18px padding (top, or bottom when it opens upward) is a hover bridge so the
  * card stays open while the pointer moves onto it. Hidden from assistive tech: its text reaches
  * screen readers through the control's aria-describedby.
  * Media sits in a fixed 264 × 180 mat, so an image or a muted looping video fits without
  * layout changes (a video plays only while the card is open).
  */
-function Preview({ preview, name, role, outcome, captionId, live, open, durationMs }: PreviewProps) {
+function Preview({ preview, name, role, outcome, captionId, live, open, up, durationMs }: PreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // A video preview plays only while its card is open, and not at all with reduced motion.
@@ -574,14 +593,14 @@ function Preview({ preview, name, role, outcome, captionId, live, open, duration
     <div
       ref={ref}
       aria-hidden="true"
-      className={`absolute top-full left-[calc(6px+var(--card-nudge,0px))] z-30 w-[280px] pt-[18px] ${
+      className={`absolute left-[calc(6px+var(--card-nudge,0px))] z-30 w-[280px] ${up ? "bottom-full pb-[18px]" : "top-full pt-[18px]"} ${
         open ? "pointer-events-auto" : "pointer-events-none"
       }`}
     >
       <div
         style={{ transitionDuration: `${durationMs}ms` }}
         className={`flex rotate-3 flex-col rounded-[10px] border border-text bg-surface p-1 shadow-[0_20px_40px_rgb(0_0_0/0.6)] transition-[opacity,translate,visibility] ease-out motion-reduce:transition-none ${
-          open ? "visible translate-y-0 opacity-100" : "invisible translate-y-[14px] opacity-0"
+          open ? "visible translate-y-0 opacity-100" : `invisible opacity-0 ${up ? "-translate-y-[14px]" : "translate-y-[14px]"}`
         }`}
       >
         <div className="h-[180px] w-[264px] shrink-0 overflow-hidden rounded-[6px] bg-[#e8edeb]">{preview}</div>

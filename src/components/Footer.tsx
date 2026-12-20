@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { contact } from "@/content/site";
 import { ConsentBar } from "./ConsentBar";
 import { CookieSettings } from "./CookieSettings";
 import { FooterRowReveal, FooterWordmarkText } from "./FooterMotion";
 import { Label } from "./Label";
+import { OutsideWorkCue } from "./OutsideWorkCue";
 import { ReadingPreferences } from "./ReadingPreferences";
 
 /**
@@ -64,7 +66,10 @@ export function Footer() {
       <FooterRowReveal className="px-2.5 tablet:pr-[87px] tablet:pl-5 desktop:pl-(--content-left)">
         {/* Cookie consent: in the flow directly above the row, left-aligned with ".say hello". */}
         <ConsentBar className="mt-2 pr-8 tablet:mt-1 tablet:pr-0" />
-        <FooterRow className="flex flex-col gap-2 tablet:mt-3 tablet:flex-row tablet:items-baseline tablet:justify-between" />
+        <FooterRow
+          cue={<OutsideWorkCue />}
+          className="flex flex-col gap-2 tablet:mt-3 tablet:flex-row tablet:items-baseline tablet:justify-between"
+        />
       </FooterRowReveal>
     </footer>
   );
@@ -82,6 +87,8 @@ export function Footer() {
  * settings" last. Links turn accent green on tap (active) and keyboard focus.
  * `compact`: below 834px only LinkedIn and Email (the 404 page).
  * `location`: where its email_click events come from (see <AnalyticsEvents>).
+ * `cue`: an optional middle item; the row's justify-between centres it in the free space between
+ * ".say hello" and the links (Home's ".outside the work ↓", <OutsideWorkCue>).
  */
 /** Below 834: the footer links' accent green on tap and keyboard focus (as on the project links). */
 export const MOBILE_ACTIVE = "max-tablet:active:text-accent max-tablet:focus-visible:text-accent";
@@ -90,14 +97,17 @@ export function FooterRow({
   className = "",
   compact = false,
   location = "footer",
+  cue,
 }: {
   className?: string;
+  cue?: ReactNode;
   compact?: boolean;
   location?: "footer" | "404";
 }) {
   return (
     <div className={className} data-analytics-location={location}>
       <Label className="shrink-0 whitespace-nowrap text-muted!">say hello</Label>
+      {cue}
       <ul className="relative flex flex-wrap items-baseline gap-x-1 gap-y-1 font-sans text-nav min-[390px]:gap-x-1.5 tablet:gap-x-3 tablet:text-small">
         <li>
           <a

@@ -51,7 +51,9 @@ const ONE_SCREEN_CSS = `
   div:has(> #main) {
     height: 100dvh;
     min-height: 0;
-    overflow: hidden;
+    /* clip, not hidden: the box can't be scrolled, so focusing a link the Home pin has moved
+       below its edge never shifts the poster inside it. */
+    overflow: clip;
   }
 
   #main {
