@@ -8,7 +8,6 @@ export const reading = {
   current: {
     title: "Waist Deep",
     author: "Linea Maja Ernst",
-    translator: "Sherilyn Nicolette Hellberg",
     page: 99,
     pages: 224,
     note: "A Danish debut about old friends, one week by a lake, and how friendships change.",

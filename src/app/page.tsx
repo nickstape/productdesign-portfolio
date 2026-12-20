@@ -90,7 +90,7 @@ export default function Home() {
             as="h1"
             load={HOME_LOAD.headline}
             text="I design products people can trust."
-            className="mt-[calc(10px*var(--gs))] font-sans text-[22px] leading-[30px] font-normal text-text"
+            className="mt-[calc(10px*var(--gs))] font-sans text-[22px] leading-[30px] font-normal whitespace-nowrap text-text"
           />
 
           {/* The 1px #404040 border is part of the portrait, and fades in with it. */}

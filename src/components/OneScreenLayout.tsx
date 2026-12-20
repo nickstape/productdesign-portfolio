@@ -37,12 +37,12 @@ const ONE_SCREEN_CSS = `
 @media (min-width: 52.125rem) {
   :root {
     --os-header: 60px;
-    /* Block, as rendered: kicker 18.2 + H1 60 (two lines) + intro 23.8 + Currently reading 46
+    /* Block, as rendered: kicker 18.2 + H1 30 (one line) + intro 23.8 + Currently reading 46
        (the cover line), gaps 10 + 24 + 24 + 46, portrait 124. a1 = a-max − 0.4 × the gaps
        (104); a2 = a1 − 31 (portrait 124 → 93). */
-    --os-a-max: 376px;
-    --os-a1: 334.4px;
-    --os-a2: 303.4px;
+    --os-a-max: 346px;
+    --os-a1: 304.4px;
+    --os-a2: 273.4px;
     /* The tablet top bar is 60px; the content area adds 54 to reach 114. */
     --os-pt: 54px;
     --os-min: calc(var(--os-pt) + var(--os-a2) + 40px);
@@ -93,9 +93,9 @@ const ONE_SCREEN_CSS = `
 /* Under 680px tall the intro line and its 24px gap are gone. */
 @media (min-width: 52.125rem) and (height < 680px) {
   :root {
-    --os-a-max: 328.2px;
-    --os-a1: 296.2px;
-    --os-a2: 265.2px;
+    --os-a-max: 298.2px;
+    --os-a1: 266.2px;
+    --os-a2: 235.2px;
   }
 }
 

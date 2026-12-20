@@ -48,8 +48,7 @@ function Ribbon({ share, className = "", hidden = false }: { share: number; clas
  */
 export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "line" }) {
   const line = variant === "line";
-  const { title, author, translator, page, pages, note, cover } = reading.current;
-  const previously = `${reading.previous.title} by ${reading.previous.author}`;
+  const { title, author, page, pages, cover } = reading.current;
   const [open, setOpen] = useState(false);
   const [filled, setFilled] = useState(false);
   const cardId = useId();
@@ -150,6 +149,27 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
     </span>
   );
 
+  /** The card's text: "Currently reading" (accent), title, author, progress, previous book. */
+  const cardText = (width: string) => (
+    <span className={`flex min-w-0 flex-col gap-1 ${width}`}>
+      <span className={`font-mono text-[11px] ${NORMAL} text-accent`}>Currently reading</span>
+      <span
+        className="font-wordmark text-[24px] leading-[26px] text-text italic"
+        style={{ fontVariationSettings: '"SOFT" 0, "WONK" 1' }}
+      >
+        {title}
+      </span>
+      <span className={`font-sans text-[13px] ${NORMAL} text-subtle`}>by {author}</span>
+      <span className="mt-0.5 flex flex-col gap-0.5">
+        {bar("w-full", "bg-accent")}
+        <span className={`font-mono text-[10px] ${NORMAL} text-muted`}>
+          page {page} of {pages} · {percent}%
+        </span>
+      </span>
+      <span className={`font-mono text-[10px] ${NORMAL} text-muted`}>Previously: {reading.previous.title}</span>
+    </span>
+  );
+
   return (
     <div ref={root} data-reading className={`relative w-full tablet:w-auto ${open ? "z-40" : ""}`}>
       {/* Poster line (≥ 834, Home): one button, cover + "Reading <title> by <author>". */}
@@ -184,10 +204,10 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
           onKeyDown={onEsc}
           className="relative touch-target hidden items-center gap-1.5 text-left font-sans text-small whitespace-nowrap text-muted tablet:flex"
         >
-          {/* 30 × 42 cover, tilted; the ribbon hangs from its top edge. */}
+          {/* The illustrated cream book (30 × 42, tilted); the ribbon hangs from its top edge. */}
           <span aria-hidden="true" className="relative block h-[46px] w-[34px] shrink-0">
-            <span className="absolute top-[2px] left-[2px] block h-[42px] w-[30px] rotate-8 overflow-hidden rounded-[2px] shadow-[0_4px_8px_rgb(0_0_0/0.5)]">
-              <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="30px" className="size-full object-cover" />
+            <span className={`absolute top-[2px] left-[2px] block h-[42px] w-[30px] rotate-8 overflow-hidden rounded-[2px] shadow-[0_4px_8px_rgb(0_0_0/0.5)] ${CREAM}`}>
+              <span className={`absolute inset-y-0 left-0 w-[3px] ${SPINE}`} />
               <Ribbon share={share} hidden={ribbonUp} className="right-[4px]" />
             </span>
           </span>
@@ -238,7 +258,8 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
       )}
 
       {/* Mobile row — Figma "Mobile / Currently reading" (Default / Open). Expands in place:
-          72px closed, grows to fit the why-line; content below moves down with it. */}
+          72px closed, grows to fit the card's content (cover with ribbon, title, progress);
+          content below moves down with it. */}
       {!line && (
       <button
         type="button"
@@ -255,6 +276,7 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
             }`}
           >
             <span className={`absolute inset-y-0 left-0 w-[3px] ${SPINE}`} />
+            <Ribbon share={share} className="right-[4px]" />
           </span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -277,16 +299,14 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
             }`}
           >
             <span className="min-h-0 overflow-hidden">
-              <span className="flex flex-col gap-1 pt-1">
-                {translator && (
-                  <span className="font-mono text-[12px] leading-[16px] text-muted">
-                    translated by {translator}
-                  </span>
-                )}
-                <span className="font-sans text-[15px] leading-[1.4] text-subtle">{note}</span>
-                <span className="font-mono text-[11px] leading-[15px] text-muted">
-                  Previously: {previously}
+              {/* The reading card's content, in place: cover (78 × 120, its own ratio) + ribbon. */}
+              <span className="flex items-center gap-2 pt-2">
+                <span className="relative block h-[120px] w-[78px] shrink-0 overflow-hidden rounded-[2px]">
+                  <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} sizes="78px" className="size-full object-cover" />
+                  <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[5px] ${SPINE}`} />
+                  <Ribbon share={share} className="right-[9px]" />
                 </span>
+                {cardText("w-full")}
               </span>
             </span>
           </span>
@@ -323,53 +343,9 @@ export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "l
             className="size-full object-cover"
           />
           <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[6px] ${SPINE}`} />
-          {line && <Ribbon share={share} className="right-[12px]" />}
+          <Ribbon share={share} className="right-[12px]" />
         </div>
-        {line ? (
-          <div className="flex min-w-0 flex-col gap-1 tablet:w-[170px] tablet:shrink-0">
-            <p className={`font-mono text-[11px] ${NORMAL} text-muted`}>Currently reading</p>
-            <p
-              className="font-wordmark text-[24px] leading-[26px] text-text italic"
-              style={{ fontVariationSettings: '"SOFT" 0, "WONK" 1' }}
-            >
-              {title}
-            </p>
-            <p className={`font-sans text-[13px] ${NORMAL} text-subtle`}>
-              by {author}
-              {translator && (
-                <span className={`block font-mono text-[12px] ${NORMAL} text-muted`}>
-                  translated by {translator}
-                </span>
-              )}
-            </p>
-            <span className="mt-0.5 flex flex-col gap-0.5">
-              {bar("w-full", "bg-accent")}
-              <span className={`font-mono text-[10px] ${NORMAL} text-muted`}>
-                page {page} of {pages} · {percent}%
-              </span>
-            </span>
-            <p className={`font-mono text-[10px] ${NORMAL} text-muted`}>Previously: {reading.previous.title}</p>
-          </div>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-1 tablet:w-[170px] tablet:shrink-0">
-            <p
-              className="font-wordmark text-[24px] leading-[26px] text-text italic"
-              style={{ fontVariationSettings: '"SOFT" 0, "WONK" 1' }}
-            >
-              {title}
-            </p>
-            <p className={`font-sans text-[13px] ${NORMAL} text-subtle`}>
-              by {author}
-              {translator && (
-                <span className={`block font-mono text-[12px] ${NORMAL} text-muted`}>
-                  translated by {translator}
-                </span>
-              )}
-            </p>
-            <p className="font-sans text-[13px] leading-[19px] text-text">{note}</p>
-            <p className={`font-mono text-[10px] ${NORMAL} text-muted`}>Previously: {previously}</p>
-          </div>
-        )}
+        {cardText("tablet:w-[170px] tablet:shrink-0")}
       </div>
     </div>
   );
