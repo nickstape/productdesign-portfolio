@@ -93,7 +93,6 @@ export const images = {
     // phone, amount), so the boxes can't follow it: the redacted poster shows until it's
     // re-exported with fake data.
     holdPoster: true },
-  nddProblem: { src: "/assets/work/ndd/problem-old-login.png", alt: "The original NDD login screen before the redesign", width: 3114, height: 1754 },
   nddExp01DesignSystem: { src: "/assets/work/ndd/exp01-design-system.png", alt: "Cover of the NDD design system, labelled Style, Component, Variant and Auto Layout, with its typography and grid documentation pages behind.", width: 1064, height: 532 },
   nddExp02Before: { src: "/assets/work/ndd/exp02-login-before.png", alt: "The old sign-in form: email and password fields with icon-only labels and a single Login button, annotated 'no visual hierarchy' and 'flat design structure and no clear instructions'.", width: 525, height: 490 },
   nddExp02AfterVideo: { src: "/assets/work/ndd/exp02-sso-after.mp4", alt: "The new login card: Continue with Microsoft as the main button, a line telling bank staff to use their work account, and a Request access link for new institutions.", width: 918, height: 848, poster: "/assets/work/ndd/exp02-sso-after-poster.jpg" },

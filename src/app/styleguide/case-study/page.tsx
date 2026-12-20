@@ -160,14 +160,14 @@ export default function CaseStudyComponentsPage() {
       </Demo>
 
       <Demo id="media" name="<Media> / <Figure>" note="Media: bare frame (image, or a video that autoplays and pauses off screen). Figure: media in a #141414 panel, label inside, mono caption under.">
-        <Media img="nddProblem" w={1152} h={576} sizes={SIZES_FULL} caption="Media caption: JetBrains Mono 12" />
+        <Media img="nddUiLogin" w={537} h={347} sizes={SIZES_FULL} caption="Media caption: JetBrains Mono 12" />
         <Figure img="nddExp04FilteringVideo" w={1066} h={610} label="[Label inside the panel]" caption="[mono caption under the panel]" />
       </Demo>
 
       <Demo id="screens" name="<Screens> / <Screen>" note="2 columns ≥ 834; a last odd screen is centred. Keys not in images.ts show placeholders.">
         <Screens>
           <Screen n={1} title="[Screen]" img="nddExp01DesignSystem">[What it does.]</Screen>
-          <Screen n={2} title="[Screen]" img="nddProblem">[What it does.]</Screen>
+          <Screen n={2} title="[Screen]" img="nddUiLogin">[What it does.]</Screen>
           <Screen n={3} title="[Screen]" img="missingKey">[What it does.]</Screen>
         </Screens>
       </Demo>
