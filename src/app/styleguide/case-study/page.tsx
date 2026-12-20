@@ -79,7 +79,7 @@ export default function CaseStudyComponentsPage() {
       <Demo id="meta-row" name="<MetaRow>" note="≥ 834: equal cells (4 on both case studies). Below: stacked, 96px label column.">
         <MetaRow
           cells={[
-            { label: "role", value: "[Lead product designer]" },
+            { label: "role", value: "[Design lead]" },
             { label: "timeline", value: "[3 weeks]" },
             { label: "platform", value: "Web application" },
             { label: "outcome", value: "[23+ integrations]", accent: true },
