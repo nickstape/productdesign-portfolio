@@ -38,11 +38,11 @@ const ONE_SCREEN_CSS = `
   :root {
     --os-header: 60px;
     /* Block, as rendered: kicker 18.2 + H1 30 (one line) + intro 23.8 + Currently reading 46
-       (the cover line), gaps 10 + 24 + 24 + 46, portrait 124. a1 = a-max − 0.4 × the gaps
-       (104); a2 = a1 − 31 (portrait 124 → 93). */
-    --os-a-max: 346px;
-    --os-a1: 304.4px;
-    --os-a2: 273.4px;
+       (the cover line), gaps 10 + 24 + 24 + 24, portrait 124. a1 = a-max − 0.4 × the gaps
+       (82); a2 = a1 − 31 (portrait 124 → 93). */
+    --os-a-max: 324px;
+    --os-a1: 291.2px;
+    --os-a2: 260.2px;
     /* The tablet top bar is 60px; the content area adds 54 to reach 114. */
     --os-pt: 54px;
     --os-min: calc(var(--os-pt) + var(--os-a2) + 40px);

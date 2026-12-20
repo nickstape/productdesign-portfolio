@@ -46,7 +46,8 @@ const personJsonLd = {
  * 3363:751) and "Home — 1920" (3407:824); below 834px, <MobileHome> (3294:633) instead.
  * ≥ 834px the page is exactly one viewport tall, no scroll (<OneScreenLayout>): the content
  * area runs from the top of the page to the top of the wordmark's letters. The content block
- * (kicker to Currently reading, gaps 10 / 24 / 24 / 46) sits at least 114px from the top of the
+ * (kicker to Currently reading, gaps 10 / 24 / 24 / 24; the reading line reads as one group
+ * with the intro) sits at least 114px from the top of the
  * page and 40px above the letters; spare
  * height goes 2/3 above it and 1/3 below (Figma 1440 × 820 and 1440 × 1024), so it reads as
  * centred. The tags are placed in % of the content area.
@@ -123,7 +124,7 @@ export default function Home() {
             ))}
           />
 
-          <Reveal load={HOME_LOAD.reading} className="mt-[calc(46px*var(--gs))]">
+          <Reveal load={HOME_LOAD.reading} className="mt-[calc(24px*var(--gs))]">
             <CurrentlyReading variant="line" />
           </Reveal>
 

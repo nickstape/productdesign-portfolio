@@ -42,7 +42,7 @@ function placement({ tablet: p, desktop }: HomeTag): CSSProperties {
   return {
     "--l-tablet": lerpPx(p[0][0], p[1][0], w0, w1),
     "--t-tablet": lerpPct(p[0][1], p[1][1], w0, w1),
-    "--l-desk": `${desktop.left}%`,
+    "--l-desk": desktop.maxLeft ? `min(${desktop.left}%, ${desktop.maxLeft})` : `${desktop.left}%`,
     "--t-desk": `${desktop.top}%`,
   } as CSSProperties;
 }
