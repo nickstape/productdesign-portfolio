@@ -1,4 +1,4 @@
-import { caseHref } from "./case-status";
+import { caseHref, isCaseLive } from "./case-status";
 import { images, type Img } from "./images";
 
 /**
@@ -42,11 +42,18 @@ export type HomeTag = {
   tablet: [Point, Point];
 };
 
+/**
+ * TNS (the Payments tag) shows only once its case study is live (LIVE_CASES in
+ * src/content/case-status.ts): no tag points at a page that doesn't exist. Without it, B2B moves
+ * from under Payments to the middle of the left side, level with the midpoint of the right pair,
+ * so three tags balance; with it, both go back to their Figma places.
+ */
+const TNS_LIVE = isCaseLive("tns");
+
 /** DOM order = keyboard order: left column top to bottom, then right column top to bottom. */
-export const homeTags: HomeTag[] = [
+const allTags: HomeTag[] = [
   {
     label: "Payments",
-    // A disabled tag until TNS is live (src/content/case-status.ts).
     href: caseHref("tns"),
     image: images.tagPayments,
     name: "Transfer Notification Service",
@@ -62,8 +69,8 @@ export const homeTags: HomeTag[] = [
     role: "Design lead",
     outcome: "23+ API integrations",
     durationMs: 280,
-    desktop: { left: 18.7, top: 70.6 },
-    tablet: [[150, 49], [368, 34.8]],
+    desktop: TNS_LIVE ? { left: 18.7, top: 70.6 } : { left: 18.7, top: 42.4 },
+    tablet: TNS_LIVE ? [[150, 49], [368, 34.8]] : [[96, 35.4], [260, 48.2]],
   },
   {
     label: "Branding",
@@ -90,3 +97,6 @@ export const homeTags: HomeTag[] = [
     tablet: [[590, 49.7], [932, 72]],
   },
 ];
+
+/** The tags on Home: only those with a live case study. */
+export const homeTags: HomeTag[] = allTags.filter((tag) => tag.href);

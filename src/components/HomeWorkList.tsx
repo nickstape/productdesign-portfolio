@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { selectedWork } from "@/content/home-mobile";
+import { IN_PROGRESS, liveWork, workInProgress } from "@/content/home-mobile";
 import { TAG_DISSOLVE } from "@/content/home-tags";
 import { Label } from "./Label";
 
 /**
  * Home ≥ 834px: ".selected work", one line per live case study, visible without hovering, so
  * every project is one click (or Tab + Enter) away. Same data as the mobile list (selectedWork in
- * src/content/home-mobile.ts, its order); projects that aren't live yet (no href) are left out
- * and the rest numbered 01, 02, 03. Each line is one link: number, the name (styled as the link),
- * the mono meta line and an arrow. Left-aligned inside Home's centred column.
+ * src/content/home-mobile.ts, its order): live case studies numbered 01, 02, 03, each line one
+ * link (number, the name styled as the link, the mono meta line, an arrow); then a project that
+ * isn't live yet as one plain muted line, "TNS — case study in progress", no number or link.
+ * Left-aligned inside Home's centred column.
  */
 export function HomeWorkList() {
-  const live = selectedWork.filter((work) => work.link.href);
+  const live = liveWork;
 
   return (
     <section className="text-left">
@@ -38,6 +39,11 @@ export function HomeWorkList() {
                 →
               </span>
             </Link>
+          </li>
+        ))}
+        {workInProgress.map((work) => (
+          <li key={work.link.label} className="pl-4 font-mono text-meta text-muted">
+            {work.link.label} — {IN_PROGRESS}
           </li>
         ))}
       </ol>
