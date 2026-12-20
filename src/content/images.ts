@@ -109,35 +109,35 @@ export const images = {
   nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347, redact: ALL_MANDATES_REDACT },
   nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347, redact: REVIEW_REDACT },
 
-  /* ---- Work: H2OPE case study ----
+  /* ---- Work: H20pe case study ----
      Files: public/assets/work/h2ope/. Sizes from the 1 Dec images table (1x), except the hero
      video and the Double Diamond: their files' real pixel sizes (the table's no longer matched,
      so they showed letterboxed). Videos: `alt`
      becomes the <video>'s aria-label (and the poster's alt). */
-  h2opeHero: { src: "/assets/work/h2ope/hero.mp4", alt: "The H2OPE logotype in white over deep blue rippled water.", width: 1920, height: 1080 },
+  h2opeHero: { src: "/assets/work/h2ope/hero.mp4", alt: "The H20pe logotype in white over deep blue rippled water.", width: 1920, height: 1080 },
   /* Brand canvas tiles: 269 wide, Figma heights (cover-filled in the masonry and the scroller).
      label: shown under the phone card stack. bg: sampled from each file's edges, behind the
      contained image on phones (water: two-tone, its top and bottom edges differ). */
   h2opeCanvas01: { src: "/assets/work/h2ope/canvas-poster.jpg", alt: "Campaign poster: a whale swimming through deep blue water beside the headline 'Whales are not scary but plastic is'.", width: 269, height: 380, label: "campaign poster", bg: "#173c79" },
-  h2opeCanvas02: { src: "/assets/work/h2ope/canvas-monogram.jpg", alt: "The H2OPE monogram, a stylised white 2, on navy with its safe-space guides.", width: 269, height: 237, label: "monogram", bg: "#17318a" },
+  h2opeCanvas02: { src: "/assets/work/h2ope/canvas-monogram.jpg", alt: "The H20pe monogram, a stylised white 2, on navy with its safe-space guides.", width: 269, height: 237, label: "monogram", bg: "#17318a" },
   h2opeCanvas03: { src: "/assets/work/h2ope/canvas-instagram-river.jpg", alt: "Instagram post introducing the River Whale, a white floating collector moored on a river: 'No power, all purpose. Meet the River Whale!'", width: 269, height: 327, label: "instagram post", bg: "#043290" },
-  h2opeCanvas04: { src: "/assets/work/h2ope/canvas-logotype.jpg", alt: "The H2OPE logotype in white on navy with its safe-area guides.", width: 269, height: 247, label: "logotype", bg: "#17318a" },
+  h2opeCanvas04: { src: "/assets/work/h2ope/canvas-logotype.jpg", alt: "The H20pe logotype in white on navy with its safe-area guides.", width: 269, height: 247, label: "logotype", bg: "#17318a" },
   h2opeCanvas05: { src: "/assets/work/h2ope/canvas-instagram-community.jpg", alt: "Instagram post of a plastic bottle floating in water, headlined '80% of the plastic waste present at sea comes from watercourses'.", width: 269, height: 472, label: "instagram post", bg: "var(--color-paper)" },
   h2opeCanvas06: { src: "/assets/work/h2ope/canvas-bus-stop.jpg", alt: "The 'Whales are not scary but plastic is' poster on a bus-stop billboard in a city street.", width: 269, height: 391, label: "bus stop poster", bg: "#9d8e81" },
-  h2opeCanvas07: { src: "/assets/work/h2ope/canvas-business-card.jpg", alt: "Two H2OPE business cards: the logotype on the front, contact details and a QR code on the back.", width: 269, height: 322, label: "business card", bg: "#d7d7df" },
-  h2opeCanvas08: { src: "/assets/work/h2ope/canvas-instagram-wordmark.jpg", alt: "Instagram post repeating the H2OPE logotype in lime, light blue and white over a photo of river debris.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
+  h2opeCanvas07: { src: "/assets/work/h2ope/canvas-business-card.jpg", alt: "Two H20pe business cards: the logotype on the front, contact details and a QR code on the back.", width: 269, height: 322, label: "business card", bg: "#d7d7df" },
+  h2opeCanvas08: { src: "/assets/work/h2ope/canvas-instagram-wordmark.jpg", alt: "Instagram post repeating the H20pe logotype in lime, light blue and white over a photo of river debris.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
   h2opeCanvas09: { src: "/assets/work/h2ope/canvas-water.jpg", alt: "Brand texture: close-up of rippled blue water.", width: 269, height: 189, label: "water texture", bg: "linear-gradient(#b9d4e9 50%, #095e97 50%)" },
-  h2opeCanvas10: { src: "/assets/work/h2ope/canvas-instagram-facts.jpg", alt: "Instagram post for World Oceans Day: 'H2OPE team acts against pollution of rivers and oceans' over an underwater photo.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
+  h2opeCanvas10: { src: "/assets/work/h2ope/canvas-instagram-facts.jpg", alt: "Instagram post for World Oceans Day: 'H20pe team acts against pollution of rivers and oceans' over an underwater photo.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
   h2opeBottle: { src: "/assets/work/h2ope/plastic-bottle-river.jpg", alt: "A plastic bottle lying on its side in shallow, murky river water.", width: 1098, height: 420 },
-  h2opeDiamond: { src: "/assets/work/h2ope/double-diamond-aida.png", alt: "Diagram of the Double Diamond (Discover, Define, Develop, Deliverables) running from current problems to the H2OPE relaunch, with the AIDA steps Attention, Interest, Desire and Action along the bottom. Research methods sit in Discover and Define; content strategy, the identity revamp, mockups and the pitch deck sit in Develop.", width: 5095, height: 2625 },
+  h2opeDiamond: { src: "/assets/work/h2ope/double-diamond-aida.png", alt: "Diagram of the Double Diamond (Discover, Define, Develop, Deliverables) running from current problems to the H20pe relaunch, with the AIDA steps Attention, Interest, Desire and Action along the bottom. Research methods sit in Discover and Define; content strategy, the identity revamp, mockups and the pitch deck sit in Develop.", width: 5095, height: 2625 },
   h2opeOther1: { src: "/assets/work/h2ope/other-h2ope-1.png", alt: "H2OPE Hydrogen Power Energy logo", width: 240, height: 64 },
   h2opeOther2: { src: "/assets/work/h2ope/other-h2ope-2.png", alt: "H2OPE logo in navy with a water-drop 2", width: 240, height: 64 },
   h2opeOther3: { src: "/assets/work/h2ope/other-h2ope-3.png", alt: "H2OPE logo with a globe as the O", width: 240, height: 64 },
   h2opeOther4: { src: "/assets/work/h2ope/other-h2ope-4.png", alt: "H2OPE logo in thin grey type with a water drop", width: 240, height: 64 },
   h2opeOther5: { src: "/assets/work/h2ope/other-h2ope-5.png", alt: "h2ope Ministries logo", width: 240, height: 64 },
   h2opeOther6: { src: "/assets/work/h2ope/other-h2ope-6.png", alt: "H2OPE Centre logo", width: 240, height: 64 },
-  h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H2OPE logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
-  h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H2OPE monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
+  h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H20pe logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
+  h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H20pe monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
 
   /* ---- Work: Sóróya ----
      Files: public/assets/work/soroya/. Sizes are each file's real pixel size (pack 3 README).

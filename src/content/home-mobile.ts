@@ -52,10 +52,10 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Shaped the research and strategy to get ",
-    link: { label: "H2OPE", href: "/work/h2ope" },
+    link: { label: "H20pe", href: "/work/h2ope" },
     after: "’s River Whale noticed by investors and the public again.",
     meta: "Research project · Strategy & research · 2025",
-    // Stand-in until images.h2opeHero is in images.ts (Figma 1 Dec asks for the H2OPE hero).
+    // Stand-in until images.h2opeHero is in images.ts (Figma 1 Dec asks for the H20pe hero).
     peek: images.tagBranding,
   },
 ];

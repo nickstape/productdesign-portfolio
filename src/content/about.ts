@@ -54,7 +54,7 @@ export const gallery: GalleryItem[] = [
   { img: images.gallery04, caption: "international women’s day", height: 300 },
   { img: images.gallery05, caption: "ma grad", height: 340 },
   { img: images.gallery06, caption: "studio eko short film", height: 400 },
-  { img: images.gallery07, caption: "building h2ope", height: 300 },
+  { img: images.gallery07, caption: "building H20pe", height: 300 },
   { img: images.gallery08, caption: "postcards taken by me in senegal", height: 360 },
   { img: images.gallery09, caption: "first 10k", height: 320 },
   { img: images.gallery10, caption: "side quest 10001", height: 380 },

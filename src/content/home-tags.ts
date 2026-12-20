@@ -76,7 +76,7 @@ const allTags: HomeTag[] = [
     label: "Branding",
     href: "/work/h2ope",
     image: images.tagBranding,
-    name: "H2OPE",
+    name: "H20pe",
     role: "Design strategist & researcher",
     // The outcome section's client verdict ("What the client said").
     outcome: "Ready to implement",
