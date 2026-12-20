@@ -98,4 +98,4 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
  * <MobileHome> runs its own first steps; the wordmark is still last. The first-visit intro
  * (<HomeIntro>) replaces all of it (globals.css, "Home intro").
  */
-export const HOME_LOAD = { kicker: 0, headline: 1, portrait: 2, intro: 3, tags: 4, work: 8, wordmark: 9 } as const;
+export const HOME_LOAD = { kicker: 0, headline: 1, portrait: 2, intro: 3, tags: 4, reading: 8, wordmark: 9 } as const;

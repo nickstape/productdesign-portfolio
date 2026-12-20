@@ -1,4 +1,4 @@
-import { caseHref, isCaseLive } from "./case-status";
+import { caseHref } from "./case-status";
 import { images, type Img } from "./images";
 
 /**
@@ -25,15 +25,16 @@ type Point = [x: number, y: number];
 
 export type HomeTag = {
   label: string;
-  /** Case study route. Leave out for a project that isn't live yet: it renders as a disabled button. */
+  /** Case study route. Leave out for a project that isn't published yet: the tag still opens its
+      preview card, but never navigates (a button, aria-disabled), and the card says
+      "Case study in progress" instead of "Read case study →". */
   href?: string;
   image: Img;
   /** Preview card, under the image: the project name. */
   name: string;
-  /** Preview card: role · outcome, both copied from the case study's facts row (no new copy).
-      Leave out for a project that isn't live; its card says "coming soon" instead. */
+  /** Preview card: role · outcome, both copied from the case study's facts row (no new copy). */
   role?: string;
-  /** In accent green after the role. */
+  /** In accent green after the role (the card's quick fact). */
   outcome?: string;
   /** Hover/focus transition of the tag and its card. */
   durationMs: 280 | 300;
@@ -42,21 +43,16 @@ export type HomeTag = {
   tablet: [Point, Point];
 };
 
-/**
- * TNS (the Payments tag) shows only once its case study is live (LIVE_CASES in
- * src/content/case-status.ts): no tag points at a page that doesn't exist. Without it, B2B moves
- * from under Payments to the middle of the left side, level with the midpoint of the right pair,
- * so three tags balance; with it, both go back to their Figma places.
- */
-const TNS_LIVE = isCaseLive("tns");
-
 /** DOM order = keyboard order: left column top to bottom, then right column top to bottom. */
-const allTags: HomeTag[] = [
+export const homeTags: HomeTag[] = [
   {
     label: "Payments",
+    // Unpublished (case-status.ts): the card opens, the tag never navigates.
     href: caseHref("tns"),
     image: images.tagPayments,
-    name: "Transfer Notification Service",
+    name: "TNS: Transfer Notification Service",
+    role: "Design lead",
+    outcome: "Beta launched live at the NIBSS annual product event",
     durationMs: 280,
     desktop: { left: 16.8, top: 12.6 },
     tablet: [[56, 39.9], [155, 41.7]],
@@ -69,14 +65,14 @@ const allTags: HomeTag[] = [
     role: "Design lead",
     outcome: "23+ API integrations",
     durationMs: 280,
-    desktop: TNS_LIVE ? { left: 18.7, top: 70.6 } : { left: 18.7, top: 42.4 },
-    tablet: TNS_LIVE ? [[150, 49], [368, 34.8]] : [[96, 35.4], [260, 48.2]],
+    desktop: { left: 18.7, top: 70.6 },
+    tablet: [[150, 49], [368, 34.8]],
   },
   {
     label: "Branding",
     href: "/work/h2ope",
     image: images.tagBranding,
-    name: "H20pe",
+    name: "H2OPE",
     role: "Design strategist & researcher",
     // The outcome section's client verdict ("What the client said").
     outcome: "Ready to implement",
@@ -97,6 +93,3 @@ const allTags: HomeTag[] = [
     tablet: [[590, 49.7], [932, 72]],
   },
 ];
-
-/** The tags on Home: only those with a live case study. */
-export const homeTags: HomeTag[] = allTags.filter((tag) => tag.href);

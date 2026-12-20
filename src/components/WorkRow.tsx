@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
-import type { SelectedWork } from "@/content/home-mobile";
+import { IN_PROGRESS, type SelectedWork } from "@/content/home-mobile";
 
 type Props = {
   work: SelectedWork;
@@ -20,7 +20,8 @@ const FINE_HOVER = "(hover: hover) and (pointer: fine)";
 /**
  * Figma "Mobile / Project row — …" (Default / Pressed). One selected-work row on the mobile home.
  * The whole row is one link (min 44px tall), so a tap anywhere on it opens the case study; only
- * the name is styled as a link. A row without an href is plain text and not tappable.
+ * the name is styled as a link. A row without an href (a case study in progress) is plain text:
+ * no link styling, arrow or peek, not tappable, and its meta line starts "Case study in progress".
  *
  * Peek shows on hover (mouse / trackpad only) and keyboard focus, never on touch, so one tap
  * opens the case study straight away. On touch the row has a pressed state instead
@@ -40,15 +41,39 @@ export function WorkRow({ work, n, peek }: Props) {
   const { link } = work;
   const rowClass = "relative flex min-h-11 items-baseline gap-2 py-1.5";
 
+  const number = (
+    <span aria-hidden="true" className="shrink-0 font-mono text-meta text-muted">
+      {String(n).padStart(2, "0")}
+    </span>
+  );
+
+  if (!link.href) {
+    return (
+      <li>
+        <div aria-disabled="true" className={rowClass}>
+          {number}
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={`block ${ROW_TEXT} text-text`}>
+              {work.before}
+              {link.label}
+              {work.after}
+            </span>
+            <span className="block font-mono text-[11px] leading-[15px] text-muted">
+              <span className="text-muted">{IN_PROGRESS}</span> · {work.meta}
+            </span>
+          </span>
+        </div>
+      </li>
+    );
+  }
+
   const content = (
     <>
-      <span aria-hidden="true" className="shrink-0 font-mono text-meta text-muted">
-        {String(n).padStart(2, "0")}
-      </span>
+      {number}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={`block ${ROW_TEXT} text-text`}>
           {work.before}
-          <span className={`text-accent underline ${link.href ? "" : "cursor-default"}`}>{link.label}</span>
+          <span className="text-accent underline">{link.label}</span>
           {work.after}
         </span>
         <span className="block font-mono text-[11px] leading-[15px] text-muted">{work.meta}</span>
@@ -59,16 +84,6 @@ export function WorkRow({ work, n, peek }: Props) {
       <Peek shown={shown}>{peek}</Peek>
     </>
   );
-
-  if (!link.href) {
-    return (
-      <li>
-        <div aria-disabled="true" className={rowClass}>
-          {content}
-        </div>
-      </li>
-    );
-  }
 
   const linkProps = {
     onPointerEnter,

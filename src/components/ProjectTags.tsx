@@ -325,7 +325,9 @@ type Props = {
 /**
  * Home page project tags, ≥ 834px (below that the home page is <MobileHome>, without tags):
  * positioned around the centre column with a hover/focus preview card, one open at a time.
- * Esc closes the open card however it was opened (WCAG 1.4.13). After the intro the tags drift,
+ * The tags are the selected work: each opens its case study (click, or Tab + Enter); Payments
+ * (TNS, in progress) only opens its card. Esc or a click outside closes the open card however it
+ * was opened (WCAG 1.4.13). After the intro the tags drift,
  * blink and lean away from a mouse cursor (useLivingTags).
  * The field is absolute over the whole content area (above the wordmark); open cards may hang
  * over the wordmark and stay on top of it.
@@ -345,13 +347,23 @@ export function ProjectTags({ tags, previews, load }: Props) {
   useLivingTags(field, openRef);
 
   // A card opened by hover has no focused control to take the key, so listen on the document.
+  // A tap or click outside the open tag closes it too (an in-progress tag opens on click, and
+  // Safari doesn't focus a clicked button, so blur alone wouldn't close it).
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
     };
+    const onPointer = (e: PointerEvent) => {
+      const li = field.current?.children[open];
+      if (!li?.contains(e.target as Node)) setOpen(null);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [open]);
 
   return (
@@ -481,12 +493,17 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
             {card}
           </Link>
         ) : (
+          // Case study in progress: hover, focus or a click opens the card; it never navigates,
+          // and the card itself does nothing when clicked.
           <>
             <button
               type="button"
               aria-disabled="true"
-              onClick={(e) => e.preventDefault()}
               {...controlProps}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpen();
+              }}
               className="relative block cursor-default touch-target"
             >
               {chip}
@@ -506,7 +523,7 @@ type PreviewProps = {
   role?: string;
   outcome?: string;
   captionId: string;
-  /** Has a case study: "Read case study →"; otherwise "coming soon". */
+  /** Has a case study: "Read case study →"; otherwise a muted "Case study in progress" (not a link). */
   live: boolean;
   open: boolean;
   durationMs: number;
@@ -515,7 +532,7 @@ type PreviewProps = {
 /**
  * 280-wide card under the tag, 6px in from its left edge, turned 3° clockwise: the image, the
  * project name, role · outcome (from the case study's facts row), then "Read case study →" (or
- * "coming soon" for a project that isn't live). The 18px top padding is a hover bridge so the
+ * a muted "Case study in progress" for a project that isn't published). The 18px top padding is a hover bridge so the
  * card stays open while the pointer moves onto it. Hidden from assistive tech: its text reaches
  * screen readers through the control's aria-describedby.
  * Media sits in a fixed 264 × 180 mat, so an image or a muted looping video fits without
@@ -570,7 +587,7 @@ function Preview({ preview, name, role, outcome, captionId, live, open, duration
                 Read case study <span aria-hidden="true">→</span>
               </>
             ) : (
-              "coming soon"
+              "Case study in progress"
             )}
           </span>
         </div>

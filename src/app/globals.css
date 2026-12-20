@@ -823,17 +823,30 @@ html[data-contrast="high"] {
   }
 }
 
-/* <CurrentlyReading> without JS: the card still opens on hover and focus (≥ 834), and the mobile
-   row shows its details, since the buttons can't toggle them. */
+/* <CurrentlyReading> without JS: the card still opens on hover and focus (≥ 834). */
 html:not(.js) [data-reading]:is(:hover, :focus-within) [data-reading-card] {
   visibility: visible;
   opacity: 1;
   translate: 0 0;
 }
 
-html:not(.js) [data-reading-details] {
-  grid-template-rows: 1fr;
-  opacity: 1;
+/* <CurrentlyReading> mobile bottom sheet: rises in like the jump menu sheet (instant with reduced
+   motion), and the chat bubble steps aside while it's open so it never sits on the card. */
+@keyframes reading-sheet-in {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reading-sheet] {
+    animation: reading-sheet-in var(--duration-sheet) var(--ease-sheet);
+  }
+}
+
+html:has([data-reading-sheet]) #chatbase-bubble-button {
+  visibility: hidden;
 }
 
 /* <CurrentlyReading>: the progress bar fills from 0 once the strip mounts (scale, not width),
@@ -844,6 +857,19 @@ html:not(.js) [data-reading-details] {
   }
   html.js [data-reading-bar]:not([data-filled]) {
     scale: 0 1;
+  }
+}
+
+/* <CurrentlyReading> line (Home ≥ 834): the bookmark ribbon slides down from the cover's top
+   edge once per visit, 300ms ease-out. Going up (hidden) is instant. Reduced motion: no
+   transition, and the component never hides it. */
+[data-reading-ribbon="up"] {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reading-ribbon="down"] {
+    transition: translate 300ms ease-out;
   }
 }
 
