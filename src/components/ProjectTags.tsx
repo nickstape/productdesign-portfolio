@@ -402,7 +402,7 @@ const CARD_W = 280;
 const CARD_TURN = 6;
 
 /**
- * Default: outlined chip with a green corner square. Open (mouse hover or keyboard focus): green chip, dark
+ * Default: outlined chip with a green corner square, the project name under it (same control). Open (mouse hover or keyboard focus): green chip, dark
  * label, light square; the preview card rises 14px into place under it.
  */
 function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
@@ -426,6 +426,9 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
     return () => ro.disconnect();
   }, []);
 
+  // Under the chip, part of the same control: "NIBSS Direct Debit", or "TNS · in progress".
+  const project = tag.shortName ?? tag.name;
+  const caption = tag.href ? project : `${project} · in progress`;
   const controlProps = {
     // Keyboard focus only: a tap can focus the link too, and must not open the card first.
     onFocus: (e: FocusEvent) => {
@@ -436,6 +439,9 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
       if (e.key === "Escape") onClose();
     },
     "aria-describedby": captionId,
+    "aria-label": tag.href
+      ? `${tag.label}, ${project} case study`
+      : `${tag.label}, ${project}, case study in progress`,
     className: "relative block touch-target",
   };
 
@@ -454,6 +460,16 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
         className={`absolute -top-[5px] -left-[5px] size-[9px] transition-colors ease-out ${open ? "bg-text" : "bg-accent"}`}
       />
       {tag.label}
+    </span>
+  );
+
+  // The project name, 6px under the chip, left-aligned with it. Named in the control's aria-label.
+  const name = (
+    <span
+      aria-hidden="true"
+      className="mt-[6px] block text-left font-mono text-[11px] leading-[1.4] whitespace-nowrap text-muted"
+    >
+      {caption}
     </span>
   );
 
@@ -490,6 +506,7 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
         {tag.href ? (
           <Link href={tag.href} transitionTypes={[TAG_DISSOLVE]} data-press="tag" {...controlProps}>
             {chip}
+            {name}
             {card}
           </Link>
         ) : (
@@ -507,6 +524,7 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
               className="relative block cursor-default touch-target"
             >
               {chip}
+              {name}
             </button>
             {card}
           </>

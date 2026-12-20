@@ -32,6 +32,9 @@ export type HomeTag = {
   image: Img;
   /** Preview card, under the image: the project name. */
   name: string;
+  /** The caption under the tag, where it differs from `name` (TNS). An unpublished project adds
+      " · in progress" to it. */
+  shortName?: string;
   /** Preview card: role · outcome, both copied from the case study's facts row (no new copy). */
   role?: string;
   /** In accent green after the role (the card's quick fact). */
@@ -51,6 +54,7 @@ export const homeTags: HomeTag[] = [
     href: caseHref("tns"),
     image: images.tagPayments,
     name: "TNS: Transfer Notification Service",
+    shortName: "TNS",
     role: "Design lead",
     outcome: "Beta launched live at the NIBSS annual product event",
     durationMs: 280,
