@@ -23,7 +23,7 @@ export function HomeWorkList() {
             <Link
               href={work.link.href}
               transitionTypes={[TAG_DISSOLVE]}
-              className="group relative flex items-baseline gap-1 whitespace-nowrap touch-target"
+              className="group relative flex min-h-3 items-baseline gap-1 whitespace-nowrap touch-target"
             >
               <span aria-hidden="true" className="w-3 shrink-0 font-mono text-meta text-muted">
                 {String(i + 1).padStart(2, "0")}
