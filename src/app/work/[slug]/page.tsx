@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { CaseHeader, CasePager, Desktop, Hero, Mobile } from "@/components/case";
 import type { PagerCard } from "@/components/case/CasePager";
 import type { MetaCell } from "@/components/case/MetaRow";
@@ -53,15 +52,13 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 /**
- * The [data-case] wrapper is static; everything that reads `params` renders inside <Suspense>, as
- * Cache Components requires. The slugs from generateStaticParams are still prerendered in full.
+ * No <Suspense> here: every open slug comes from generateStaticParams, so `params` is known at
+ * build time and the whole case study is in the prerendered HTML (text before any animation).
  */
 export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   return (
     <div data-case className="relative pb-4">
-      <Suspense>
-        <CaseStudy params={params} />
-      </Suspense>
+      <CaseStudy params={params} />
     </div>
   );
 }
