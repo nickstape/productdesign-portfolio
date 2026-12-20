@@ -72,7 +72,7 @@ export const homeTags: HomeTag[] = [
     label: "Branding",
     href: "/work/h2ope",
     image: images.tagBranding,
-    name: "H20pe",
+    name: "H2OPE",
     role: "Design strategist & researcher",
     // The outcome section's client verdict ("What the client said").
     outcome: "Ready to implement",

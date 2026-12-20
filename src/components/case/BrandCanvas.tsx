@@ -37,7 +37,7 @@ const manifest: Record<string, Img> = images;
 const VIDEO = /\.(mp4|webm|mov)$/i;
 
 /**
- * Figma 1 Dec H20pe ".brand canvas" (3957:2379). From 1194: a masonry of four columns (269 wide
+ * Figma 1 Dec H2OPE ".brand canvas" (3957:2379). From 1194: a masonry of four columns (269 wide
  * at 1440, 8px gaps), each tile at its Figma height, 6px corners. 834–1193: one horizontal
  * scroller instead, running to the screen's right edge, tiles 78% wide so the next one's edge shows, 12px apart, snapping one tile at
  * a time; the scroll doesn't chain to the page. Same DOM at every size: the column wrappers are
@@ -71,7 +71,7 @@ export function BrandCanvas({ id, label = "brand canvas", columns, caption, fig 
         {/* < 834: the same tiles, in the same order, as a swipeable card stack: 16px under the
             label (the section's 24px gap less 8), 24px above the figure caption (16 + the 8px gap). */}
         <ImageReveal className="-mt-1 mb-2 tablet:hidden">
-          <CardStack label="H20pe brand canvas" fit="contain" items={columns.flat().map(cardItem)} />
+          <CardStack label="H2OPE brand canvas" fit="contain" items={columns.flat().map(cardItem)} />
         </ImageReveal>
         {caption && (
           <Reveal as="figcaption" delay={BODY_DELAY} className={FIGCAPTION_CLASS}>
