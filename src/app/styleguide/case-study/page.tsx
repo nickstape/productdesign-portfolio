@@ -175,7 +175,7 @@ export default function CaseStudyComponentsPage() {
       <Demo id="outcome" name="<Outcome> / <Testimonials>" note="Stats 3 across ≥ 834 with a mono “my part” line; testimonial cards.">
         <Outcome>
           <OutcomeStat value="~26.55M" part="my part · [contribution]">[what it measures]</OutcomeStat>
-          <OutcomeStat value="64%" part="my part · [contribution]">[what it measures]</OutcomeStat>
+          <OutcomeStat value="[n]%" part="my part · [contribution]">[what it measures]</OutcomeStat>
           <OutcomeStat value="Shipped" accent={false} part="my part · [contribution]">[what it measures]</OutcomeStat>
         </Outcome>
         <Testimonials>
