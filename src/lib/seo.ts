@@ -24,9 +24,9 @@ export const SITE_URL = new URL(
 export const IS_PREVIEW = process.env.VERCEL_ENV !== undefined && process.env.VERCEL_ENV !== "production";
 
 export const SITE_NAME = "Mary Fisher";
-export const DEFAULT_TITLE = "Mary Fisher — Product Designer, London";
+export const DEFAULT_TITLE = "Mary Fisher — Designer, London";
 export const DEFAULT_DESCRIPTION =
-  "Product designer in London. I design products people can trust: complex, high-stakes systems in payments and B2B, made to feel simple.";
+  "Designer in London working across research, service and product design for payments and complex B2B systems.";
 
 /** The one share image for every page: public/og.png, 1200 × 630. */
 const OG_IMAGE = {

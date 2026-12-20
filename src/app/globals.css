@@ -1041,43 +1041,74 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
 }
 
 /* ==========================================================================
-   Photo band (<PhotoBand>, Home only, below the footer). Each track holds the photo set twice
-   and moves 0 → -50% (row 2 the other way), so the loop is seamless. transform only. It runs
-   only while the band is on screen ([data-playing], set by <PhotoBandFrame>); hovering a row
-   (mouse) or a finger on the band ([data-held]) pauses it. The rows are a link to About. The rows rise 40px and fade in once ([data-revealed]); the start
-   state exists only under html.js, so nothing hides when JS fails.
-   Reduced motion: no drift, no fade; one row, the copy removed, scrolled sideways by hand.
+   First-screen pin (Home only, ≥ 834; the photo band is on Home only, so :has() scopes it). As
+   the visitor scrolls past the poster, the whole first screen (#main and the footer: the column,
+   the tags, the wordmark and the ".say hello" row) holds still while the photo band slides up over
+   its bottom like a curtain, covering the wordmark and the row. The band stops just under the
+   poster content; then everything moves with the page again. --pin, the hold length, is measured
+   by <PhotoBandFrame> (0 until it has, so nothing moves without JS).
+   Scroll-linked (a scroll-driven animation on the root scroller): the translate equals the
+   distance scrolled, capped at --pin, so it holds exactly and lets go without a jump. translate
+   only, off the main thread. The band (z-15, bg-bg) sits above the footer, under the poster.
+   Reduced motion, below 834, other pages, or no scroll-driven animations: nothing changes.
+   The "↓" cue (<OutsideWorkCue>) bobs gently, motion-safe only.
    ========================================================================== */
-@keyframes band-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes first-screen-pin {
+  from { translate: 0 0; }
+  to { translate: 0 var(--pin, 0px); }
 }
 
-@keyframes band-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+@keyframes cue-bob {
+  0%, 60%, 100% { translate: 0 0; }
+  30% { translate: 0 3px; }
+}
+
+@media (min-width: 52.125rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    /* Not while the first-visit intro plays: its counter is position: fixed inside #main, and a
+       translate would make #main its containing block. */
+    :root:has([data-photo-band]):not([data-intro="pending"], [data-intro="play"]) :is(#main, #main ~ footer) {
+      animation: first-screen-pin linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--pin, 0px);
+    }
+    /* Layers. The translate gives #main and the footer their own stacking contexts, so set the
+       order: footer (wordmark) < band (z-15) < poster (#main, z-16) < sidebar (z-20). Open tag
+       cards then hang over the wordmark and the band, as before. #main's empty box reaches
+       into the band's top, so only its content takes the pointer. The Reading preferences
+       popover opens upward from the footer: while it is open the footer comes to the top. */
+    :root:has([data-photo-band]) #main {
+      position: relative;
+      z-index: 16;
+      pointer-events: none;
+    }
+    :root:has([data-photo-band]) #main :is([data-home-column], [data-home-tags] > li, a, button) {
+      pointer-events: auto;
+    }
+    :root:has([data-photo-band]) #main ~ footer:has([aria-expanded="true"]) {
+      position: relative;
+      z-index: 19;
+    }
+  }
+  [data-cue-arrow] {
+    animation: cue-bob 2.4s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   Photo band (<PhotoBand>, Home only, below the footer). One row of photos; the drift and hand
+   scrolling are <PhotoBandScroller> (scrollLeft, no CSS animation). The row rises 40px and fades
+   in once ([data-revealed], set by <PhotoBandFrame>); the start state exists only under html.js,
+   so nothing hides when JS fails. A mouse can drag it: grab cursor, grabbing while dragging.
+   Reduced motion: no drift, no fade; the copies removed, a plain sideways scroller that starts
+   on the label's left edge.
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  [data-band-row] { cursor: grab; }
+  [data-band-row][data-dragging] { cursor: grabbing; user-select: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-band-track] {
-    animation: band-left 36s linear infinite paused;
-  }
-  @media (min-width: 52.125rem) {
-    [data-band-track] { animation-duration: 40s; }
-    [data-band-track="right"] { animation-name: band-right; animation-duration: 48s; }
-  }
-  [data-photo-band][data-playing] [data-band-track] {
-    animation-play-state: running;
-  }
-  @media (hover: hover) {
-    [data-photo-band] [data-band-row]:hover [data-band-track] {
-      animation-play-state: paused;
-    }
-  }
-  [data-photo-band][data-held] [data-band-track] {
-    animation-play-state: paused;
-  }
-
   [data-band-rows] {
     transition:
       opacity var(--duration-reveal-text) var(--ease-editorial),
@@ -1090,14 +1121,10 @@ html[data-halo-hold] :is([data-reveal-load], [data-reveal-load] > [data-reveal-i
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-band-copy],
-  [data-band-row] + [data-band-row] {
+  [data-band-copy] {
     display: none;
   }
   [data-band-row] {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
     padding-left: 20px;
     @media (min-width: 52.125rem) { padding-left: 40px; }
     @media (min-width: 74.625rem) { padding-left: var(--content-left); }

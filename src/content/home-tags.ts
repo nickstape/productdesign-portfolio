@@ -32,13 +32,18 @@ export type HomeTag = {
   image: Img;
   /** Preview card, under the image: the project name. */
   name: string;
+  /** The caption under the tag, where it differs from `name` (TNS). An unpublished project adds
+      " · in progress" to it. */
+  shortName?: string;
   /** Preview card: role · outcome, both copied from the case study's facts row (no new copy). */
   role?: string;
   /** In accent green after the role (the card's quick fact). */
   outcome?: string;
   /** Hover/focus transition of the tag and its card. */
   durationMs: 280 | 300;
-  desktop: { left: number; top: number };
+  /** maxLeft (optional): a CSS length the left edge never passes, to keep the tag clear of the
+      centre column on narrow desktops. */
+  desktop: { left: number; top: number; maxLeft?: string };
   /** One [x px, top %] point per TABLET_FRAMES entry, same order. */
   tablet: [Point, Point];
 };
@@ -51,6 +56,7 @@ export const homeTags: HomeTag[] = [
     href: caseHref("tns"),
     image: images.tagPayments,
     name: "TNS: Transfer Notification Service",
+    shortName: "TNS",
     role: "Design lead",
     outcome: "Beta launched live at the NIBSS annual product event",
     durationMs: 280,
@@ -65,7 +71,9 @@ export const homeTags: HomeTag[] = [
     role: "Design lead",
     outcome: "23+ API integrations",
     durationMs: 280,
-    desktop: { left: 18.7, top: 70.6 },
+    // At 1194 the tag and its caption (119 wide) would touch the intro line (512 wide, centred), so
+    // it stays 16px clear of it: 50% − 256 − 119 − 16. From about 1250 the Figma position wins.
+    desktop: { left: 18.7, top: 70.6, maxLeft: "calc(50% - 391px)" },
     tablet: [[150, 49], [368, 34.8]],
   },
   {

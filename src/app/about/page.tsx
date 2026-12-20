@@ -2,11 +2,11 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ContentImage } from "@/components/ContentImage";
 import { Label } from "@/components/Label";
-import { ImageReveal, LineReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { ImageReveal, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { loadDelay, REVEAL } from "@/lib/motion";
 import { SideQuestsGallery } from "@/components/SideQuestsGallery";
 import { CardStack } from "@/components/CardStack";
-import { bio, experience, gallery, mobileIntro } from "@/content/about";
+import { bio, experience, gallery, mobileLabel } from "@/content/about";
 
 import { pageMetadata } from "@/lib/seo";
 
@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "I’m a product designer specialising in clear, scalable digital experiences for complex systems, with a strong focus on payment platforms and inclusive design.",
+    "I’m a designer with 5+ years in payments and complex B2B systems.",
   path: "/about",
 });
 
@@ -24,10 +24,9 @@ export const metadata: Metadata = pageMetadata({
  * ≥ 1194: bio and experience side by side. Column widths and the gap run linearly from the
  * 1194 frame (501 · 60 · 421) to the 1440 frame (659 · 34 · 529) and hold above it.
  * Below 1194 they stack: at 834 the bio fills the 738 column and experience is 698.
- * < 834: the mobile intro, then the gallery, then experience.
+ * < 834: the ".about" label and the bio, then the gallery, then experience.
  * Words in content/about.ts.
- * Motion: load sequence label (0), H1 lines (1), then each bio paragraph (2, 3…), the < 834 intro
- * and the ≥ 834 bio alike; the gallery's heading row fades up as it scrolls in, and each slide
+ * Motion: load sequence label (0, < 834 only), then each bio paragraph (2, 3…); the gallery's heading row fades up as it scrolls in, and each slide
  * only fades in as it enters (<SideQuestsGallery>). Experience: its label, then the roles one after
  * another (<RevealGroup>), as it scrolls in; EXPERIENCE_DELAY starts it with the first bio
  * paragraph where it sits beside the bio on the first screen (≥ 834).
@@ -46,8 +45,7 @@ export default function Page() {
   return (
     // Side padding is main's gutter (20 below 834, 40 at 834–1193).
     <div className="pt-4 tablet:px-0 tablet:pt-9 desktop:pt-18">
-      {/* < 834 the visible H1 is the mobile headline. */}
-      <h1 className="sr-only max-tablet:hidden">About</h1>
+      <h1 className="sr-only">About</h1>
 
       {/* DOM order is the desktop order (bio, experience, gallery). < 834 the gallery moves up
           between the intro and experience (Figma "Mobile — About"). */}
@@ -56,33 +54,18 @@ export default function Page() {
         className="flex flex-col gap-5 desktop:grid desktop:grid-cols-[minmax(0,var(--bio-w))_minmax(0,var(--exp-w))] desktop:items-start desktop:gap-x-(--about-gap) desktop:gap-y-6"
       >
         <div className="max-tablet:order-1">
-          {/* ≥ 834: the bio (Instrument Sans 19). */}
-          <div className="hidden max-w-[68ch] flex-col gap-3 font-sans text-[calc(19px*var(--text-scale))] leading-[1.45] text-text tablet:flex">
+          {/* < 834: the label above the bio. */}
+          <Reveal load={0} className="tablet:hidden">
+            <Label className="text-meta!">{mobileLabel}</Label>
+          </Reveal>
+
+          {/* The one bio: Instrument Sans 19 from 834, text-ui below. */}
+          <div className="mt-1.5 flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text tablet:mt-0 tablet:max-w-[68ch] tablet:gap-3 tablet:text-[calc(19px*var(--text-scale))]">
             {bio.map((p, i) => (
               <Reveal as="p" key={p} load={2 + i}>
                 {p}
               </Reveal>
             ))}
-          </div>
-
-          {/* < 834: label, headline and shorter bio. */}
-          <div className="tablet:hidden">
-            <Reveal load={0}>
-              <Label className="text-meta!">{mobileIntro.label}</Label>
-            </Reveal>
-            <LineReveal
-              as="h1"
-              load={1}
-              text={mobileIntro.headline}
-              className="mt-1.5 font-display text-[calc(28px*var(--text-scale))] leading-[1.2] font-normal text-text"
-            />
-            <div className="mt-[20px] flex flex-col gap-2 font-sans text-ui leading-[1.45] text-text">
-              {mobileIntro.bio.map((p, i) => (
-                <Reveal as="p" key={p} load={2 + i}>
-                  {p}
-                </Reveal>
-              ))}
-            </div>
           </div>
         </div>
 
