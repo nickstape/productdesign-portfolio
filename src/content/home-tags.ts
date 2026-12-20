@@ -28,10 +28,13 @@ export type HomeTag = {
   /** Case study route. Leave out for a project that isn't live yet: it renders as a disabled button. */
   href?: string;
   image: Img;
-  /** One line under the preview image (muted). */
-  caption: string;
-  /** Optional rest of the caption, in accent green. */
-  captionAccent?: string;
+  /** Preview card, under the image: the project name. */
+  name: string;
+  /** Preview card: role · outcome, both copied from the case study's facts row (no new copy).
+      Leave out for a project that isn't live; its card says "coming soon" instead. */
+  role?: string;
+  /** In accent green after the role. */
+  outcome?: string;
   /** Hover/focus transition of the tag and its card. */
   durationMs: 280 | 300;
   desktop: { left: number; top: number };
@@ -46,7 +49,7 @@ export const homeTags: HomeTag[] = [
     // A disabled tag until TNS is live (src/content/case-status.ts).
     href: caseHref("tns"),
     image: images.tagPayments,
-    caption: "Transfer Notification Service",
+    name: "Transfer Notification Service",
     durationMs: 280,
     desktop: { left: 16.8, top: 12.6 },
     tablet: [[56, 39.9], [155, 41.7]],
@@ -55,8 +58,9 @@ export const homeTags: HomeTag[] = [
     label: "B2B",
     href: "/work/ndd",
     image: images.tagB2B,
-    caption: "NDD · ",
-    captionAccent: "23+ API integrations",
+    name: "NIBSS Direct Debit",
+    role: "Design lead",
+    outcome: "23+ API integrations",
     durationMs: 280,
     desktop: { left: 18.7, top: 70.6 },
     tablet: [[150, 49], [368, 34.8]],
@@ -65,7 +69,10 @@ export const homeTags: HomeTag[] = [
     label: "Branding",
     href: "/work/h2ope",
     image: images.tagBranding,
-    caption: "H2ope · branding & assets",
+    name: "H2OPE",
+    role: "Design strategist & researcher",
+    // The outcome section's client verdict ("What the client said").
+    outcome: "Ready to implement",
     durationMs: 280,
     desktop: { left: 70.7, top: 14.1 },
     tablet: [[640, 21], [950, 24.4]],
@@ -74,7 +81,10 @@ export const homeTags: HomeTag[] = [
     label: "0 → 1 products",
     href: "/work/soroya",
     image: images.soroyaProposalCover,
-    caption: "Sóróya · brand & research",
+    name: "Sóróya",
+    role: "Founder · brand & research lead",
+    // The facts row's "live on".
+    outcome: "Live on Instagram · Substack",
     durationMs: 300,
     desktop: { left: 79.4, top: 70.6 },
     tablet: [[590, 49.7], [932, 72]],

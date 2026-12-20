@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ViewTransition, type CSSProperties } from "react";
 import { ContentImage } from "@/components/ContentImage";
-import { CurrentlyReading } from "@/components/CurrentlyReading";
 import { HomeIntro } from "@/components/HomeIntro";
+import { HomeWorkList } from "@/components/HomeWorkList";
 import { ImageReveal, LineReveal, Reveal } from "@/components/motion";
 import { MobileHome } from "@/components/MobileHome";
 import { OneScreenLayout } from "@/components/OneScreenLayout";
@@ -46,14 +46,18 @@ const personJsonLd = {
  * 3363:751) and "Home — 1920" (3407:824); below 834px, <MobileHome> (3294:633) instead.
  * ≥ 834px the page is exactly one viewport tall, no scroll (<OneScreenLayout>): the content
  * area runs from the top of the page to the top of the wordmark's letters. The content block
- * (kicker to Currently reading, Figma gaps 10 / 24 / 24 / 46, ≈ 355 tall) sits at least 114px from the top of the page and 40px above the letters; spare
+ * (kicker to ".selected work", gaps 10 / 24 / 24 / 32) sits at least 114px from the top of the
+ * page and 40px above the letters; spare
  * height goes 2/3 above it and 1/3 below (Figma 1440 × 820 and 1440 × 1024), so it reads as
  * centred. The tags are placed in % of the content area.
  * Short screens: all gaps scale down together (to 0.6×), then the portrait shrinks
  * (to 72 × 93), then under 680px tall the intro line hides.
- * Clicking a tag dissolves Home into the case study (the <ViewTransition> exit, TAG_DISSOLVE).
+ * ".selected work" (<HomeWorkList>) lists every live case study, so each is one click or Tab
+ * away without hovering a tag. Currently reading sits in the footer row on Home (<FooterReading>).
+ * Clicking a tag or a work line dissolves Home into the case study (the <ViewTransition> exit,
+ * TAG_DISSOLVE).
  * Motion: a load sequence only, no scroll reveals (HOME_LOAD): kicker, headline lines, portrait
- * (<ImageReveal>), intro line, the tags one by one (<ProjectTags load>), Currently reading, then
+ * (<ImageReveal>), intro line, the tags one by one (<ProjectTags load>), selected work, then
  * the footer wordmark rises last. On the first visit of a session <HomeIntro> plays instead.
  */
 export default function Home() {
@@ -120,8 +124,8 @@ export default function Home() {
             ))}
           />
 
-          <Reveal load={HOME_LOAD.reading} className="mt-[calc(46px*var(--gs))]">
-            <CurrentlyReading />
+          <Reveal load={HOME_LOAD.work} className="mt-[calc(32px*var(--gs))]">
+            <HomeWorkList />
           </Reveal>
 
         </div>

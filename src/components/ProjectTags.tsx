@@ -448,10 +448,11 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
   const card = (
     <Preview
       preview={preview}
-      caption={tag.caption}
-      captionAccent={tag.captionAccent}
+      name={tag.name}
+      role={tag.role}
+      outcome={tag.outcome}
       captionId={captionId}
-      arrow={Boolean(tag.href)}
+      live={Boolean(tag.href)}
       open={open}
       durationMs={tag.durationMs}
     />
@@ -501,22 +502,26 @@ function Tag({ tag, load, preview, open, onOpen, onClose }: TagProps) {
 
 type PreviewProps = {
   preview: ReactNode;
-  caption: string;
-  captionAccent?: string;
+  name: string;
+  role?: string;
+  outcome?: string;
   captionId: string;
-  arrow: boolean;
+  /** Has a case study: "Read case study →"; otherwise "coming soon". */
+  live: boolean;
   open: boolean;
   durationMs: number;
 };
 
 /**
- * 280 × 236 card under the tag, 6px in from its left edge, turned 3° clockwise. The 18px top
- * padding is a hover bridge so the card stays open while the pointer moves onto it. Hidden from
- * assistive tech: the caption reaches screen readers through the control's aria-describedby.
+ * 280-wide card under the tag, 6px in from its left edge, turned 3° clockwise: the image, the
+ * project name, role · outcome (from the case study's facts row), then "Read case study →" (or
+ * "coming soon" for a project that isn't live). The 18px top padding is a hover bridge so the
+ * card stays open while the pointer moves onto it. Hidden from assistive tech: its text reaches
+ * screen readers through the control's aria-describedby.
  * Media sits in a fixed 264 × 180 mat, so an image or a muted looping video fits without
  * layout changes (a video plays only while the card is open).
  */
-function Preview({ preview, caption, captionAccent, captionId, arrow, open, durationMs }: PreviewProps) {
+function Preview({ preview, name, role, outcome, captionId, live, open, durationMs }: PreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // A video preview plays only while its card is open, and not at all with reduced motion.
@@ -540,19 +545,34 @@ function Preview({ preview, caption, captionAccent, captionId, arrow, open, dura
     >
       <div
         style={{ transitionDuration: `${durationMs}ms` }}
-        className={`flex h-[236px] rotate-3 flex-col rounded-[10px] border border-text bg-surface p-1 shadow-[0_20px_40px_rgb(0_0_0/0.6)] transition-[opacity,translate,visibility] ease-out motion-reduce:transition-none ${
+        className={`flex rotate-3 flex-col rounded-[10px] border border-text bg-surface p-1 shadow-[0_20px_40px_rgb(0_0_0/0.6)] transition-[opacity,translate,visibility] ease-out motion-reduce:transition-none ${
           open ? "visible translate-y-0 opacity-100" : "invisible translate-y-[14px] opacity-0"
         }`}
       >
         <div className="h-[180px] w-[264px] shrink-0 overflow-hidden rounded-[6px] bg-[#e8edeb]">{preview}</div>
-        {/* One line, 12px in from the card's edge: a caption longer than the card truncates (the
-            full text still reaches screen readers via aria-describedby). */}
-        <div className="flex flex-1 items-center justify-between gap-1 px-0.5 font-mono text-[11px] leading-[1.4] whitespace-nowrap">
-          <span id={captionId} className="min-w-0 truncate text-muted">
-            {caption}
-            {captionAccent && <span className="text-accent">{captionAccent}</span>}
+        {/* 12px in from the card's edge (8px padding + 4). */}
+        <div id={captionId} className="flex flex-col gap-0.5 px-0.5 pt-1 pb-0.5">
+          <span className="font-sans text-[15px] leading-[1.3] text-text">{name}</span>
+          {role && (
+            <span className="font-mono text-[11px] leading-[1.4] text-muted">
+              {role}
+              {outcome && (
+                <>
+                  {" · "}
+                  <span className="text-accent">{outcome}</span>
+                </>
+              )}
+            </span>
+          )}
+          <span className={`mt-0.5 font-mono text-[11px] leading-[1.4] ${live ? "text-text" : "text-muted"}`}>
+            {live ? (
+              <>
+                Read case study <span aria-hidden="true">→</span>
+              </>
+            ) : (
+              "coming soon"
+            )}
           </span>
-          {arrow && <span className="shrink-0 text-text">→</span>}
         </div>
       </div>
     </div>

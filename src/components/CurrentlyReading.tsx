@@ -17,9 +17,12 @@ const NORMAL = "leading-[normal]"; // Figma "auto" line height
 /**
  * ≥ 834px: a strip (button) that opens a floating card above it on hover or keyboard focus.
  * Below that: the mobile row; tapping it expands the row in place with the why-line (no card).
+ * `line`: Home's footer row (≥ 834 only): one compact line, "Reading <title> by <author>", with
+ * the same card above it.
  * Data in src/lib/reading.ts.
  */
-export function CurrentlyReading() {
+export function CurrentlyReading({ variant = "strip" }: { variant?: "strip" | "line" }) {
+  const line = variant === "line";
   const { title, author, translator, page, pages, note, cover } = reading.current;
   const previously = `${reading.previous.title} by ${reading.previous.author}`;
   const [open, setOpen] = useState(false);
@@ -64,7 +67,26 @@ export function CurrentlyReading() {
 
   return (
     <div data-reading className={`relative w-full tablet:w-auto ${open ? "z-40" : ""}`}>
+      {/* Footer line (≥ 834, Home): the row's 15px sans, the title in the text colour. */}
+      {line && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={cardId}
+          onMouseEnter={show}
+          onMouseLeave={hide}
+          onFocus={show}
+          onBlur={hide}
+          onClick={show}
+          onKeyDown={onEsc}
+          className="relative touch-target hidden text-left font-sans text-small whitespace-nowrap text-muted tablet:inline"
+        >
+          Reading <span className="text-text">{title}</span> by {author}
+        </button>
+      )}
+
       {/* Strip (≥ 834) */}
+      {!line && (
       <button
         type="button"
         aria-expanded={open}
@@ -101,9 +123,11 @@ export function CurrentlyReading() {
           </span>
         </span>
       </button>
+      )}
 
       {/* Mobile row — Figma "Mobile / Currently reading" (Default / Open). Expands in place:
           72px closed, grows to fit the why-line; content below moves down with it. */}
+      {!line && (
       <button
         type="button"
         aria-expanded={open}
@@ -164,12 +188,13 @@ export function CurrentlyReading() {
           →
         </span>
       </button>
+      )}
 
       {/* Card: ≥ 834 only, floating above the strip. Below 834 the row expands instead. */}
       <div
         id={cardId}
         data-reading-card
-        className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] tablet:left-[-36px] tablet:flex tablet:min-h-[202px] tablet:w-[346px] ${MOTION} ${
+        className={`hidden items-center gap-3 rounded-[14px] border border-[#333] bg-surface p-3 text-left shadow-[0_24px_48px_rgb(0_0_0/0.6)] tablet:pointer-events-none tablet:absolute tablet:bottom-[calc(100%+20px)] ${line ? "tablet:left-0" : "tablet:left-[-36px]"} tablet:flex tablet:min-h-[202px] tablet:w-[346px] ${MOTION} ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible opacity-0 motion-safe:translate-y-[14px]"
