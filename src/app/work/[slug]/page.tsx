@@ -105,7 +105,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
           meta={meta}
         />
         {/* No `hero` (Sóróya): the MDX's first block is the hero, at load step 4. */}
-        {fm.hero && <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} />}
+        {fm.hero && <Hero img={fm.hero} w={fm.heroSize?.[0]} h={fm.heroSize?.[1]} note={fm.heroNote} />}
         {/* Overview: hero, summary blocks and <Detail>, the tighter rhythm: 40 below 834, 48 from
             834, 64 from 1194. Full sections inside <Detail> are 72 / 96 / 120 apart (<Section>). */}
         <div className="mt-5 flex flex-col gap-5 tablet:mt-6 tablet:gap-6 desktop:mt-8 desktop:gap-8">

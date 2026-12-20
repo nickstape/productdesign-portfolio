@@ -16,7 +16,47 @@ export type Img = {
   /** CSS background behind the image where it's letterboxed (object-fit: contain), sampled
       from the image's own edges so the bars don't show. */
   bg?: string;
+  /** Personal data to hide (names, emails, amounts, codes): boxes in fractions of the image,
+      [left, top, width, height], drawn by <Media> as a blur + tint (<Redactions>). Cosmetic only:
+      the file itself is unchanged, so re-export it with fake data and drop the boxes. */
+  redact?: Box[];
+  /** Videos only: show the (redacted) poster instead of playing, for a recording whose layout
+      changes mid-way, so fixed `redact` boxes can't follow it. Remove once it's re-exported. */
+  holdPoster?: boolean;
 };
+
+/** [left, top, width, height], each 0–1 of the image. */
+export type Box = [number, number, number, number];
+
+/**
+ * Pixel boxes → fractions. `rows`: one box per table row (so the row lines between them stay
+ * sharp), from x0 to x1, centred on each y, `h` tall.
+ */
+function boxes(w: number, h: number, parts: { x0: number; x1: number; ys: number[]; h: number }[]): Box[] {
+  const r = (n: number) => Math.round(n * 10000) / 10000;
+  return parts.flatMap(({ x0, x1, ys, h: bh }) => ys.map((y): Box => [r(x0 / w), r((y - bh / 2) / h), r((x1 - x0) / w), r(bh / h)]));
+}
+
+/* NDD All mandates (the hero video, its poster and the UI-flow screen share this layout,
+   1728 wide): the signed-in email, then mandate code, biller, payer and amount in all 8 rows. */
+const allMandatesRows = [400, 456, 512, 568, 624, 680, 736, 792];
+const ALL_MANDATES_REDACT = boxes(1728, 1117, [
+  { x0: 1440, x1: 1664, ys: [35], h: 34 },
+  { x0: 290, x1: 978, ys: allMandatesRows, h: 30 },
+]);
+/* NDD review queue (1728 × 1117): the email, then biller, payer, amount and "raised by". */
+const reviewRows = [513, 569, 625, 681, 737, 793];
+const REVIEW_REDACT = boxes(1728, 1117, [
+  { x0: 1440, x1: 1664, ys: [35], h: 34 },
+  { x0: 448, x1: 1042, ys: reviewRows, h: 30 },
+  { x0: 1198, x1: 1424, ys: reviewRows, h: 30 },
+]);
+/* NDD filtering video (2762 × 1540, the same page recorded larger). */
+const filteringRows = [599, 682, 766, 849, 933, 1016, 1100, 1183].map((y) => y * 1.0723);
+const FILTERING_REDACT = boxes(2762, 1540, [
+  { x0: 2150 * 1.0723, x1: 2480 * 1.0723, ys: [55 * 1.0723], h: 52 },
+  { x0: 432 * 1.0723, x1: 1448 * 1.0723, ys: filteringRows, h: 44 },
+]);
 
 export const images = {
   /** Logo mark, shown at 24 × 34 (never cropped round). Its alt is the name of the home link it sits in. */
@@ -48,14 +88,18 @@ export const images = {
      Files: public/assets/work/ndd/. width × height are each file's real pixel size (the earlier
      table sizes no longer matched the files). Video posters: the frame at 1s, same pixel size,
      shown before playback and instead of the video under reduced motion. */
-  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "Screen recording of the redesigned NDD console: the All mandates page with search, filter chips and a table of mandates showing workflow and status tags.", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg" },
+  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "Screen recording of the redesigned NDD console: the All mandates page with search, filter chips and a table of mandates showing workflow and status tags.", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg", redact: ALL_MANDATES_REDACT,
+    // The recording collapses the sidebar and opens a mandate's detail page (payer, email,
+    // phone, amount), so the boxes can't follow it: the redacted poster shows until it's
+    // re-exported with fake data.
+    holdPoster: true },
   nddProblem: { src: "/assets/work/ndd/problem-old-login.png", alt: "The original NDD login screen before the redesign", width: 3114, height: 1754 },
   nddExp01DesignSystem: { src: "/assets/work/ndd/exp01-design-system.png", alt: "Cover of the NDD design system, labelled Style, Component, Variant and Auto Layout, with its typography and grid documentation pages behind.", width: 1064, height: 532 },
   nddExp02Before: { src: "/assets/work/ndd/exp02-login-before.png", alt: "The old sign-in form: email and password fields with icon-only labels and a single Login button, annotated 'no visual hierarchy' and 'flat design structure and no clear instructions'.", width: 525, height: 490 },
   nddExp02AfterVideo: { src: "/assets/work/ndd/exp02-sso-after.mp4", alt: "The new login card: Continue with Microsoft as the main button, a line telling bank staff to use their work account, and a Request access link for new institutions.", width: 918, height: 848, poster: "/assets/work/ndd/exp02-sso-after-poster.jpg" },
   nddExp03Before: { src: "/assets/work/ndd/exp03-ia-before.png", alt: "The old NIBSS navigation: two different portal menus, each with its own search box and links such as Billers, User administration, Mandate and Report.", width: 3353, height: 2878 },
   nddExp03After: { src: "/assets/work/ndd/exp03-ia-after.png", alt: "The new NDD sidebar shown expanded with labels and collapsed to icons, with notes: collapsing gives dense tables more room, and nested groups keep each section's job clear.", width: 933, height: 1117 },
-  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "Screen recording of filtering the All mandates table: adding a 'last 7 days' chip, then clearing it.", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg" },
+  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "Screen recording of filtering the All mandates table: adding a 'last 7 days' chip, then clearing it.", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg", redact: FILTERING_REDACT },
   nddExp05A11y: { src: "/assets/work/ndd/exp05-accessibility-sheet.png", alt: "Component sheet showing input and dropdown states with contrast checks", width: 1708, height: 1815 },
   /* Full IA (the "see full IA" lightbox in the IA section). No file yet, so the link is hidden.
      To turn it on: add public/assets/work/ndd/full-ia.png, uncomment this line and set width and
@@ -63,8 +107,8 @@ export const images = {
   // nddFullIa: { src: "/assets/work/ndd/full-ia.png", alt: "NDD information architecture: every role's screens and how they connect", width: 0, height: 0 },
   /* UI flow (the 1 Dec images table, 1x sizes). */
   nddUiLogin: { src: "/assets/work/ndd/ui-login.png", alt: "NDD login screen: a green 'Welcome to NIBSS Direct Debit' panel beside the Login card with Continue with Microsoft and Request access.", width: 537, height: 347 },
-  nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347 },
-  nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347 },
+  nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347, redact: ALL_MANDATES_REDACT },
+  nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347, redact: REVIEW_REDACT },
 
   /* ---- Work: H2OPE case study ----
      Files: public/assets/work/h2ope/. Sizes from the 1 Dec images table (1x), except the hero
