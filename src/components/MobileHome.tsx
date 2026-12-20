@@ -3,7 +3,7 @@ import { ContentImage } from "./ContentImage";
 import { CurrentlyReading } from "./CurrentlyReading";
 import { Label } from "./Label";
 import { LineReveal, Reveal } from "./motion";
-import { SectionLabel } from "./SectionLabel";
+import { HomeKicker } from "./HomeKicker";
 import { WorkRow } from "./WorkRow";
 
 /**
@@ -17,7 +17,7 @@ export function MobileHome() {
     <div className="pt-4 tablet:hidden">
       {/* Hero */}
       <Reveal load={0}>
-        <SectionLabel className="text-meta!">hello, i’m a designer based in London</SectionLabel>
+        <HomeKicker className="text-meta!" />
       </Reveal>
       <LineReveal
         as="h1"

@@ -31,6 +31,11 @@ export const cvLink: NavItem = { label: "CV", href: files.cvPdf, external: true 
 /** Case study header (Figma 1 Dec): Work, About, CV. No Contact link; the footer covers it. */
 export const caseNav: NavItem[] = [...primaryNav, cvLink];
 
+/** Outbound links in page copy. */
+export const links = {
+  nibss: "http://nibss-plc.com.ng/",
+};
+
 export const contact = {
   linkedin: "https://www.linkedin.com/in/fisheranike/",
   email: "anike.fisher@gmail.com",

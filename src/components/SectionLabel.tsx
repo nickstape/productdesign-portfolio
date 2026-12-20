@@ -1,8 +1,8 @@
-import type { ElementType } from "react";
+import type { ElementType, ReactNode } from "react";
 
 type Props = {
   /** Lowercase, no leading dot — the dot is added here. e.g. "hello" → ".hello" */
-  children: string;
+  children: ReactNode;
   as?: ElementType;
   className?: string;
 };

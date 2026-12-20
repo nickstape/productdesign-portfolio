@@ -5,21 +5,15 @@ import { images, type Img } from "./images";
  * Figma "About" (1440) and "Mobile — About" (390), updated 24 Nov.
  */
 
-/** ≥ 834px: two bio paragraphs (Instrument Sans 19, white). */
+/** The one bio, at every width (Instrument Sans 19 from 834, text-ui below). */
 export const bio: string[] = [
-  "I’m a product designer and specialise in designing clear, scalable digital experiences for complex systems with a strong focus on payment platforms and inclusive design to turn ambiguity into intuitive design. I’ve over 5 years of experience designing financial dashboards and internal tools for banking customers, most recently on NIBSS Direct Debit, the platform behind Nigeria’s recurring payments.",
-  "I particularly enjoy the early stages of design research and systems thinking.",
+  "I’m a designer with 5+ years in payments and complex B2B systems. I work across research, service and product design: finding the real problem, mapping how the service works end to end, then designing the system and screens that solve it.",
+  "At NIBSS, the infrastructure behind Nigeria’s payments, I led the design of NIBSS Direct Debit, the console banks and billers use to set up and approve recurring payments. In 2024 I moved to London for an MA in Design Management at UAL.",
+  "Alongside, I run Sóróya, a small research-led project documenting the work of African women creatives.",
 ];
 
-/** < 834px: different copy. Label (no dot, it's added), H1 and two bio paragraphs. */
-export const mobileIntro = {
-  label: "about",
-  headline: "Product designer for payments and complex B2B systems.",
-  bio: [
-    "For 5+ years I’ve designed financial dashboards and internal tools for banking customers, most recently on NIBSS Direct Debit, the platform behind Nigeria’s recurring payments. I turn ambiguity into clear, scalable systems, with accessibility built in from the start.",
-    "I’m happiest in the early stages: research, systems thinking and making the case for change.",
-  ],
-};
+/** < 834px: the mono label above the bio (no dot, it's added). */
+export const mobileLabel = "about";
 
 /** The ".experience" list, in display order. */
 export type Experience = {
@@ -31,7 +25,7 @@ export type Experience = {
 };
 
 export const experience: Experience[] = [
-  { name: "Sóróya", role: "Founder and designer", years: "Now · 2026", current: true },
+  { name: "Sóróya", role: "Founder project", years: "Now · 2026", current: true },
   { name: "LCC Accelerate", role: "Founder member", years: "2026" },
   { name: "MA Design Management", role: "University of the Arts London", years: "2024–2026" },
   { name: "NIBSS", role: "Design lead · NDD, TNS, DevPortal", years: "2021–2024" },

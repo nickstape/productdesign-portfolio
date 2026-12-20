@@ -8,7 +8,7 @@ import { ImageReveal, LineReveal, Reveal } from "@/components/motion";
 import { MobileHome } from "@/components/MobileHome";
 import { OneScreenLayout } from "@/components/OneScreenLayout";
 import { ProjectTags } from "@/components/ProjectTags";
-import { SectionLabel } from "@/components/SectionLabel";
+import { HomeKicker } from "@/components/HomeKicker";
 import { TAG_DISSOLVE, homeTags } from "@/content/home-tags";
 import { images } from "@/content/images";
 import { contact } from "@/content/site";
@@ -83,7 +83,7 @@ export default function Home() {
         {/* data-home-column: the intro hides everything here but the tags (globals.css). */}
         <div data-home-column className="mx-auto flex max-w-[520px] flex-col items-center text-center">
           <Reveal load={HOME_LOAD.kicker}>
-            <SectionLabel>hello, i’m a designer based in London</SectionLabel>
+            <HomeKicker />
           </Reveal>
 
           <LineReveal
