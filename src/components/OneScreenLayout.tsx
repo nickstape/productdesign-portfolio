@@ -37,13 +37,12 @@ const ONE_SCREEN_CSS = `
 @media (min-width: 52.125rem) {
   :root {
     --os-header: 60px;
-    /* Block, as rendered: kicker 18.2 + H1 60 (two lines) + intro 23.8 + selected work 110.5
-       (label 18.2 + 8 + three 22.5 rows + the 16.8 "case study in progress" line), gaps
-       10 + 24 + 24 + 32, portrait 124. a1 = a-max − 0.4 × the gaps (90); a2 = a1 − 31
-       (portrait 124 → 93). */
-    --os-a-max: 426.5px;
-    --os-a1: 390.5px;
-    --os-a2: 359.5px;
+    /* Block, as rendered: kicker 18.2 + H1 60 (two lines) + intro 23.8 + Currently reading 46
+       (the cover line), gaps 10 + 24 + 24 + 46, portrait 124. a1 = a-max − 0.4 × the gaps
+       (104); a2 = a1 − 31 (portrait 124 → 93). */
+    --os-a-max: 376px;
+    --os-a1: 334.4px;
+    --os-a2: 303.4px;
     /* The tablet top bar is 60px; the content area adds 54 to reach 114. */
     --os-pt: 54px;
     --os-min: calc(var(--os-pt) + var(--os-a2) + 40px);
@@ -94,9 +93,9 @@ const ONE_SCREEN_CSS = `
 /* Under 680px tall the intro line and its 24px gap are gone. */
 @media (min-width: 52.125rem) and (height < 680px) {
   :root {
-    --os-a-max: 378.7px;
-    --os-a1: 352.3px;
-    --os-a2: 321.3px;
+    --os-a-max: 328.2px;
+    --os-a1: 296.2px;
+    --os-a2: 265.2px;
   }
 }
 
@@ -108,11 +107,14 @@ const ONE_SCREEN_CSS = `
 }
 `;
 
-/** Home (< 834px): Figma "Mobile — Home" puts the footer 56px under the reading row. */
+/** Home (< 834px): Figma "Mobile — Home" puts the footer 56px under the reading row. The photo
+    band follows the footer: no bottom padding, so the band's own 48px top padding is the gap
+    (the same 48 as the other sections). */
 const HOME_MOBILE_CSS = `
 @media (width < 52.125rem) {
   #main ~ footer {
     margin-top: 56px;
+    padding-bottom: 0;
   }
 }
 `;

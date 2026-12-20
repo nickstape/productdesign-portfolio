@@ -847,6 +847,19 @@ html:not(.js) [data-reading-details] {
   }
 }
 
+/* <CurrentlyReading> line (Home ≥ 834): the bookmark ribbon slides down from the cover's top
+   edge once per visit, 300ms ease-out. Going up (hidden) is instant. Reduced motion: no
+   transition, and the component never hides it. */
+[data-reading-ribbon="up"] {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reading-ribbon="down"] {
+    transition: translate 300ms ease-out;
+  }
+}
+
 /* ==========================================================================
    Halo loader (<HaloLoader>, timing in <NavLoader>): only when a navigation is slow.
    ========================================================================== */

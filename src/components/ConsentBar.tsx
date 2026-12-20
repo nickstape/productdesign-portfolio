@@ -17,15 +17,15 @@ const BUTTON =
 
 /**
  * Analytics consent line, shown until the reader accepts or declines (stored in localStorage,
- * never shown again). "Cookie settings" in the footer reopens it.
+ * never shown again). "Cookie settings" in the footer opens its own overlay (<CookieSettings>).
  *
  * No fill, border or shadow: one line of text and two text buttons, in the normal layout flow
  * directly above the footer row (the caller places it and sets its padding, left-aligned with
  * ".say hello"). It stays on the left, clear of the Chatbase bubble at the bottom right. Once
  * answered it unmounts and the space closes.
  *
- * Not a dialog: the page stays usable. Reopened from the footer it takes focus, Esc closes it
- * again and focus goes back to "Cookie settings". The 404 renders its own copy (the shell
+ * Not a dialog: the page stays usable. If reopened (reopenConsent) it takes focus and Esc closes
+ * it again. The 404 renders its own copy (the shell
  * footer is hidden there); only the visible one reacts.
  */
 export function ConsentBar({ className = "" }: { className?: string }) {
