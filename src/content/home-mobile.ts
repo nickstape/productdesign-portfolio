@@ -6,7 +6,7 @@ import { images, type Img } from "./images";
 export const highlights2026: string[] = [
   "Graduated MA, Design Management",
   "Founder member, LCC Accelerate 2026",
-  "Reached 10,000+ Instagram views in 30 days with Sóróyà.",
+  "Reached 10,000+ Instagram views in 30 days with Sóróya.",
 ];
 
 export type SelectedWork = {
@@ -43,7 +43,7 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Founded ",
-    link: { label: "Sóróyà", href: "/work/soroya" },
+    link: { label: "Sóróya", href: "/work/soroya" },
     after: ", a research-led cultural platform for African women creatives.",
     meta: "Founder project · 0 → 1 · 2026",
     peek: images.soroyaProposalCover,

@@ -28,7 +28,7 @@ export const images = {
   readingWaistDeep: { src: "/reading/waist-deep.jpg", alt: "Cover of Waist Deep by Linea Maja Ernst", width: 325, height: 500 },
   tagPayments: { src: "/assets/home/tags/payments.jpg", alt: "TNS transfer status screens", width: 560, height: 350 },
   tagB2B: { src: "/assets/home/tags/b2b.mp4", alt: "NIBSS Direct Debit All Mandates console", width: 560, height: 350 },
-  tag0to1: { src: "/assets/home/tags/0-to-1.mp4", alt: "Sóróyà platform home page", width: 560, height: 350 },
+  tag0to1: { src: "/assets/home/tags/0-to-1.mp4", alt: "Sóróya platform home page", width: 560, height: 350 },
   tagBranding: { src: "/assets/home/tags/branding.gif", alt: "H20pe wordmark and brand", width: 560, height: 350 },
 
   /* ---- About: side quests gallery (captions and display heights in gallery.ts) ----

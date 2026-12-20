@@ -31,7 +31,7 @@ export type Experience = {
 };
 
 export const experience: Experience[] = [
-  { name: "Sóróyà", role: "Founder and designer", years: "Now · 2026", current: true },
+  { name: "Sóróya", role: "Founder and designer", years: "Now · 2026", current: true },
   { name: "LCC Accelerate", role: "Founder member", years: "2026" },
   { name: "MA Design Management", role: "University of the Arts London", years: "2024–2026" },
   { name: "NIBSS", role: "Design lead · NDD, TNS, DevPortal", years: "2021–2024" },
