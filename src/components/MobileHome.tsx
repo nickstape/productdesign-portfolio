@@ -1,4 +1,4 @@
-import { highlights2026, selectedWork } from "@/content/home-mobile";
+import { IN_PROGRESS, highlights2026, liveWork, workInProgress } from "@/content/home-mobile";
 import { ContentImage } from "./ContentImage";
 import { CurrentlyReading } from "./CurrentlyReading";
 import { Label } from "./Label";
@@ -53,13 +53,19 @@ export function MobileHome() {
       <Reveal as="section" load={5} className="mt-5">
         <Label as="h2">selected work</Label>
         <ol className="mt-1.5">
-          {selectedWork.map((work, i) => (
+          {liveWork.map((work, i) => (
             <WorkRow
               key={work.link.label}
               work={work}
               n={i + 1}
               peek={<ContentImage img={work.peek} frame={false} sizes="84px" className="size-full object-cover" />}
             />
+          ))}
+          {/* Not live yet: plain and muted, no number, link or peek. */}
+          {workInProgress.map((work) => (
+            <li key={work.link.label} className="py-1.5 font-sans text-[17px] leading-[25px] text-muted">
+              {work.link.label} — {IN_PROGRESS}
+            </li>
           ))}
         </ol>
       </Reveal>

@@ -81,7 +81,7 @@ const typeScale = [
   { token: "text-toc", spec: "15 fixed · case study contents", cls: "font-sans text-toc text-muted", sample: "Design Explorations" },
   { token: "text-toc-sub", spec: "14 fixed · contents sub-items", cls: "font-sans text-toc-sub text-muted", sample: "exploration 1" },
   { token: "text-label", spec: "13 mono · site-wide", cls: "font-mono text-label text-muted", sample: ".selected work" },
-  { token: "text-meta", spec: "12 mono · site-wide", cls: "font-mono text-meta text-muted", sample: "02 · Bank / fintech · Lead product designer · 2023" },
+  { token: "text-meta", spec: "12 mono · site-wide", cls: "font-mono text-meta text-muted", sample: "02 · Bank / fintech · Design lead · 2023" },
 ] as const;
 
 /** src/lib/motion.ts (JS) and the --duration-* / --ease-* variables in globals.css. */

@@ -181,7 +181,10 @@ export default function NotFound() {
             links={[
               { label: "← Back home", href: "/" },
               { label: "Read NIBSS Direct Debit →", href: "/work/ndd" },
-              { label: "Read TNS →", href: caseHref("tns"), tabletUp: true },
+              // Plain text until TNS is live (src/content/case-status.ts).
+              caseHref("tns")
+                ? { label: "Read TNS →", href: caseHref("tns"), tabletUp: true }
+                : { label: "TNS — case study in progress", tabletUp: true },
             ]}
           />
         </Reveal>

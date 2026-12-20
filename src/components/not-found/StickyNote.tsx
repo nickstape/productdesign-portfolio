@@ -48,11 +48,9 @@ export function StickyNote({ links, className = "", style }: Props) {
                   </span>
                 </Link>
               ) : (
-                <span
-                  aria-disabled="true"
-                  className="flex h-6 cursor-default items-center font-sans text-[15px] whitespace-nowrap tablet:inline-flex tablet:h-auto tablet:text-[17px] tablet:leading-[24px]"
-                >
-                  <span className="underline decoration-1 [text-underline-position:from-font]">{link.label}</span>
+                // No page yet: plain text, quieter than the links, nothing that looks clickable.
+                <span className="block font-sans text-[15px] leading-[24px] opacity-60 tablet:text-[17px]">
+                  {link.label}
                 </span>
               )}
             </li>

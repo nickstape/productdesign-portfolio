@@ -37,10 +37,13 @@ const ONE_SCREEN_CSS = `
 @media (min-width: 52.125rem) {
   :root {
     --os-header: 60px;
-    /* Block: kicker 18.2 + H1 30 + intro 23.8 + reading 54, gaps 10 + 24 + 24 + 46, portrait 124. */
-    --os-a-max: 354px;
-    --os-a1: 312.4px;
-    --os-a2: 281.4px;
+    /* Block, as rendered: kicker 18.2 + H1 60 (two lines) + intro 23.8 + selected work 110.5
+       (label 18.2 + 8 + three 22.5 rows + the 16.8 "case study in progress" line), gaps
+       10 + 24 + 24 + 32, portrait 124. a1 = a-max − 0.4 × the gaps (90); a2 = a1 − 31
+       (portrait 124 → 93). */
+    --os-a-max: 426.5px;
+    --os-a1: 390.5px;
+    --os-a2: 359.5px;
     /* The tablet top bar is 60px; the content area adds 54 to reach 114. */
     --os-pt: 54px;
     --os-min: calc(var(--os-pt) + var(--os-a2) + 40px);
@@ -91,9 +94,9 @@ const ONE_SCREEN_CSS = `
 /* Under 680px tall the intro line and its 24px gap are gone. */
 @media (min-width: 52.125rem) and (height < 680px) {
   :root {
-    --os-a-max: 306.2px;
-    --os-a1: 274.2px;
-    --os-a2: 243.2px;
+    --os-a-max: 378.7px;
+    --os-a1: 352.3px;
+    --os-a2: 321.3px;
   }
 }
 

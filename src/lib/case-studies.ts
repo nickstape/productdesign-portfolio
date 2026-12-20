@@ -40,6 +40,8 @@ export type CaseFrontmatter = {
   hero?: string;
   /** The hero's [width, height] for its placeholder until the images.ts entry exists. Default 1098 × 711. */
   heroSize?: [number, number];
+  /** One mono line under the hero, e.g. ".data anonymised; layout unchanged". */
+  heroNote?: string;
   order: number;
   /** What this project is, for the "next · …" nav card label, e.g. "research project". Default "case study". */
   kind?: string;

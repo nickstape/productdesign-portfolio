@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { images, type Img } from "@/content/images";
+import { images, type Box, type Img } from "@/content/images";
 import { ContentImage } from "../ContentImage";
 import { ImagePlaceholder } from "../ImagePlaceholder";
 import { ImageReveal } from "../motion";
@@ -83,8 +83,9 @@ export function Media({
     // a manifest size a pixel off the file. `cover` is the one exception (see the prop).
     const ratio = cover ? `${w} / ${h}` : `${entry.width} / ${entry.height}`;
     const fill = `absolute inset-0 size-full ${cover ? "object-cover object-center" : "object-contain"}`;
-    const isVideo = VIDEO.test(entry.src);
-    const poster = isVideo && entry.poster ? { ...entry, src: entry.poster } : null;
+    const poster = VIDEO.test(entry.src) && entry.poster ? { ...entry, src: entry.poster } : null;
+    // holdPoster: the still stands in for the video (see Img.holdPoster).
+    const isVideo = VIDEO.test(entry.src) && !(entry.holdPoster && poster);
 
     const box = (
       <div style={{ aspectRatio: ratio }} className={`relative w-full overflow-hidden ${radius}`}>
@@ -106,8 +107,9 @@ export function Media({
             )}
           </>
         ) : (
-          <ContentImage img={entry} frame={false} sizes={sizes} priority={priority} className={fill} />
+          <ContentImage img={poster ?? entry} frame={false} sizes={sizes} priority={priority} className={fill} />
         )}
+        {entry.redact && !cover && <Redactions boxes={entry.redact} />}
       </div>
     );
     frame = isVideo ? <AutoplayVideo>{box}</AutoplayVideo> : box;
@@ -163,3 +165,24 @@ export const FIGURE_DELAY = 0.2;
 /** Display widths of the case study column, for next/image `sizes`. */
 export const SIZES_FULL = "(min-width: 1194px) 1240px, 100vw";
 export const SIZES_HALF = "(min-width: 1194px) 556px, (min-width: 834px) 50vw, 100vw";
+
+/**
+ * Hides personal data in a screen (names, emails, amounts, mandate codes) and leaves the UI
+ * around it readable: one box per cell group, a 6px backdrop blur under a 40% #0A0A0A tint,
+ * placed in % of the frame (which is always the file's own ratio, so they track it at every
+ * width). Over the video and its reduced-motion poster alike. Cosmetic only: the file is
+ * unchanged, so re-export it with fake data. Boxes: `redact` in src/content/images.ts.
+ */
+function Redactions({ boxes }: { boxes: Box[] }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {boxes.map(([x, y, w, h], i) => (
+        <span
+          key={i}
+          className="absolute rounded-[2px] bg-[rgb(10_10_10/0.4)] backdrop-blur-[6px]"
+          style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
+        />
+      ))}
+    </div>
+  );
+}

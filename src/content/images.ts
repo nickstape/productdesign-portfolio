@@ -16,7 +16,47 @@ export type Img = {
   /** CSS background behind the image where it's letterboxed (object-fit: contain), sampled
       from the image's own edges so the bars don't show. */
   bg?: string;
+  /** Personal data to hide (names, emails, amounts, codes): boxes in fractions of the image,
+      [left, top, width, height], drawn by <Media> as a blur + tint (<Redactions>). Cosmetic only:
+      the file itself is unchanged, so re-export it with fake data and drop the boxes. */
+  redact?: Box[];
+  /** Videos only: show the (redacted) poster instead of playing, for a recording whose layout
+      changes mid-way, so fixed `redact` boxes can't follow it. Remove once it's re-exported. */
+  holdPoster?: boolean;
 };
+
+/** [left, top, width, height], each 0–1 of the image. */
+export type Box = [number, number, number, number];
+
+/**
+ * Pixel boxes → fractions. `rows`: one box per table row (so the row lines between them stay
+ * sharp), from x0 to x1, centred on each y, `h` tall.
+ */
+function boxes(w: number, h: number, parts: { x0: number; x1: number; ys: number[]; h: number }[]): Box[] {
+  const r = (n: number) => Math.round(n * 10000) / 10000;
+  return parts.flatMap(({ x0, x1, ys, h: bh }) => ys.map((y): Box => [r(x0 / w), r((y - bh / 2) / h), r((x1 - x0) / w), r(bh / h)]));
+}
+
+/* NDD All mandates (the hero video, its poster and the UI-flow screen share this layout,
+   1728 wide): the signed-in email, then mandate code, biller, payer and amount in all 8 rows. */
+const allMandatesRows = [400, 456, 512, 568, 624, 680, 736, 792];
+const ALL_MANDATES_REDACT = boxes(1728, 1117, [
+  { x0: 1440, x1: 1664, ys: [35], h: 34 },
+  { x0: 290, x1: 978, ys: allMandatesRows, h: 30 },
+]);
+/* NDD review queue (1728 × 1117): the email, then biller, payer, amount and "raised by". */
+const reviewRows = [513, 569, 625, 681, 737, 793];
+const REVIEW_REDACT = boxes(1728, 1117, [
+  { x0: 1440, x1: 1664, ys: [35], h: 34 },
+  { x0: 448, x1: 1042, ys: reviewRows, h: 30 },
+  { x0: 1198, x1: 1424, ys: reviewRows, h: 30 },
+]);
+/* NDD filtering video (2762 × 1540, the same page recorded larger). */
+const filteringRows = [599, 682, 766, 849, 933, 1016, 1100, 1183].map((y) => y * 1.0723);
+const FILTERING_REDACT = boxes(2762, 1540, [
+  { x0: 2150 * 1.0723, x1: 2480 * 1.0723, ys: [55 * 1.0723], h: 52 },
+  { x0: 432 * 1.0723, x1: 1448 * 1.0723, ys: filteringRows, h: 44 },
+]);
 
 export const images = {
   /** Logo mark, shown at 24 × 34 (never cropped round). Its alt is the name of the home link it sits in. */
@@ -28,7 +68,7 @@ export const images = {
   readingWaistDeep: { src: "/reading/waist-deep.jpg", alt: "Cover of Waist Deep by Linea Maja Ernst", width: 325, height: 500 },
   tagPayments: { src: "/assets/home/tags/payments.jpg", alt: "TNS transfer status screens", width: 560, height: 350 },
   tagB2B: { src: "/assets/home/tags/b2b.mp4", alt: "NIBSS Direct Debit All Mandates console", width: 560, height: 350 },
-  tag0to1: { src: "/assets/home/tags/0-to-1.mp4", alt: "Sóróyà platform home page", width: 560, height: 350 },
+  tag0to1: { src: "/assets/home/tags/0-to-1.mp4", alt: "Sóróya platform home page", width: 560, height: 350 },
   tagBranding: { src: "/assets/home/tags/branding.gif", alt: "H20pe wordmark and brand", width: 560, height: 350 },
 
   /* ---- About: side quests gallery (captions and display heights in gallery.ts) ----
@@ -48,14 +88,17 @@ export const images = {
      Files: public/assets/work/ndd/. width × height are each file's real pixel size (the earlier
      table sizes no longer matched the files). Video posters: the frame at 1s, same pixel size,
      shown before playback and instead of the video under reduced motion. */
-  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "Screen recording of the redesigned NDD console: the All mandates page with search, filter chips and a table of mandates showing workflow and status tags.", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg" },
-  nddProblem: { src: "/assets/work/ndd/problem-old-login.png", alt: "The original NDD login screen before the redesign", width: 3114, height: 1754 },
+  nddHeroVideo: { src: "/assets/work/ndd/hero-all-mandates.mp4", alt: "Screen recording of the redesigned NDD console: the All mandates page with search, filter chips and a table of mandates showing workflow and status tags.", width: 1728, height: 1118, poster: "/assets/work/ndd/hero-all-mandates-poster.jpg", redact: ALL_MANDATES_REDACT,
+    // The recording collapses the sidebar and opens a mandate's detail page (payer, email,
+    // phone, amount), so the boxes can't follow it: the redacted poster shows until it's
+    // re-exported with fake data.
+    holdPoster: true },
   nddExp01DesignSystem: { src: "/assets/work/ndd/exp01-design-system.png", alt: "Cover of the NDD design system, labelled Style, Component, Variant and Auto Layout, with its typography and grid documentation pages behind.", width: 1064, height: 532 },
   nddExp02Before: { src: "/assets/work/ndd/exp02-login-before.png", alt: "The old sign-in form: email and password fields with icon-only labels and a single Login button, annotated 'no visual hierarchy' and 'flat design structure and no clear instructions'.", width: 525, height: 490 },
   nddExp02AfterVideo: { src: "/assets/work/ndd/exp02-sso-after.mp4", alt: "The new login card: Continue with Microsoft as the main button, a line telling bank staff to use their work account, and a Request access link for new institutions.", width: 918, height: 848, poster: "/assets/work/ndd/exp02-sso-after-poster.jpg" },
   nddExp03Before: { src: "/assets/work/ndd/exp03-ia-before.png", alt: "The old NIBSS navigation: two different portal menus, each with its own search box and links such as Billers, User administration, Mandate and Report.", width: 3353, height: 2878 },
   nddExp03After: { src: "/assets/work/ndd/exp03-ia-after.png", alt: "The new NDD sidebar shown expanded with labels and collapsed to icons, with notes: collapsing gives dense tables more room, and nested groups keep each section's job clear.", width: 933, height: 1117 },
-  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "Screen recording of filtering the All mandates table: adding a 'last 7 days' chip, then clearing it.", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg" },
+  nddExp04FilteringVideo: { src: "/assets/work/ndd/exp04-filtering.mp4", alt: "Screen recording of filtering the All mandates table: adding a 'last 7 days' chip, then clearing it.", width: 2762, height: 1540, poster: "/assets/work/ndd/exp04-filtering-poster.jpg", redact: FILTERING_REDACT },
   nddExp05A11y: { src: "/assets/work/ndd/exp05-accessibility-sheet.png", alt: "Component sheet showing input and dropdown states with contrast checks", width: 1708, height: 1815 },
   /* Full IA (the "see full IA" lightbox in the IA section). No file yet, so the link is hidden.
      To turn it on: add public/assets/work/ndd/full-ia.png, uncomment this line and set width and
@@ -63,38 +106,38 @@ export const images = {
   // nddFullIa: { src: "/assets/work/ndd/full-ia.png", alt: "NDD information architecture: every role's screens and how they connect", width: 0, height: 0 },
   /* UI flow (the 1 Dec images table, 1x sizes). */
   nddUiLogin: { src: "/assets/work/ndd/ui-login.png", alt: "NDD login screen: a green 'Welcome to NIBSS Direct Debit' panel beside the Login card with Continue with Microsoft and Request access.", width: 537, height: 347 },
-  nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347 },
-  nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347 },
+  nddUiAllMandates: { src: "/assets/work/ndd/ui-all-mandates.png", alt: "NDD All mandates page: a search bar, removable filter chips for next owner and date, and a table listing each mandate's biller, payer, amount, workflow stage, next owner and status.", width: 537, height: 347, redact: ALL_MANDATES_REDACT },
+  nddUiViewMandate: { src: "/assets/work/ndd/ui-view-mandate.png", alt: "NDD review queue headed '12 mandates are waiting for you', with counts for waiting, approved today and sent back, and a table of mandates each with a Review button.", width: 537, height: 347, redact: REVIEW_REDACT },
 
-  /* ---- Work: H2OPE case study ----
+  /* ---- Work: H20pe case study ----
      Files: public/assets/work/h2ope/. Sizes from the 1 Dec images table (1x), except the hero
      video and the Double Diamond: their files' real pixel sizes (the table's no longer matched,
      so they showed letterboxed). Videos: `alt`
      becomes the <video>'s aria-label (and the poster's alt). */
-  h2opeHero: { src: "/assets/work/h2ope/hero.mp4", alt: "The H2OPE logotype in white over deep blue rippled water.", width: 1920, height: 1080 },
+  h2opeHero: { src: "/assets/work/h2ope/hero.mp4", alt: "The H20pe logotype in white over deep blue rippled water.", width: 1920, height: 1080 },
   /* Brand canvas tiles: 269 wide, Figma heights (cover-filled in the masonry and the scroller).
      label: shown under the phone card stack. bg: sampled from each file's edges, behind the
      contained image on phones (water: two-tone, its top and bottom edges differ). */
   h2opeCanvas01: { src: "/assets/work/h2ope/canvas-poster.jpg", alt: "Campaign poster: a whale swimming through deep blue water beside the headline 'Whales are not scary but plastic is'.", width: 269, height: 380, label: "campaign poster", bg: "#173c79" },
-  h2opeCanvas02: { src: "/assets/work/h2ope/canvas-monogram.jpg", alt: "The H2OPE monogram, a stylised white 2, on navy with its safe-space guides.", width: 269, height: 237, label: "monogram", bg: "#17318a" },
+  h2opeCanvas02: { src: "/assets/work/h2ope/canvas-monogram.jpg", alt: "The H20pe monogram, a stylised white 2, on navy with its safe-space guides.", width: 269, height: 237, label: "monogram", bg: "#17318a" },
   h2opeCanvas03: { src: "/assets/work/h2ope/canvas-instagram-river.jpg", alt: "Instagram post introducing the River Whale, a white floating collector moored on a river: 'No power, all purpose. Meet the River Whale!'", width: 269, height: 327, label: "instagram post", bg: "#043290" },
-  h2opeCanvas04: { src: "/assets/work/h2ope/canvas-logotype.jpg", alt: "The H2OPE logotype in white on navy with its safe-area guides.", width: 269, height: 247, label: "logotype", bg: "#17318a" },
+  h2opeCanvas04: { src: "/assets/work/h2ope/canvas-logotype.jpg", alt: "The H20pe logotype in white on navy with its safe-area guides.", width: 269, height: 247, label: "logotype", bg: "#17318a" },
   h2opeCanvas05: { src: "/assets/work/h2ope/canvas-instagram-community.jpg", alt: "Instagram post of a plastic bottle floating in water, headlined '80% of the plastic waste present at sea comes from watercourses'.", width: 269, height: 472, label: "instagram post", bg: "var(--color-paper)" },
   h2opeCanvas06: { src: "/assets/work/h2ope/canvas-bus-stop.jpg", alt: "The 'Whales are not scary but plastic is' poster on a bus-stop billboard in a city street.", width: 269, height: 391, label: "bus stop poster", bg: "#9d8e81" },
-  h2opeCanvas07: { src: "/assets/work/h2ope/canvas-business-card.jpg", alt: "Two H2OPE business cards: the logotype on the front, contact details and a QR code on the back.", width: 269, height: 322, label: "business card", bg: "#d7d7df" },
-  h2opeCanvas08: { src: "/assets/work/h2ope/canvas-instagram-wordmark.jpg", alt: "Instagram post repeating the H2OPE logotype in lime, light blue and white over a photo of river debris.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
+  h2opeCanvas07: { src: "/assets/work/h2ope/canvas-business-card.jpg", alt: "Two H20pe business cards: the logotype on the front, contact details and a QR code on the back.", width: 269, height: 322, label: "business card", bg: "#d7d7df" },
+  h2opeCanvas08: { src: "/assets/work/h2ope/canvas-instagram-wordmark.jpg", alt: "Instagram post repeating the H20pe logotype in lime, light blue and white over a photo of river debris.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
   h2opeCanvas09: { src: "/assets/work/h2ope/canvas-water.jpg", alt: "Brand texture: close-up of rippled blue water.", width: 269, height: 189, label: "water texture", bg: "linear-gradient(#b9d4e9 50%, #095e97 50%)" },
-  h2opeCanvas10: { src: "/assets/work/h2ope/canvas-instagram-facts.jpg", alt: "Instagram post for World Oceans Day: 'H2OPE team acts against pollution of rivers and oceans' over an underwater photo.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
+  h2opeCanvas10: { src: "/assets/work/h2ope/canvas-instagram-facts.jpg", alt: "Instagram post for World Oceans Day: 'H20pe team acts against pollution of rivers and oceans' over an underwater photo.", width: 269, height: 378, label: "instagram post", bg: "#043290" },
   h2opeBottle: { src: "/assets/work/h2ope/plastic-bottle-river.jpg", alt: "A plastic bottle lying on its side in shallow, murky river water.", width: 1098, height: 420 },
-  h2opeDiamond: { src: "/assets/work/h2ope/double-diamond-aida.png", alt: "Diagram of the Double Diamond (Discover, Define, Develop, Deliverables) running from current problems to the H2OPE relaunch, with the AIDA steps Attention, Interest, Desire and Action along the bottom. Research methods sit in Discover and Define; content strategy, the identity revamp, mockups and the pitch deck sit in Develop.", width: 5095, height: 2625 },
+  h2opeDiamond: { src: "/assets/work/h2ope/double-diamond-aida.png", alt: "Diagram of the Double Diamond (Discover, Define, Develop, Deliverables) running from current problems to the H20pe relaunch, with the AIDA steps Attention, Interest, Desire and Action along the bottom. Research methods sit in Discover and Define; content strategy, the identity revamp, mockups and the pitch deck sit in Develop.", width: 5095, height: 2625 },
   h2opeOther1: { src: "/assets/work/h2ope/other-h2ope-1.png", alt: "H2OPE Hydrogen Power Energy logo", width: 240, height: 64 },
   h2opeOther2: { src: "/assets/work/h2ope/other-h2ope-2.png", alt: "H2OPE logo in navy with a water-drop 2", width: 240, height: 64 },
   h2opeOther3: { src: "/assets/work/h2ope/other-h2ope-3.png", alt: "H2OPE logo with a globe as the O", width: 240, height: 64 },
   h2opeOther4: { src: "/assets/work/h2ope/other-h2ope-4.png", alt: "H2OPE logo in thin grey type with a water drop", width: 240, height: 64 },
   h2opeOther5: { src: "/assets/work/h2ope/other-h2ope-5.png", alt: "h2ope Ministries logo", width: 240, height: 64 },
   h2opeOther6: { src: "/assets/work/h2ope/other-h2ope-6.png", alt: "H2OPE Centre logo", width: 240, height: 64 },
-  h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H2OPE logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
-  h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H2OPE monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
+  h2opeLogotype: { src: "/assets/work/h2ope/logotype.png", alt: "The H20pe logotype, built around a stylised 2 for H2O, shown with its safe-area margins.", width: 541, height: 300 },
+  h2opeMonogram: { src: "/assets/work/h2ope/monogram.png", alt: "The H20pe monogram, a stylised 2 drawn from the shape of whale baleen, shown with its safe-space margins.", width: 541, height: 300 },
 
   /* ---- Work: Sóróya ----
      Files: public/assets/work/soroya/. Sizes are each file's real pixel size (pack 3 README).

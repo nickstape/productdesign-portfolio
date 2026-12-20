@@ -11,22 +11,26 @@ function format(n: number, places: number) {
  * <CountUp>; the words and symbols around it stay as they are. A number whose counted form
  * wouldn't match the text exactly (e.g. "2050", which would show "2,050") is left as text, and
  * so is a string with no number ("Shipped").
+ * Screen readers hear the stat once, as written ("7 → 1"): the counting digits are aria-hidden.
  */
 export function CountUpText({ text, className }: { text: string; className?: string }) {
   const parts = text.split(/(\d+(?:\.\d+)?)/);
   if (parts.length === 1) return <>{text}</>;
   return (
-    <>
-      {parts.map((part, i) => {
-        if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
-        const places = part.split(".")[1]?.length ?? 0;
-        const value = Number(part);
-        return format(value, places) === part ? (
-          <CountUp key={i} value={value} decimals={places} className={className} />
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        );
-      })}
-    </>
+    <span data-count-text>
+      <span aria-hidden>
+        {parts.map((part, i) => {
+          if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
+          const places = part.split(".")[1]?.length ?? 0;
+          const value = Number(part);
+          return format(value, places) === part ? (
+            <CountUp key={i} value={value} decimals={places} className={className} silent />
+          ) : (
+            <Fragment key={i}>{part}</Fragment>
+          );
+        })}
+      </span>
+      <span className="sr-only">{text}</span>
+    </span>
   );
 }

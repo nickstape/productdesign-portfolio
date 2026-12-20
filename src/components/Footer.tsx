@@ -1,6 +1,7 @@
 import { contact } from "@/content/site";
 import { ConsentBar } from "./ConsentBar";
 import { CookieSettings } from "./CookieSettings";
+import { FooterReading } from "./FooterReading";
 import { FooterRowReveal, FooterWordmarkText } from "./FooterMotion";
 import { Label } from "./Label";
 import { ReadingPreferences } from "./ReadingPreferences";
@@ -74,7 +75,8 @@ export function Footer() {
 
 /**
  * The footer's bottom row (Figma): ".say hello" left; LinkedIn, Email and "All rights reserved
- * ©2026" right (Instrument Sans 15 from 834px). Reading preferences and Cookie settings are
+ * ©2026" right (Instrument Sans 15 from 834px). On Home (≥ 834) Currently reading sits between
+ * them as one line (<FooterReading>). Reading preferences and Cookie settings are
  * quieter (mono 12) on a small second line under the copyright, out of the row's flow at ≥ 834px
  * so they never move the main links. The caller sets the row layout.
  * ".say hello" and the copyright are the muted label colour at every width.
@@ -95,6 +97,7 @@ export function FooterRow({
   return (
     <div className={className} data-analytics-location={location}>
       <Label className="shrink-0 whitespace-nowrap text-muted!">say hello</Label>
+      <FooterReading />
       <ul className="relative flex flex-wrap items-baseline gap-x-2 gap-y-1 font-sans text-nav tablet:gap-x-3 tablet:text-small">
         <li>
           <a

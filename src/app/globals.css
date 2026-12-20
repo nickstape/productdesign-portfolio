@@ -674,18 +674,10 @@ html:is([data-intro="pending"], [data-intro="play"]) [id^="chatbase-"] {
   opacity: var(--intro-fade) !important;
 }
 
-/* The Chatbase "Close notifications" ✕ is 22px: on touch, pad its hit area to 44 × 44 (it is
-   absolutely positioned, so the pseudo-element centres on it without moving it). */
-@media (pointer: coarse) {
-  #chatbase-message-bubbles button::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 44px;
-    height: 44px;
-    translate: -50% -50%;
-  }
+/* AskMary is closed by default: Chatbase's welcome pop-up ("Welcome to my Design portfolio…"),
+   which it shows on its own timer, never appears. The chat opens only from its bubble button. */
+#chatbase-message-bubbles {
+  display: none !important;
 }
 
 /* Until <HomeIntro> has put the tags at GATHER (no flash of them in their Home places). */

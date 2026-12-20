@@ -2,7 +2,7 @@
 
 import { animate } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { INTRO_DESKTOP, INTRO_FLAG, INTRO_MIN_WIDTH, REDUCED_MOTION } from "./home-intro";
+import { INTRO_BUDGET_MS, INTRO_DESKTOP, INTRO_FLAG, INTRO_MIN_MS, INTRO_MIN_WIDTH, REDUCED_MOTION } from "./home-intro";
 
 /** A tag's centre as % of the viewport (left, top) and its rotation in degrees (+ = clockwise). */
 type Pose = [left: number, top: number, rotate: number];
@@ -25,12 +25,14 @@ const TABLET_POSES: Poses = {
 };
 
 /**
- * Timeline, 1.5s: hold GATHER to 200ms · ease-in to SWIRL at 600 · linear to RELEASE at 950 ·
- * ease-out to FINAL at 1500 (the rest of Home fades in and the counter out in that last stretch).
- * Keyframes are [gather, gather-hold, swirl, release, final]; times ≈ [0, .13, .4, .63, 1].
+ * Timeline, 1.4s: hold GATHER to 200ms · ease-in to SWIRL at 550 · linear to RELEASE at 880 ·
+ * ease-out to FINAL at 1400 (the rest of Home fades in and the counter out in that last stretch).
+ * Keyframes are [gather, gather-hold, swirl, release, final]; times ≈ [0, .14, .39, .63, 1].
+ * The whole intro, counting the hidden wait before hydration, stays inside INTRO_BUDGET_MS from
+ * navigation start: a late start plays the same timeline faster, or not at all.
  */
-const DURATION = 1.5;
-const TIMES = [0, 0.2, 0.6, 0.95, 1.5].map((t) => t / DURATION);
+const DURATION = 1.4;
+const TIMES = [0, 0.2, 0.55, 0.88, 1.4].map((t) => t / DURATION);
 const EASE = ["linear", [0.42, 0, 1, 1], "linear", [0, 0, 0.58, 1]] as const;
 
 /** Counter percentage at each keyframe. */
@@ -136,7 +138,13 @@ export function HomeIntro({ children }: { children: ReactNode }) {
       });
     };
 
-    if (!matchMedia(INTRO_MIN_WIDTH).matches || matchMedia(REDUCED_MOTION).matches || tags.length === 0) {
+    const left = INTRO_BUDGET_MS - performance.now();
+    if (
+      !matchMedia(INTRO_MIN_WIDTH).matches ||
+      matchMedia(REDUCED_MOTION).matches ||
+      tags.length === 0 ||
+      left < INTRO_MIN_MS
+    ) {
       finish();
       return leave;
     }
@@ -174,7 +182,7 @@ export function HomeIntro({ children }: { children: ReactNode }) {
     // One clock for everything: keyframes are the five poses' indices, with the spec's times and
     // per-segment easing, so the eased position between two keyframes drives every value.
     controls = animate(0, [0, 1, 2, 3, 4], {
-      duration: DURATION,
+      duration: Math.min(DURATION, left / 1000),
       times: TIMES,
       ease: [...EASE],
       onUpdate: draw,

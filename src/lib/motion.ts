@@ -94,8 +94,8 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 
 /**
  * Home's load sequence (≥ 834): kicker, headline lines, portrait, intro line, the four tags one
- * by one (steps 4–7), Currently reading, then the footer wordmark rises last. Below 834
+ * by one (steps 4–7), selected work, then the footer wordmark rises last. Below 834
  * <MobileHome> runs its own first steps; the wordmark is still last. The first-visit intro
  * (<HomeIntro>) replaces all of it (globals.css, "Home intro").
  */
-export const HOME_LOAD = { kicker: 0, headline: 1, portrait: 2, intro: 3, tags: 4, reading: 8, wordmark: 9 } as const;
+export const HOME_LOAD = { kicker: 0, headline: 1, portrait: 2, intro: 3, tags: 4, work: 8, wordmark: 9 } as const;

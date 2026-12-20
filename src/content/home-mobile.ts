@@ -6,7 +6,7 @@ import { images, type Img } from "./images";
 export const highlights2026: string[] = [
   "Graduated MA, Design Management",
   "Founder member, LCC Accelerate 2026",
-  "Reached 10,000+ Instagram views in 30 days with Sóróyà.",
+  "Reached 10,000+ Instagram views in 30 days with Sóróya.",
 ];
 
 export type SelectedWork = {
@@ -24,7 +24,8 @@ export type SelectedWork = {
   peek: Img;
 };
 
-/** Numbered 01–04 in this order. */
+/** In this order. Live ones are numbered 01, 02, 03 … (liveWork); the rest follow, unnumbered
+    (workInProgress). */
 export const selectedWork: SelectedWork[] = [
   {
     before: "Led the redesign of ",
@@ -35,7 +36,8 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Designed ",
-    // Not tappable until TNS is live (src/content/case-status.ts).
+    // Shown as "TNS — case study in progress" (plain, muted, unnumbered) until TNS is live:
+    // add "tns" to LIVE_CASES in src/content/case-status.ts to link and number it.
     link: { label: "TNS", href: caseHref("tns") ?? "" },
     after: ", real-time status for payments that are pending, delayed or failed.",
     meta: "Case study · Fintech · Mobile · 2024",
@@ -43,17 +45,25 @@ export const selectedWork: SelectedWork[] = [
   },
   {
     before: "Founded ",
-    link: { label: "Sóróyà", href: "/work/soroya" },
+    link: { label: "Sóróya", href: "/work/soroya" },
     after: ", a research-led cultural platform for African women creatives.",
     meta: "Founder project · 0 → 1 · 2026",
     peek: images.soroyaProposalCover,
   },
   {
     before: "Shaped the research and strategy to get ",
-    link: { label: "H2OPE", href: "/work/h2ope" },
+    link: { label: "H20pe", href: "/work/h2ope" },
     after: "’s River Whale noticed by investors and the public again.",
     meta: "Research project · Strategy & research · 2025",
-    // Stand-in until images.h2opeHero is in images.ts (Figma 1 Dec asks for the H2OPE hero).
+    // Stand-in until images.h2opeHero is in images.ts (Figma 1 Dec asks for the H20pe hero).
     peek: images.tagBranding,
   },
 ];
+
+/** Live case studies, numbered in this order on both Home lists. */
+export const liveWork = selectedWork.filter((work) => work.link.href);
+
+/** Not live yet: one plain, muted line each, "<name> — case study in progress", no link, no number. */
+export const workInProgress = selectedWork.filter((work) => !work.link.href);
+
+export const IN_PROGRESS = "case study in progress";

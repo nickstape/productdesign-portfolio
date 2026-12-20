@@ -31,10 +31,10 @@ export type Experience = {
 };
 
 export const experience: Experience[] = [
-  { name: "Sóróyà", role: "Founder and designer", years: "Now · 2026", current: true },
+  { name: "Sóróya", role: "Founder and designer", years: "Now · 2026", current: true },
   { name: "LCC Accelerate", role: "Founder member", years: "2026" },
   { name: "MA Design Management", role: "University of the Arts London", years: "2024–2026" },
-  { name: "NIBSS", role: "Product designer · Direct Debit, TNS", years: "2021–2024" },
+  { name: "NIBSS", role: "Design lead · NDD, TNS, DevPortal", years: "2021–2024" },
 ];
 
 /** ".side quests gallery", in display order. Paths and alt text live in images.ts. */
@@ -54,7 +54,7 @@ export const gallery: GalleryItem[] = [
   { img: images.gallery04, caption: "international women’s day", height: 300 },
   { img: images.gallery05, caption: "ma grad", height: 340 },
   { img: images.gallery06, caption: "studio eko short film", height: 400 },
-  { img: images.gallery07, caption: "building h2ope", height: 300 },
+  { img: images.gallery07, caption: "building H20pe", height: 300 },
   { img: images.gallery08, caption: "postcards taken by me in senegal", height: 360 },
   { img: images.gallery09, caption: "first 10k", height: 320 },
   { img: images.gallery10, caption: "side quest 10001", height: 380 },
