@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/next";
 import { AnalyticsEvents } from "@/components/AnalyticsEvents";
 import { INTRO_LOADER } from "@/components/home-intro";
 import { PageShell } from "@/components/PageShell";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: CHATBASE_LOADER }}
         />
         <AnalyticsEvents />
+        <Analytics />
       </body>
       {ANALYTICS && <GoogleAnalytics gaId={GA_ID} />}
     </html>
